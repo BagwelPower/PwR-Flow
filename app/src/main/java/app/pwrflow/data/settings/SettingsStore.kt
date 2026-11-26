@@ -22,7 +22,7 @@ data class AppSettings(
     companion object {
         const val DEFAULT_POMODORO_MINUTES = 25
         const val DEFAULT_BREAK_MINUTES = 5
-        const val DEFAULT_THEME = "ocean"
+        const val DEFAULT_THEME = "flow"
         val POMODORO_RANGE = 5..180
         val BREAK_RANGE = 1..60
     }

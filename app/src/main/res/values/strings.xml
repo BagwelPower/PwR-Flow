@@ -103,6 +103,7 @@
     <string name="duration_hm">%1$d sa %2$d dk</string>
     <string name="duration_h">%1$d sa</string>
     <string name="duration_m">%1$d dk</string>
+    <string name="palette_flow" translatable="false">Flow</string>
     <string name="palette_ocean">Okyanus</string>
     <string name="palette_forest">Orman</string>
     <string name="palette_sunset">Gün batımı</string>

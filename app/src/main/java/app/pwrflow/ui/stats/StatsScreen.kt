@@ -336,7 +336,7 @@ private fun HeatmapCard(summary: StatsSummary, palette: ChartPalette) {
     }
 }
 
-fun heatEmptyColor(dark: Boolean): Color = if (dark) Color(0xFF30353D) else Color(0xFFDDE1E8)
+fun heatEmptyColor(dark: Boolean): Color = if (dark) Color(0xFF3D2E2A) else Color(0xFFEADDD6)
 
 /** Labels every other weekday row (1st, 3rd, 5th), like GitHub. */
 fun weekdayLabels(summary: StatsSummary, locale: Locale): List<String?> = List(7) { row ->

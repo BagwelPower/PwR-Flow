@@ -112,10 +112,10 @@ class ScreenshotTest {
     fun settings() = snap("settings") { app.pwrflow.ui.settings.SettingsRoute() }
 
     @Test
-    fun statsWeek() = stats(Period.WEEK, "ocean", dark = false)
+    fun statsWeek() = stats(Period.WEEK, "flow", dark = false)
 
     @Test
-    fun statsYearDark() = stats(Period.YEAR, "sunset", dark = true)
+    fun statsYearDark() = stats(Period.YEAR, "flow", dark = true)
 
     @Test
     fun statsDay() = stats(Period.DAY, "forest", dark = false)
@@ -125,7 +125,7 @@ class ScreenshotTest {
 
     @Test
     @Config(qualifiers = "w360dp-h640dp-xxhdpi")
-    fun shareCardWeek() = card(Period.WEEK, "ocean", "share_card_week")
+    fun shareCardWeek() = card(Period.WEEK, "flow", "share_card_week")
 
     @Test
     @Config(qualifiers = "tr-w360dp-h640dp-xxhdpi")

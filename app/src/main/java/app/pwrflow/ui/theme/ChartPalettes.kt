@@ -24,6 +24,14 @@ data class ChartPalette(
 }
 
 object ChartPalettes {
+    /** Brand palette: the logo orange on the logo brown. Default theme. */
+    val Flow = ChartPalette(
+        key = "flow",
+        nameRes = R.string.palette_flow,
+        lightRamp = listOf(Color(0xFFFFD9C7), Color(0xFFF4A27D), Color(0xFFD45E2C), Color(0xFFA6461B)),
+        darkRamp = listOf(Color(0xFF55271A), Color(0xFF8E3B18), Color(0xFFE46C38), Color(0xFFFFB597)),
+        cardGradient = listOf(Color(0xFF140D0C), Color(0xFF281D1B), Color(0xFF4A2A1F)),
+    )
     val Ocean = ChartPalette(
         key = "ocean",
         nameRes = R.string.palette_ocean,
@@ -60,9 +68,9 @@ object ChartPalettes {
         cardGradient = listOf(Color(0xFF2A0614), Color(0xFF66183A), Color(0xFF9E2A50)),
     )
 
-    val all = listOf(Ocean, Forest, Sunset, Lavender, Rose)
+    val all = listOf(Flow, Ocean, Forest, Sunset, Lavender, Rose)
 
-    fun byKey(key: String?): ChartPalette = all.firstOrNull { it.key == key } ?: Ocean
+    fun byKey(key: String?): ChartPalette = all.firstOrNull { it.key == key } ?: Flow
 }
 
 @Composable
