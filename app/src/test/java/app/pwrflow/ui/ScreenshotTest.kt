@@ -91,6 +91,29 @@ class ScreenshotTest {
     }
 
     @Test
+    @Config(qualifiers = "tr-w400dp-h900dp-xhdpi")
+    fun historyTurkish() = snap("history_tr") {
+        val zone = ZoneId.systemDefault()
+        val today = LocalDate.now(zone)
+        fun at(daysAgo: Long, h: Int, m: Int) = today.minusDays(daysAgo).atTime(h, m).atZone(zone).toInstant().toEpochMilli()
+        val subjects = app.pwrflow.data.db.DefaultSubjects.create(0)
+        fun s(id: String, start: Long, min: Long, subject: String?, completed: Boolean = true, manual: Boolean = false) =
+            app.pwrflow.data.db.FocusSessionEntity(id, start, start + min * 60_000, min * 60, min * 60, 0, completed, null, 0, 0,
+                subjectId = subject?.let { app.pwrflow.data.db.DefaultSubjects.idFor(it) }, manual = manual)
+        app.pwrflow.ui.history.HistoryList(
+            sessions = listOf(
+                s("a", at(0, 9, 0), 50, "matematik"),
+                s("b", at(0, 10, 5), 25, "fizik"),
+                s("c", at(0, 14, 0), 90, "turkce", manual = true),
+                s("d", at(1, 20, 0), 12, null, completed = false),
+                s("e", at(1, 21, 0), 25, "kimya"),
+            ),
+            subjects = subjects,
+            onDelete = {},
+        )
+    }
+
+    @Test
     fun timerIdleHardMode() = snap("timer_idle_hard_mode") {
         TimerScreen(
             TimerUiState(remainingMs = 50 * 60_000L, totalMs = 50 * 60_000L, focusMinutes = 50, hardMode = true),

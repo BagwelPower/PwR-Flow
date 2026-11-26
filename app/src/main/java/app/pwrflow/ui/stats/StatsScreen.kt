@@ -23,6 +23,7 @@ import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.automirrored.outlined.KeyboardArrowLeft
 import androidx.compose.material.icons.automirrored.outlined.KeyboardArrowRight
 import androidx.compose.material.icons.outlined.Check
+import androidx.compose.material.icons.outlined.History
 import androidx.compose.material.icons.outlined.Share
 import androidx.compose.material3.Card
 import androidx.compose.material3.CardDefaults
@@ -61,6 +62,7 @@ import app.pwrflow.domain.stats.HeatCell
 import app.pwrflow.domain.stats.Period
 import app.pwrflow.domain.stats.StatsSummary
 import app.pwrflow.ui.appContainer
+import app.pwrflow.ui.navigation.Routes
 import app.pwrflow.ui.components.BarChart
 import app.pwrflow.ui.components.BreakdownRow
 import app.pwrflow.ui.components.SubjectBreakdown
@@ -75,7 +77,7 @@ import java.time.temporal.WeekFields
 import java.util.Locale
 
 @Composable
-fun StatsRoute() {
+fun StatsRoute(onOpen: (String) -> Unit = {}) {
     val container = appContainer()
     val locale = currentLocale()
     val vm: StatsViewModel = viewModel(
@@ -94,6 +96,7 @@ fun StatsRoute() {
         onNext = vm::next,
         onTheme = { vm.setTheme(it) },
         onShare = { showShare = true },
+        onHistory = { onOpen(Routes.HISTORY) },
     )
     val summary = state.summary
     if (showShare && summary != null) {
@@ -119,6 +122,7 @@ fun StatsScreen(
     onNext: () -> Unit,
     onTheme: (String) -> Unit,
     onShare: () -> Unit,
+    onHistory: () -> Unit = {},
 ) {
     val summary = state.summary
     val palette = ChartPalettes.byKey(state.themeKey)
@@ -135,6 +139,9 @@ fun StatsScreen(
                 style = MaterialTheme.typography.headlineSmall,
                 modifier = Modifier.weight(1f),
             )
+            IconButton(onClick = onHistory) {
+                Icon(Icons.Outlined.History, contentDescription = stringResource(R.string.history_title))
+            }
             FilledTonalButton(onClick = onShare, enabled = summary != null) {
                 Icon(Icons.Outlined.Share, contentDescription = null, modifier = Modifier.size(18.dp))
                 Spacer(Modifier.size(8.dp))

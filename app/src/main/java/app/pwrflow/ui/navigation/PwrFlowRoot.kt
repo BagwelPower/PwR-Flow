@@ -25,6 +25,7 @@ import androidx.navigation.compose.currentBackStackEntryAsState
 import androidx.navigation.compose.rememberNavController
 import app.pwrflow.R
 import app.pwrflow.ui.components.BatteryOptimizationPrompt
+import app.pwrflow.ui.history.HistoryRoute
 import app.pwrflow.ui.settings.SettingsRoute
 import app.pwrflow.ui.subjects.SubjectsRoute
 import app.pwrflow.ui.stats.StatsRoute
@@ -41,6 +42,7 @@ enum class TopLevel(val route: String, @StringRes val label: Int, val icon: Imag
 /** Secondary screens (no bottom bar). */
 object Routes {
     const val SUBJECTS = "subjects"
+    const val HISTORY = "history"
 }
 
 @Composable
@@ -80,7 +82,8 @@ fun PwrFlowRoot() {
         ) {
             composable(TopLevel.Timer.route) { TimerRoute() }
             composable(TopLevel.Tasks.route) { TasksRoute() }
-            composable(TopLevel.Stats.route) { StatsRoute() }
+            composable(TopLevel.Stats.route) { StatsRoute(onOpen = { route -> navController.navigate(route) }) }
+            composable(Routes.HISTORY) { HistoryRoute(onBack = { navController.popBackStack() }) }
             composable(TopLevel.Settings.route) {
                 SettingsRoute(onOpen = { route -> navController.navigate(route) })
             }

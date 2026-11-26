@@ -216,4 +216,17 @@
     <string name="settings_long_break_enabled">Use long breaks</string>
     <string name="settings_long_break_minutes">Long break length</string>
     <string name="settings_long_break_every">Every how many sessions</string>
+
+    <!-- History and manual sessions -->
+    <string name="history_title">Session history</string>
+    <string name="history_empty">No sessions yet.</string>
+    <string name="history_manual">Added manually</string>
+    <string name="history_incomplete">Not completed</string>
+    <string name="history_delete">Delete session</string>
+    <string name="history_deleted">Session deleted</string>
+    <string name="manual_title">Add manually</string>
+    <string name="manual_desc">Add time you studied without the app (e.g. at school). It counts in your stats.</string>
+    <string name="manual_duration">Duration</string>
+    <string name="manual_invalid">A session cannot end in the future. Change the date, time or duration.</string>
+    <string name="manual_added">Session added</string>
 </resources>

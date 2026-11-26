@@ -219,4 +219,17 @@
     <string name="settings_long_break_enabled">Uzun molayı kullan</string>
     <string name="settings_long_break_minutes">Uzun mola süresi</string>
     <string name="settings_long_break_every">Kaç seansta bir</string>
+
+    <!-- History and manual sessions -->
+    <string name="history_title">Seans geçmişi</string>
+    <string name="history_empty">Henüz seans yok.</string>
+    <string name="history_manual">Elle eklendi</string>
+    <string name="history_incomplete">Yarıda kaldı</string>
+    <string name="history_delete">Seansı sil</string>
+    <string name="history_deleted">Seans silindi</string>
+    <string name="manual_title">Elle ekle</string>
+    <string name="manual_desc">Uygulamayı kullanmadan çalıştığın süreyi (örn. okulda) ekle. İstatistiklerine dahil edilir.</string>
+    <string name="manual_duration">Süre</string>
+    <string name="manual_invalid">Seans gelecekte bitemez. Tarihi, saati veya süreyi değiştir.</string>
+    <string name="manual_added">Seans eklendi</string>
 </resources>
