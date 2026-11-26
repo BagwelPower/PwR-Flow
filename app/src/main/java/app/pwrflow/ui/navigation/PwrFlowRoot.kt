@@ -14,6 +14,8 @@ import androidx.compose.material3.NavigationBarItem
 import androidx.compose.material3.Scaffold
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.LaunchedEffect
+import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.getValue
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.vector.ImageVector
@@ -25,6 +27,7 @@ import androidx.navigation.compose.composable
 import androidx.navigation.compose.currentBackStackEntryAsState
 import androidx.navigation.compose.rememberNavController
 import app.pwrflow.R
+import app.pwrflow.ui.appContainer
 import app.pwrflow.ui.components.BatteryOptimizationPrompt
 import app.pwrflow.ui.badges.BadgesRoute
 import app.pwrflow.ui.exams.ExamEditorRoute
@@ -61,6 +64,18 @@ fun PwrFlowRoot() {
     val backStack by navController.currentBackStackEntryAsState()
     val currentDestination = backStack?.destination
     val showBottomBar = TopLevel.entries.any { it.route == currentDestination?.route }
+
+    // A start request from the widget or tile always lands on the timer screen, which starts the session.
+    val startRequested by appContainer().startRequests.collectAsState()
+    LaunchedEffect(startRequested) {
+        if (startRequested) {
+            navController.navigate(TopLevel.Timer.route) {
+                popUpTo(navController.graph.findStartDestination().id) { saveState = true }
+                launchSingleTop = true
+                restoreState = true
+            }
+        }
+    }
 
     Scaffold(
         bottomBar = {

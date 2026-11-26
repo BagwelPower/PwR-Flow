@@ -304,4 +304,13 @@
     <string name="badge_first_exam_desc">İlk deneme sonucunu ekle</string>
     <string name="badge_exams_10">Deneme kurdu</string>
     <string name="badge_exams_desc">%1$d deneme sonucu ekle</string>
+
+    <!-- Widget and Quick Settings tile -->
+    <string name="widget_description">Bugünkü çalışma süren ve tek dokunuşla odaklanma</string>
+    <string name="widget_today">bugün</string>
+    <string name="widget_today_goal">bugün · hedef %1$s</string>
+    <string name="widget_open">Aç</string>
+    <string name="tile_label">Odaklan</string>
+    <string name="tile_start">Odaklan</string>
+    <string name="tile_remaining">%1$s kaldı</string>
 </resources>

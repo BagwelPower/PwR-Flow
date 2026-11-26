@@ -1,0 +1,9 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<lint>
+    <!--
+      Turkish (default locale) does not inflect nouns after numbers ("3 seans", "10 saat"), and the
+      English counts are bounded so they never equal 1 (e.g. "Every %d sessions", minimum 2).
+      Real singular/plural cases already use <plurals>.
+    -->
+    <issue id="PluralsCandidate" severity="ignore" />
+</lint>

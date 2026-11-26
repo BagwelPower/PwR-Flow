@@ -121,6 +121,15 @@ fun TimerRoute() {
         }
     }
 
+    // Start request from the widget / Quick Settings tile.
+    val startRequested by container.startRequests.collectAsStateWithLifecycle()
+    LaunchedEffect(startRequested) {
+        if (startRequested) {
+            container.startRequests.value = false
+            if (vm.uiState.value.mode == TimerMode.IDLE) onStartClicked()
+        }
+    }
+
     val reachedZero = state.mode == TimerMode.RUNNING && state.remainingMs <= 0
     LaunchedEffect(reachedZero) {
         if (reachedZero) {

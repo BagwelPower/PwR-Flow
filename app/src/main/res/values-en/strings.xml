@@ -301,4 +301,13 @@
     <string name="badge_first_exam_desc">Add your first practice exam result</string>
     <string name="badge_exams_10">Exam enthusiast</string>
     <string name="badge_exams_desc">Add %1$d practice exam results</string>
+
+    <!-- Widget and Quick Settings tile -->
+    <string name="widget_description">Today\'s study time and one-tap focus</string>
+    <string name="widget_today">today</string>
+    <string name="widget_today_goal">today · goal %1$s</string>
+    <string name="widget_open">Open</string>
+    <string name="tile_label">Focus</string>
+    <string name="tile_start">Focus</string>
+    <string name="tile_remaining">%1$s left</string>
 </resources>

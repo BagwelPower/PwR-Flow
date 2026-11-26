@@ -1,6 +1,7 @@
 package app.pwrflow
 
 import android.content.Context
+import kotlinx.coroutines.flow.MutableStateFlow
 import app.pwrflow.data.backup.BackupManager
 import app.pwrflow.data.db.AppDatabase
 import app.pwrflow.data.repo.ExamRepository
@@ -21,6 +22,9 @@ import app.pwrflow.service.TimerNotifications
  */
 class AppContainer(context: Context) {
     val appContext: Context = context.applicationContext
+
+    /** Set when the widget or Quick Settings tile asks to start a focus session. */
+    val startRequests = MutableStateFlow(false)
 
     val database: AppDatabase by lazy { AppDatabase.create(appContext) }
     val sessionRepository by lazy { SessionRepository(database.sessionDao()) }

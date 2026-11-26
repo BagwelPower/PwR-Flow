@@ -6,6 +6,7 @@ import app.pwrflow.data.repo.SessionRepository
 import app.pwrflow.data.settings.ActiveTimerStore
 import app.pwrflow.domain.timer.Phase
 import app.pwrflow.domain.timer.TimerState
+import app.pwrflow.widget.ExternalSurfaces
 import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.sync.Mutex
 import kotlinx.coroutines.sync.withLock
@@ -72,6 +73,7 @@ class TimerController(
         if (state.isPaused) return@withLock
         alarms.cancel()
         store.save(state.pause(clock()))
+        ExternalSurfaces.refresh(context)
     }
 
     suspend fun resume() = mutex.withLock {
@@ -80,6 +82,7 @@ class TimerController(
         val resumed = state.resume(clock())
         store.save(resumed)
         alarms.schedule(resumed.plannedEndAt())
+        ExternalSurfaces.refresh(context)
     }
 
     /** User pressed "Stop" before the time was up. A focus session is saved as not completed. */
@@ -122,6 +125,7 @@ class TimerController(
         store.save(state)
         alarms.schedule(state.plannedEndAt())
         FocusTimerService.start(context)
+        ExternalSurfaces.refresh(context)
     }
 
     private suspend fun finish(state: TimerState, now: Long, completed: Boolean) {
@@ -161,6 +165,7 @@ class TimerController(
                 if (completed) notifications.showBreakCompleted()
             }
         }
+        ExternalSurfaces.refresh(context)
     }
 
     companion object {
