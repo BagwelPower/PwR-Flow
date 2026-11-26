@@ -1,0 +1,144 @@
+package app.fokuskutusu.ui
+
+import android.graphics.Bitmap
+import androidx.compose.material3.MaterialTheme
+import androidx.compose.material3.Surface
+import androidx.compose.runtime.Composable
+import android.graphics.Canvas
+import androidx.activity.ComponentActivity
+import androidx.compose.ui.test.junit4.createAndroidComposeRule
+import androidx.test.ext.junit.runners.AndroidJUnit4
+import app.fokuskutusu.data.db.TaskEntity
+import app.fokuskutusu.domain.stats.Period
+import app.fokuskutusu.domain.stats.SessionRecord
+import app.fokuskutusu.domain.stats.StatsCalculator
+import app.fokuskutusu.domain.timer.Phase
+import app.fokuskutusu.ui.stats.StatsScreen
+import app.fokuskutusu.ui.stats.StatsUiState
+import app.fokuskutusu.ui.tasks.TasksScreen
+import app.fokuskutusu.ui.tasks.TasksUiState
+import app.fokuskutusu.ui.theme.FokusTheme
+import app.fokuskutusu.ui.timer.TimerMode
+import app.fokuskutusu.ui.timer.TimerScreen
+import app.fokuskutusu.ui.timer.TimerUiState
+import org.junit.Rule
+import org.junit.Test
+import org.junit.runner.RunWith
+import org.robolectric.RuntimeEnvironment
+import org.robolectric.annotation.Config
+import java.io.File
+import java.time.DayOfWeek
+import java.time.LocalDate
+import java.time.ZoneId
+
+/**
+ * Renders screens with made-up demo data into app/build/screenshots for visual review.
+ * Not a pixel-diff test; it only fails if a screen crashes while rendering.
+ */
+@RunWith(AndroidJUnit4::class)
+@Config(qualifiers = "w400dp-h1300dp-xhdpi")
+class ScreenshotTest {
+    @get:Rule
+    val compose = createAndroidComposeRule<ComponentActivity>()
+
+    private val outDir = File("build/screenshots").apply { mkdirs() }
+
+    private fun snap(name: String, dark: Boolean = false, content: @Composable () -> Unit) {
+        if (dark) RuntimeEnvironment.setQualifiers("+night")
+        compose.setContent {
+            FokusTheme {
+                Surface(color = MaterialTheme.colorScheme.background) { content() }
+            }
+        }
+        compose.waitForIdle()
+        val view = compose.activity.window.decorView
+        val bitmap = Bitmap.createBitmap(view.width, view.height, Bitmap.Config.ARGB_8888)
+        view.draw(Canvas(bitmap))
+        File(outDir, "$name.png").outputStream().use { bitmap.compress(Bitmap.CompressFormat.PNG, 100, it) }
+    }
+
+    @Test
+    fun timerIdle() = snap("timer_idle") {
+        TimerScreen(
+            TimerUiState(remainingMs = 25 * 60_000L, totalMs = 25 * 60_000L,
+                tasks = listOf(TaskEntity("1", "Demo görev", false, 0, 0))),
+            {}, {}, {}, {}, {}, {}, {}, {}, {},
+        )
+    }
+
+    @Test
+    fun timerRunningDark() = snap("timer_running_dark", dark = true) {
+        TimerScreen(
+            TimerUiState(mode = TimerMode.RUNNING, phase = Phase.FOCUS, remainingMs = 872_000, totalMs = 1_500_000,
+                dndActive = true, activeTaskTitle = "Demo görev"),
+            {}, {}, {}, {}, {}, {}, {}, {}, {},
+        )
+    }
+
+    @Test
+    fun breakReady() = snap("timer_break_ready") {
+        TimerScreen(
+            TimerUiState(mode = TimerMode.BREAK_READY, remainingMs = 300_000, totalMs = 300_000),
+            {}, {}, {}, {}, {}, {}, {}, {}, {},
+        )
+    }
+
+    @Test
+    fun tasks() = snap("tasks") {
+        TasksScreen(
+            TasksUiState(
+                loading = false,
+                tasks = listOf(
+                    TaskEntity("1", "Demo görev A", false, 2, 2),
+                    TaskEntity("2", "Demo görev B", false, 1, 1),
+                    TaskEntity("3", "Demo görev C", true, 0, 0),
+                ),
+            ),
+            {}, {}, {},
+        )
+    }
+
+    @Test
+    fun statsWeek() = stats(Period.WEEK, "ocean", dark = false)
+
+    @Test
+    fun statsYearDark() = stats(Period.YEAR, "sunset", dark = true)
+
+    @Test
+    fun statsDay() = stats(Period.DAY, "forest", dark = false)
+
+    @Test
+    fun statsMonth() = stats(Period.MONTH, "lavender", dark = false)
+
+    private fun stats(period: Period, theme: String, dark: Boolean) {
+        val zone = ZoneId.systemDefault()
+        val today = LocalDate.now(zone)
+        val summary = StatsCalculator.compute(demoSessions(today, zone), period, today, today, zone, DayOfWeek.MONDAY)
+        snap("stats_${period.name.lowercase()}${if (dark) "_dark" else ""}", dark) {
+            StatsScreen(
+                StatsUiState(summary = summary, period = period, themeKey = theme, hasAnyData = true),
+                {}, {}, {}, {}, {},
+            )
+        }
+    }
+
+    companion object {
+        /** Deterministic fake study history for the last ~300 days. */
+        fun demoSessions(today: LocalDate, zone: ZoneId): List<SessionRecord> {
+            val result = mutableListOf<SessionRecord>()
+            for (d in 0 until 300) {
+                val day = today.minusDays(d.toLong())
+                val seed = (day.toEpochDay() * 7919 % 13).toInt()
+                if (seed < 3) continue // rest day
+                val count = 1 + seed % 6
+                for (i in 0 until count) {
+                    val hour = 9 + (i * 2 + seed) % 12
+                    val start = day.atTime(hour, (seed * 7) % 50).atZone(zone).toInstant().toEpochMilli()
+                    val minutes = if ((seed + i) % 4 == 0) 50L else 25L
+                    result += SessionRecord(start, start + minutes * 60_000, minutes * 60, (seed + i) % 5 != 0)
+                }
+            }
+            return result
+        }
+    }
+}
