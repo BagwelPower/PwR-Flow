@@ -185,4 +185,24 @@
     <string name="stats_other">Diğer</string>
     <string name="subjects_delete_confirm">"%1$s" silinsin mi? Bu derse ait geçmiş seanslar istatistiklerde kalır.</string>
     <string name="settings_section_study">Çalışma</string>
+
+    <!-- Goal and exam countdown -->
+    <plurals name="exam_countdown">
+        <item quantity="one">%1$s: %2$d gün kaldı</item>
+        <item quantity="other">%1$s: %2$d gün kaldı</item>
+    </plurals>
+    <string name="exam_today">%1$s bugün! Başarılar 🍀</string>
+    <string name="goal_progress">Bugün %1$s / %2$s</string>
+    <string name="goal_reached">Bugün %1$s · Hedefe ulaştın 🎉</string>
+    <string name="goal_today_only">Bugün %1$s</string>
+    <string name="settings_goal">Günlük hedef</string>
+    <string name="settings_goal_off">Kapalı</string>
+    <string name="settings_goal_desc">Her gün ulaşmak istediğin çalışma süresi</string>
+    <string name="settings_exam">Sınav geri sayımı</string>
+    <string name="settings_exam_off">Tarih seçilmedi</string>
+    <string name="settings_exam_name">Sınav adı</string>
+    <string name="settings_exam_pick_date">Tarih seç</string>
+    <string name="remove">Kaldır</string>
+    <string name="stats_goal_days">Hedef tutturulan gün</string>
+    <string name="stats_goal_days_value">%1$d / %2$d</string>
 </resources>

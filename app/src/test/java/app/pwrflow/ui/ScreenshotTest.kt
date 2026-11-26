@@ -84,6 +84,7 @@ class ScreenshotTest {
                 remainingMs = 25 * 60_000L, totalMs = 25 * 60_000L,
                 subjects = app.pwrflow.data.db.DefaultSubjects.create(0),
                 selectedSubjectId = app.pwrflow.data.db.DefaultSubjects.idFor("matematik"),
+                todaySec = 2 * 3600 + 10 * 60, dailyGoalMinutes = 240, examDaysLeft = 203,
             ),
             {}, {}, {}, {}, {}, {}, {}, {}, {},
         )
@@ -101,7 +102,8 @@ class ScreenshotTest {
     fun timerRunningDark() = snap("timer_running_dark", dark = true) {
         TimerScreen(
             TimerUiState(mode = TimerMode.RUNNING, phase = Phase.FOCUS, remainingMs = 872_000, totalMs = 1_500_000,
-                dndActive = true, activeTaskTitle = "Demo görev"),
+                dndActive = true, activeTaskTitle = "Demo görev", activeSubjectName = "Matematik",
+                todaySec = 4 * 3600 + 20 * 60, dailyGoalMinutes = 240),
             {}, {}, {}, {}, {}, {}, {}, {}, {},
         )
     }

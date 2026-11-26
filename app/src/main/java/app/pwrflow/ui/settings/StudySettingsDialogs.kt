@@ -1,0 +1,141 @@
+package app.pwrflow.ui.settings
+
+import androidx.compose.foundation.layout.Arrangement
+import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.Row
+import androidx.compose.foundation.layout.Spacer
+import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.layout.height
+import androidx.compose.foundation.layout.width
+import androidx.compose.material.icons.Icons
+import androidx.compose.material.icons.outlined.Add
+import androidx.compose.material.icons.outlined.Remove
+import androidx.compose.material3.AlertDialog
+import androidx.compose.material3.DatePicker
+import androidx.compose.material3.DatePickerDialog
+import androidx.compose.material3.ExperimentalMaterial3Api
+import androidx.compose.material3.FilledTonalIconButton
+import androidx.compose.material3.Icon
+import androidx.compose.material3.MaterialTheme
+import androidx.compose.material3.OutlinedButton
+import androidx.compose.material3.OutlinedTextField
+import androidx.compose.material3.SelectableDates
+import androidx.compose.material3.Text
+import androidx.compose.material3.TextButton
+import androidx.compose.material3.rememberDatePickerState
+import androidx.compose.runtime.Composable
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableIntStateOf
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.saveable.rememberSaveable
+import androidx.compose.runtime.setValue
+import androidx.compose.ui.Alignment
+import androidx.compose.ui.Modifier
+import androidx.compose.ui.platform.LocalContext
+import androidx.compose.ui.res.stringResource
+import androidx.compose.ui.text.style.TextAlign
+import androidx.compose.ui.unit.dp
+import app.pwrflow.R
+import app.pwrflow.data.settings.AppSettings
+import app.pwrflow.ui.stats.currentLocale
+import app.pwrflow.ui.stats.formatDuration
+import java.time.LocalDate
+import java.time.format.DateTimeFormatter
+
+private const val DAY_MS = 86_400_000L
+
+/** Daily goal in 15-minute steps; 0 turns it off. */
+@Composable
+fun DailyGoalDialog(currentMinutes: Int, onSave: (Int) -> Unit, onDismiss: () -> Unit) {
+    var minutes by rememberSaveable { mutableIntStateOf(currentMinutes) }
+    val res = LocalContext.current.resources
+    val range = AppSettings.DAILY_GOAL_RANGE
+    AlertDialog(
+        onDismissRequest = onDismiss,
+        title = { Text(stringResource(R.string.settings_goal)) },
+        text = {
+            Column(horizontalAlignment = Alignment.CenterHorizontally, modifier = Modifier.fillMaxWidth()) {
+                Text(stringResource(R.string.settings_goal_desc))
+                Spacer(Modifier.height(16.dp))
+                Row(verticalAlignment = Alignment.CenterVertically) {
+                    FilledTonalIconButton(onClick = { minutes = (minutes - 15).coerceIn(range) }, enabled = minutes > range.first) {
+                        Icon(Icons.Outlined.Remove, stringResource(R.string.decrease))
+                    }
+                    Text(
+                        if (minutes == 0) stringResource(R.string.settings_goal_off) else formatDuration(res, minutes * 60L),
+                        style = MaterialTheme.typography.titleLarge,
+                        textAlign = TextAlign.Center,
+                        modifier = Modifier.width(140.dp),
+                    )
+                    FilledTonalIconButton(onClick = { minutes = (minutes + 15).coerceIn(range) }, enabled = minutes < range.last) {
+                        Icon(Icons.Outlined.Add, stringResource(R.string.increase))
+                    }
+                }
+            }
+        },
+        confirmButton = { TextButton(onClick = { onSave(minutes) }) { Text(stringResource(R.string.save)) } },
+        dismissButton = { TextButton(onClick = onDismiss) { Text(stringResource(R.string.cancel)) } },
+    )
+}
+
+/** Exam name + date. The date is chosen by the user; the app ships no hard-coded exam dates. */
+@OptIn(ExperimentalMaterial3Api::class)
+@Composable
+fun ExamCountdownDialog(
+    currentName: String,
+    currentDate: Long?,
+    onSave: (String, Long?) -> Unit,
+    onDismiss: () -> Unit,
+) {
+    var name by rememberSaveable { mutableStateOf(currentName) }
+    var date by rememberSaveable { mutableStateOf(currentDate) }
+    var picking by rememberSaveable { mutableStateOf(false) }
+    val locale = currentLocale()
+    val today = LocalDate.now().toEpochDay()
+
+    if (picking) {
+        val pickerState = rememberDatePickerState(
+            initialSelectedDateMillis = (date ?: today) * DAY_MS,
+            selectableDates = object : SelectableDates {
+                override fun isSelectableDate(utcTimeMillis: Long) = utcTimeMillis / DAY_MS >= today
+            },
+        )
+        DatePickerDialog(
+            onDismissRequest = { picking = false },
+            confirmButton = {
+                TextButton(onClick = {
+                    pickerState.selectedDateMillis?.let { date = Math.floorDiv(it, DAY_MS) }
+                    picking = false
+                }) { Text(stringResource(R.string.save)) }
+            },
+            dismissButton = { TextButton(onClick = { picking = false }) { Text(stringResource(R.string.cancel)) } },
+        ) { DatePicker(state = pickerState) }
+        return
+    }
+
+    AlertDialog(
+        onDismissRequest = onDismiss,
+        title = { Text(stringResource(R.string.settings_exam)) },
+        text = {
+            Column(verticalArrangement = Arrangement.spacedBy(12.dp)) {
+                OutlinedTextField(
+                    value = name,
+                    onValueChange = { name = it.take(AppSettings.EXAM_NAME_MAX) },
+                    label = { Text(stringResource(R.string.settings_exam_name)) },
+                    singleLine = true,
+                )
+                OutlinedButton(onClick = { picking = true }, modifier = Modifier.fillMaxWidth()) {
+                    Text(
+                        date?.let { DateTimeFormatter.ofPattern("d MMMM yyyy", locale).format(LocalDate.ofEpochDay(it)) }
+                            ?: stringResource(R.string.settings_exam_pick_date),
+                    )
+                }
+                if (date != null) {
+                    TextButton(onClick = { date = null }) { Text(stringResource(R.string.remove)) }
+                }
+            }
+        },
+        confirmButton = { TextButton(onClick = { onSave(name, date) }) { Text(stringResource(R.string.save)) } },
+        dismissButton = { TextButton(onClick = onDismiss) { Text(stringResource(R.string.cancel)) } },
+    )
+}

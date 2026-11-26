@@ -149,7 +149,7 @@ fun StatsScreen(
         PeriodNavigator(summary, state.canGoNext, onPrevious, onNext)
 
         HeroTotal(summary, state.hasAnyData)
-        StatTiles(summary)
+        StatTiles(summary, state.dailyGoalMinutes > 0)
 
         key(summary.period, summary.start) {
             BarChartCard(summary, palette)
@@ -230,7 +230,7 @@ private fun HeroTotal(summary: StatsSummary, hasAnyData: Boolean) {
 }
 
 @Composable
-private fun StatTiles(summary: StatsSummary) {
+private fun StatTiles(summary: StatsSummary, hasGoal: Boolean) {
     val res = LocalContext.current.resources
     val tiles = buildList {
         if (summary.period != Period.DAY) {
@@ -240,6 +240,9 @@ private fun StatTiles(summary: StatsSummary) {
         add(stringResource(R.string.stats_best_hour) to (summary.bestHour?.let { formatHourSlot(it) } ?: "—"))
         if (summary.period != Period.DAY) {
             add(stringResource(R.string.stats_daily_average) to formatDuration(res, summary.dailyAverageSec))
+            if (hasGoal) {
+                add(stringResource(R.string.stats_goal_days) to stringResource(R.string.stats_goal_days_value, summary.goalDays, summary.elapsedDays))
+            }
         }
     }
     Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {

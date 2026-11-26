@@ -4,7 +4,14 @@ import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
 import app.pwrflow.data.db.TaskEntity
 import app.pwrflow.data.db.SubjectEntity
+import app.pwrflow.data.repo.SessionRepository
 import app.pwrflow.data.repo.SubjectRepository
+import app.pwrflow.domain.goal.daysUntilExam
+import app.pwrflow.domain.stats.SessionRecord
+import app.pwrflow.domain.stats.StatsCalculator
+import java.time.Instant
+import java.time.LocalDate
+import java.time.ZoneId
 import app.pwrflow.data.repo.TaskRepository
 import app.pwrflow.data.settings.AppSettings
 import app.pwrflow.data.settings.SettingsStore
@@ -15,7 +22,9 @@ import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.SharingStarted
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.combine
+import kotlinx.coroutines.flow.distinctUntilChanged
 import kotlinx.coroutines.flow.flow
+import kotlinx.coroutines.flow.map
 import kotlinx.coroutines.flow.stateIn
 import kotlinx.coroutines.launch
 
@@ -38,6 +47,12 @@ data class TimerUiState(
     val activeTaskTitle: String? = null,
     /** Subject of the running session, if any. */
     val activeSubjectName: String? = null,
+    /** Focus time so far today, for the daily goal bar. */
+    val todaySec: Long = 0,
+    val dailyGoalMinutes: Int = 0,
+    val examName: String = AppSettings.DEFAULT_EXAM_NAME,
+    /** Days until the exam; null hides the countdown. */
+    val examDaysLeft: Long? = null,
 ) {
     val progress: Float get() = if (totalMs <= 0) 0f else 1f - remainingMs.toFloat() / totalMs
 }
@@ -47,6 +62,8 @@ class TimerViewModel(
     private val settingsStore: SettingsStore,
     taskRepository: TaskRepository,
     subjectRepository: SubjectRepository,
+    sessionRepository: SessionRepository,
+    private val zone: () -> ZoneId = ZoneId::systemDefault,
     private val clock: () -> Long = System::currentTimeMillis,
 ) : ViewModel() {
 
@@ -76,13 +93,32 @@ class TimerViewModel(
         selectedSubjectId,
     ) { tasks, task, subjects, all, subject -> Selection(tasks, task, subjects, all, subject) }
 
+    private val records = sessionRepository.observeSessions().map { list ->
+        list.map { SessionRecord(it.startTime, it.endTime, it.actualDurationSec, it.completed, it.subjectId) }
+    }
+
+    /** Emits the current local date, re-checked every minute so midnight is picked up. */
+    private val today = flow {
+        while (true) {
+            emit(LocalDate.now(zone()))
+            delay(60_000)
+        }
+    }.distinctUntilChanged()
+
+    /** Completed focus seconds today; recomputed only when sessions or the date change, not every tick. */
+    private val todayCompletedSec = combine(records, today) { r, day -> StatsCalculator.totalForDay(r, day, zone()) }
+
+    private val settingsAndRecords = combine(settingsStore.settings, todayCompletedSec) { s, t -> s to t }
+
     val uiState: StateFlow<TimerUiState> = combine(
         controller.state,
         controller.breakReady,
-        settingsStore.settings,
+        settingsAndRecords,
         selection,
         ticker,
-    ) { state, breakReady, settings, sel, now ->
+    ) { state, breakReady, (settings, completedToday), sel, now ->
+        val zoneId = zone()
+        val today = Instant.ofEpochMilli(now).atZone(zoneId).toLocalDate()
         val tasks = sel.tasks
         val pending = tasks.filter { !it.done }
         val validSelection = sel.selectedTask?.takeIf { id -> pending.any { it.id == id } }
@@ -90,6 +126,11 @@ class TimerViewModel(
             focusMinutes = settings.pomodoroMinutes,
             breakMinutes = settings.breakMinutes,
             hardMode = settings.hardMode,
+            todaySec = completedToday +
+                (state?.takeIf { it.phase == Phase.FOCUS }?.activeElapsedMs(now)?.div(1000) ?: 0),
+            dailyGoalMinutes = settings.dailyGoalMinutes,
+            examName = settings.examName,
+            examDaysLeft = daysUntilExam(settings.examDateEpochDay?.let(LocalDate::ofEpochDay), today),
             tasks = pending,
             selectedTaskId = validSelection,
             subjects = sel.subjects,

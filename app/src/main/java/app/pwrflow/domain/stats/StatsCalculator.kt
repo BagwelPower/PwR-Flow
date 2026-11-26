@@ -54,6 +54,10 @@ data class StatsSummary(
     val dailyAverageSec: Long,
     /** Focus seconds per subject in the period, largest first; a null key means "no subject". */
     val subjectTotals: List<Pair<String?, Long>> = emptyList(),
+    /** Days in the period (up to today) that reached the daily goal; 0 when no goal is set. */
+    val goalDays: Int = 0,
+    /** Days in the period up to today, i.e. how many days could have reached the goal. */
+    val elapsedDays: Int = 0,
 )
 
 object StatsCalculator {
@@ -84,6 +88,7 @@ object StatsCalculator {
         today: LocalDate,
         zone: ZoneId,
         firstDayOfWeek: DayOfWeek,
+        dailyGoalSec: Long = 0,
     ): StatsSummary {
         val (start, end) = periodRange(period, anchor, firstDayOfWeek)
         val hourly = distributeByHour(sessions, zone)
@@ -132,6 +137,8 @@ object StatsCalculator {
             bestHour = bestHour,
             dailyAverageSec = if (elapsedDays > 0) totalSec / elapsedDays else 0,
             subjectTotals = subjectTotals(sessions, zone, start, end),
+            goalDays = if (dailyGoalSec <= 0) 0 else countGoalDays(daily, start, lastCountedDay, dailyGoalSec),
+            elapsedDays = elapsedDays.toInt(),
         )
     }
 
@@ -151,6 +158,24 @@ object StatsCalculator {
         return totals.map { (id, sec) -> id to sec.roundToLong() }
             .filter { it.second > 0 }
             .sortedByDescending { it.second }
+    }
+
+    /** Focus seconds on a single local day (sessions crossing midnight are split). */
+    fun totalForDay(sessions: List<SessionRecord>, day: LocalDate, zone: ZoneId): Long {
+        val dayStart = day.atStartOfDay(zone).toInstant().toEpochMilli()
+        val dayEnd = day.plusDays(1).atStartOfDay(zone).toInstant().toEpochMilli()
+        val overlapping = sessions.filter { it.startTime < dayEnd && maxOf(it.endTime, it.startTime) >= dayStart }
+        return distributeByHour(overlapping, zone).filterKeys { it.toLocalDate() == day }.values.sum().roundToLong()
+    }
+
+    private fun countGoalDays(daily: Map<LocalDate, Double>, from: LocalDate, toInclusive: LocalDate, goalSec: Long): Int {
+        var count = 0
+        var day = from
+        while (day <= toInclusive) {
+            if ((daily[day] ?: 0.0) >= goalSec - 0.5) count++
+            day = day.plusDays(1)
+        }
+        return count
     }
 
     fun levelFor(seconds: Long): Int = LEVEL_THRESHOLDS.count { seconds >= it }

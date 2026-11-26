@@ -158,4 +158,19 @@ class StatsCalculatorTest {
         )
         assertEquals(listOf("mat" to 4500L, "fiz" to 5400L, null to 1200L).sortedByDescending { it.second }, r.subjectTotals)
     }
+
+    @Test
+    fun goalDaysAndDayTotals() {
+        val sessions = listOf(
+            session(at(2026, 11, 23, 9), 120), // Mon: 2h, reaches 2h goal
+            session(at(2026, 11, 24, 9), 60), // Tue: 1h
+            session(at(2026, 11, 25, 23), 120), // Wed 1h + Thu 1h (crosses midnight)
+            session(at(2026, 11, 26, 9), 60), // Thu: +1h = 2h
+        )
+        val week = StatsCalculator.compute(sessions, Period.WEEK, today, today, zone, monday, dailyGoalSec = 7200)
+        assertEquals(2, week.goalDays)
+        assertEquals(4, week.elapsedDays)
+        assertEquals(0, compute(sessions, Period.WEEK).goalDays)
+        assertEquals(7200L, StatsCalculator.totalForDay(sessions, today, zone))
+    }
 }

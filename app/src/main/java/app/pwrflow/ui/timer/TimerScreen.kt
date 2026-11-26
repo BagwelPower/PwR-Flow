@@ -21,6 +21,7 @@ import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.rememberScrollState
+import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.selection.toggleable
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material.icons.Icons
@@ -43,6 +44,8 @@ import androidx.compose.material3.MenuAnchorType
 import androidx.compose.material3.OutlinedButton
 import androidx.compose.material3.OutlinedTextField
 import androidx.compose.material3.Switch
+import androidx.compose.material3.LinearProgressIndicator
+import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
@@ -59,6 +62,7 @@ import androidx.compose.ui.geometry.Size
 import androidx.compose.ui.graphics.StrokeCap
 import androidx.compose.ui.graphics.drawscope.Stroke
 import androidx.compose.ui.platform.LocalContext
+import androidx.compose.ui.res.pluralStringResource
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.text.font.FontWeight
@@ -74,6 +78,8 @@ import app.pwrflow.R
 import app.pwrflow.domain.timer.Phase
 import app.pwrflow.ui.appContainer
 import app.pwrflow.ui.formatClock
+import app.pwrflow.domain.goal.goalProgress
+import app.pwrflow.ui.stats.formatDuration
 import kotlinx.coroutines.delay
 
 @Composable
@@ -81,7 +87,7 @@ fun TimerRoute() {
     val container = appContainer()
     val vm: TimerViewModel = viewModel(
         factory = viewModelFactory {
-            initializer { TimerViewModel(container.timerController, container.settingsStore, container.taskRepository, container.subjectRepository) }
+            initializer { TimerViewModel(container.timerController, container.settingsStore, container.taskRepository, container.subjectRepository, container.sessionRepository) }
         },
     )
     val state by vm.uiState.collectAsStateWithLifecycle()
@@ -217,6 +223,10 @@ fun TimerScreen(
             state.phase == Phase.BREAK -> stringResource(R.string.timer_label_break)
             else -> stringResource(R.string.timer_label_ready)
         }
+        state.examDaysLeft?.let { days ->
+            ExamCountdownChip(state.examName, days)
+            Spacer(Modifier.height(12.dp))
+        }
         Text(label, style = MaterialTheme.typography.titleLarge, textAlign = TextAlign.Center)
         Spacer(Modifier.height(8.dp))
         Box(Modifier.height(36.dp), contentAlignment = Alignment.Center) {
@@ -256,7 +266,9 @@ fun TimerScreen(
             }
         }
 
-        Spacer(Modifier.height(28.dp))
+        Spacer(Modifier.height(16.dp))
+        TodayProgress(state.todaySec, state.dailyGoalMinutes)
+        Spacer(Modifier.height(20.dp))
 
         when (state.mode) {
             TimerMode.IDLE -> {
@@ -340,6 +352,60 @@ private fun TimerRing(progress: Float, isBreak: Boolean, content: @Composable ()
             }
         }
         content()
+    }
+}
+
+@Composable
+private fun ExamCountdownChip(name: String, daysLeft: Long) {
+    val text = if (daysLeft == 0L) {
+        stringResource(R.string.exam_today, name)
+    } else {
+        pluralStringResource(R.plurals.exam_countdown, daysLeft.toInt(), name, daysLeft.toInt())
+    }
+    Surface(
+        color = MaterialTheme.colorScheme.primaryContainer,
+        contentColor = MaterialTheme.colorScheme.onPrimaryContainer,
+        shape = RoundedCornerShape(50),
+    ) {
+        Text(
+            text,
+            style = MaterialTheme.typography.labelLarge,
+            modifier = Modifier.padding(horizontal = 14.dp, vertical = 6.dp),
+        )
+    }
+}
+
+@Composable
+private fun TodayProgress(todaySec: Long, goalMinutes: Int) {
+    val res = LocalContext.current.resources
+    val today = formatDuration(res, todaySec)
+    Column(horizontalAlignment = Alignment.CenterHorizontally, modifier = Modifier.width(260.dp)) {
+        if (goalMinutes > 0) {
+            val progress = goalProgress(todaySec, goalMinutes)
+            Text(
+                if (progress >= 1f) {
+                    stringResource(R.string.goal_reached, today)
+                } else {
+                    stringResource(R.string.goal_progress, today, formatDuration(res, goalMinutes * 60L))
+                },
+                style = MaterialTheme.typography.bodyMedium,
+                color = MaterialTheme.colorScheme.onSurfaceVariant,
+            )
+            Spacer(Modifier.height(6.dp))
+            LinearProgressIndicator(
+                progress = { progress.coerceAtMost(1f) },
+                modifier = Modifier.fillMaxWidth().height(8.dp),
+                strokeCap = StrokeCap.Round,
+                gapSize = 0.dp,
+                drawStopIndicator = {},
+            )
+        } else {
+            Text(
+                stringResource(R.string.goal_today_only, today),
+                style = MaterialTheme.typography.bodyMedium,
+                color = MaterialTheme.colorScheme.onSurfaceVariant,
+            )
+        }
     }
 }
 

@@ -32,6 +32,7 @@ data class StatsUiState(
     /** Subject id -> name, including deleted subjects so past sessions stay labelled. */
     val subjectNames: Map<String, String> = emptyMap(),
     val cardShowSubjects: Boolean = true,
+    val dailyGoalMinutes: Int = 0,
 )
 
 class StatsViewModel(
@@ -66,6 +67,7 @@ class StatsViewModel(
             today = today,
             zone = zoneId,
             firstDayOfWeek = firstDayOfWeek,
+            dailyGoalSec = settings.dailyGoalMinutes * 60L,
         )
         StatsUiState(
             summary = summary,
@@ -75,6 +77,7 @@ class StatsViewModel(
             hasAnyData = sessions.isNotEmpty(),
             subjectNames = subjects.associate { it.id to it.name },
             cardShowSubjects = settings.cardShowSubjects,
+            dailyGoalMinutes = settings.dailyGoalMinutes,
         )
     }.flowOn(Dispatchers.Default)
         .stateIn(viewModelScope, SharingStarted.WhileSubscribed(5_000), StatsUiState())

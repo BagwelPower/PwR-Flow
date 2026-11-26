@@ -26,6 +26,8 @@ import androidx.compose.material.icons.outlined.FileDownload
 import androidx.compose.material.icons.outlined.FileUpload
 import androidx.compose.material.icons.outlined.Info
 import androidx.compose.material.icons.outlined.Lock
+import androidx.compose.material.icons.outlined.Event
+import androidx.compose.material.icons.outlined.Flag
 import androidx.compose.material.icons.outlined.Notifications
 import androidx.compose.material.icons.outlined.School
 import androidx.compose.material3.AlertDialog
@@ -44,6 +46,7 @@ import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableIntStateOf
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
+import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
@@ -62,6 +65,11 @@ import app.pwrflow.BuildConfig
 import app.pwrflow.R
 import app.pwrflow.ui.appContainer
 import app.pwrflow.ui.navigation.Routes
+import app.pwrflow.ui.stats.currentLocale
+import app.pwrflow.ui.stats.formatDuration
+import kotlinx.coroutines.launch
+import java.time.LocalDate
+import java.time.format.DateTimeFormatter
 import app.pwrflow.ui.components.batteryOptimizationIntent
 import app.pwrflow.ui.components.isIgnoringBatteryOptimizations
 
@@ -109,6 +117,9 @@ fun SettingsRoute(onOpen: (String) -> Unit = {}) {
         refresh++
     }
     var confirmImport by rememberSaveable { mutableStateOf(false) }
+    val settings by container.settingsStore.settings.collectAsStateWithLifecycle(initialValue = null)
+    var dialog by rememberSaveable { mutableStateOf<StudyDialog?>(null) }
+    val scope = rememberCoroutineScope()
 
     val res = context.resources
     LaunchedEffect(message) {
@@ -137,6 +148,29 @@ fun SettingsRoute(onOpen: (String) -> Unit = {}) {
             if (busy) LinearProgressIndicator(Modifier.padding(horizontal = 16.dp))
 
             SectionHeader(stringResource(R.string.settings_section_study))
+            ListItem(
+                headlineContent = { Text(stringResource(R.string.settings_goal)) },
+                supportingContent = {
+                    Text(
+                        settings?.dailyGoalMinutes?.takeIf { it > 0 }?.let { formatDuration(res, it * 60L) }
+                            ?: stringResource(R.string.settings_goal_off),
+                    )
+                },
+                leadingContent = { Icon(Icons.Outlined.Flag, null) },
+                modifier = Modifier.clickableRow { dialog = StudyDialog.GOAL },
+            )
+            ListItem(
+                headlineContent = { Text(stringResource(R.string.settings_exam)) },
+                supportingContent = {
+                    Text(
+                        settings?.let { st -> st.examDateEpochDay?.let { st.examName to it } }?.let { (name, it) ->
+                            name + " · " + DateTimeFormatter.ofPattern("d MMMM yyyy", currentLocale()).format(LocalDate.ofEpochDay(it))
+                        } ?: stringResource(R.string.settings_exam_off),
+                    )
+                },
+                leadingContent = { Icon(Icons.Outlined.Event, null) },
+                modifier = Modifier.clickableRow { dialog = StudyDialog.EXAM },
+            )
             ListItem(
                 headlineContent = { Text(stringResource(R.string.subjects_title)) },
                 supportingContent = { Text(stringResource(R.string.subjects_desc)) },
@@ -223,6 +257,23 @@ fun SettingsRoute(onOpen: (String) -> Unit = {}) {
         SnackbarHost(snackbar, Modifier.align(Alignment.BottomCenter))
     }
 
+    val current = settings
+    when (dialog) {
+        StudyDialog.GOAL -> if (current != null) {
+            DailyGoalDialog(current.dailyGoalMinutes, onSave = {
+                scope.launch { container.settingsStore.setDailyGoalMinutes(it) }
+                dialog = null
+            }, onDismiss = { dialog = null })
+        }
+        StudyDialog.EXAM -> if (current != null) {
+            ExamCountdownDialog(current.examName, current.examDateEpochDay, onSave = { name, date ->
+                scope.launch { container.settingsStore.setExam(name, date) }
+                dialog = null
+            }, onDismiss = { dialog = null })
+        }
+        null -> Unit
+    }
+
     if (confirmImport) {
         AlertDialog(
             onDismissRequest = { confirmImport = false },
@@ -240,6 +291,8 @@ fun SettingsRoute(onOpen: (String) -> Unit = {}) {
         )
     }
 }
+
+private enum class StudyDialog { GOAL, EXAM }
 
 @Composable
 private fun SectionHeader(text: String) {
