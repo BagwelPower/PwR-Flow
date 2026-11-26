@@ -1,0 +1,351 @@
+package app.fokuskutusu.ui.timer
+
+import android.Manifest
+import android.content.pm.PackageManager
+import android.os.Build
+import androidx.activity.compose.rememberLauncherForActivityResult
+import androidx.activity.result.contract.ActivityResultContracts
+import androidx.compose.foundation.Canvas
+import androidx.compose.foundation.layout.Arrangement
+import androidx.compose.foundation.layout.Box
+import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.Row
+import androidx.compose.foundation.layout.Spacer
+import androidx.compose.foundation.layout.fillMaxSize
+import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.layout.height
+import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.layout.size
+import androidx.compose.foundation.layout.width
+import androidx.compose.foundation.rememberScrollState
+import androidx.compose.foundation.verticalScroll
+import androidx.compose.material.icons.Icons
+import androidx.compose.material.icons.outlined.Add
+import androidx.compose.material.icons.outlined.DoNotDisturbOn
+import androidx.compose.material.icons.outlined.Remove
+import androidx.compose.material3.AlertDialog
+import androidx.compose.material3.AssistChip
+import androidx.compose.material3.AssistChipDefaults
+import androidx.compose.material3.Button
+import androidx.compose.material3.DropdownMenuItem
+import androidx.compose.material3.ExperimentalMaterial3Api
+import androidx.compose.material3.ExposedDropdownMenuBox
+import androidx.compose.material3.ExposedDropdownMenuDefaults
+import androidx.compose.material3.FilledTonalIconButton
+import androidx.compose.material3.Icon
+import androidx.compose.material3.MaterialTheme
+import androidx.compose.material3.MenuAnchorType
+import androidx.compose.material3.OutlinedButton
+import androidx.compose.material3.OutlinedTextField
+import androidx.compose.material3.Text
+import androidx.compose.material3.TextButton
+import androidx.compose.runtime.Composable
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.remember
+import androidx.compose.runtime.saveable.rememberSaveable
+import androidx.compose.runtime.setValue
+import androidx.compose.ui.Alignment
+import androidx.compose.ui.Modifier
+import androidx.compose.ui.geometry.Offset
+import androidx.compose.ui.geometry.Size
+import androidx.compose.ui.graphics.StrokeCap
+import androidx.compose.ui.graphics.drawscope.Stroke
+import androidx.compose.ui.platform.LocalContext
+import androidx.compose.ui.res.stringResource
+import androidx.compose.ui.text.font.FontWeight
+import androidx.compose.ui.text.style.TextAlign
+import androidx.compose.ui.unit.dp
+import androidx.compose.ui.unit.sp
+import androidx.core.content.ContextCompat
+import androidx.lifecycle.compose.collectAsStateWithLifecycle
+import androidx.lifecycle.viewmodel.compose.viewModel
+import androidx.lifecycle.viewmodel.initializer
+import androidx.lifecycle.viewmodel.viewModelFactory
+import app.fokuskutusu.R
+import app.fokuskutusu.domain.timer.Phase
+import app.fokuskutusu.ui.appContainer
+import app.fokuskutusu.ui.formatClock
+
+@Composable
+fun TimerRoute() {
+    val container = appContainer()
+    val vm: TimerViewModel = viewModel(
+        factory = viewModelFactory {
+            initializer { TimerViewModel(container.timerController, container.settingsStore, container.taskRepository) }
+        },
+    )
+    val state by vm.uiState.collectAsStateWithLifecycle()
+    val context = LocalContext.current
+    val dnd = container.dndController
+
+    var showDndDialog by rememberSaveable { mutableStateOf(false) }
+    var showStopDialog by rememberSaveable { mutableStateOf(false) }
+
+    // Start flow: notification permission (Android 13+) -> DND access -> start.
+    fun continueWithDndCheck() {
+        if (dnd.hasAccess()) vm.startFocus() else showDndDialog = true
+    }
+    val notificationPermission = rememberLauncherForActivityResult(
+        ActivityResultContracts.RequestPermission(),
+    ) { continueWithDndCheck() }
+
+    fun onStartClicked() {
+        val needsNotificationPermission = Build.VERSION.SDK_INT >= Build.VERSION_CODES.TIRAMISU &&
+            ContextCompat.checkSelfPermission(context, Manifest.permission.POST_NOTIFICATIONS) !=
+            PackageManager.PERMISSION_GRANTED
+        if (needsNotificationPermission) {
+            notificationPermission.launch(Manifest.permission.POST_NOTIFICATIONS)
+        } else {
+            continueWithDndCheck()
+        }
+    }
+
+    TimerScreen(
+        state = state,
+        onStart = ::onStartClicked,
+        onPause = vm::pause,
+        onResume = vm::resume,
+        onStop = {
+            if (state.phase == Phase.FOCUS) showStopDialog = true else vm.stop()
+        },
+        onStartBreak = vm::startBreak,
+        onSkipBreak = vm::skipBreak,
+        onFocusMinutes = vm::changeFocusMinutes,
+        onBreakMinutes = vm::changeBreakMinutes,
+        onSelectTask = vm::selectTask,
+    )
+
+    if (showDndDialog) {
+        AlertDialog(
+            onDismissRequest = { showDndDialog = false },
+            title = { Text(stringResource(R.string.dnd_dialog_title)) },
+            text = { Text(stringResource(R.string.dnd_dialog_text)) },
+            confirmButton = {
+                TextButton(onClick = {
+                    showDndDialog = false
+                    runCatching { context.startActivity(dnd.accessSettingsIntent()) }
+                }) { Text(stringResource(R.string.dnd_dialog_grant)) }
+            },
+            dismissButton = {
+                TextButton(onClick = {
+                    showDndDialog = false
+                    vm.startFocus()
+                }) { Text(stringResource(R.string.dnd_dialog_without)) }
+            },
+        )
+    }
+
+    if (showStopDialog) {
+        AlertDialog(
+            onDismissRequest = { showStopDialog = false },
+            title = { Text(stringResource(R.string.stop_dialog_title)) },
+            text = { Text(stringResource(R.string.stop_dialog_text)) },
+            confirmButton = {
+                TextButton(onClick = {
+                    showStopDialog = false
+                    vm.stop()
+                }) { Text(stringResource(R.string.stop_dialog_confirm)) }
+            },
+            dismissButton = {
+                TextButton(onClick = { showStopDialog = false }) { Text(stringResource(R.string.cancel)) }
+            },
+        )
+    }
+}
+
+@Composable
+fun TimerScreen(
+    state: TimerUiState,
+    onStart: () -> Unit,
+    onPause: () -> Unit,
+    onResume: () -> Unit,
+    onStop: () -> Unit,
+    onStartBreak: () -> Unit,
+    onSkipBreak: () -> Unit,
+    onFocusMinutes: (Int) -> Unit,
+    onBreakMinutes: (Int) -> Unit,
+    onSelectTask: (String?) -> Unit,
+) {
+    Column(
+        modifier = Modifier
+            .fillMaxSize()
+            .verticalScroll(rememberScrollState())
+            .padding(horizontal = 24.dp, vertical = 16.dp),
+        horizontalAlignment = Alignment.CenterHorizontally,
+    ) {
+        val label = when {
+            state.mode == TimerMode.BREAK_READY -> stringResource(R.string.timer_label_break_ready)
+            state.mode == TimerMode.PAUSED -> stringResource(R.string.timer_label_paused)
+            state.phase == Phase.FOCUS -> stringResource(R.string.timer_label_focus)
+            state.phase == Phase.BREAK -> stringResource(R.string.timer_label_break)
+            else -> stringResource(R.string.timer_label_ready)
+        }
+        Text(label, style = MaterialTheme.typography.titleLarge, textAlign = TextAlign.Center)
+        Spacer(Modifier.height(8.dp))
+        Box(Modifier.height(36.dp), contentAlignment = Alignment.Center) {
+            if (state.dndActive) {
+                AssistChip(
+                    onClick = {},
+                    label = { Text(stringResource(R.string.timer_dnd_active)) },
+                    leadingIcon = {
+                        Icon(Icons.Outlined.DoNotDisturbOn, null, Modifier.size(AssistChipDefaults.IconSize))
+                    },
+                )
+            }
+        }
+        Spacer(Modifier.height(12.dp))
+
+        TimerRing(
+            progress = if (state.mode == TimerMode.IDLE || state.mode == TimerMode.BREAK_READY) 0f else state.progress,
+            isBreak = state.phase == Phase.BREAK || state.mode == TimerMode.BREAK_READY,
+        ) {
+            Column(horizontalAlignment = Alignment.CenterHorizontally) {
+                Text(
+                    formatClock(state.remainingMs),
+                    fontSize = 64.sp,
+                    fontWeight = FontWeight.Light,
+                    style = MaterialTheme.typography.displayLarge.copy(fontFeatureSettings = "tnum"),
+                )
+                state.activeTaskTitle?.let {
+                    Text(
+                        it,
+                        style = MaterialTheme.typography.bodyMedium,
+                        color = MaterialTheme.colorScheme.onSurfaceVariant,
+                        maxLines = 1,
+                        modifier = Modifier.width(200.dp),
+                        textAlign = TextAlign.Center,
+                    )
+                }
+            }
+        }
+
+        Spacer(Modifier.height(28.dp))
+
+        when (state.mode) {
+            TimerMode.IDLE -> {
+                DurationStepper(
+                    label = stringResource(R.string.timer_focus_duration),
+                    minutes = state.focusMinutes,
+                    onChange = onFocusMinutes,
+                )
+                DurationStepper(
+                    label = stringResource(R.string.timer_break_duration),
+                    minutes = state.breakMinutes,
+                    onChange = onBreakMinutes,
+                )
+                if (state.tasks.isNotEmpty()) {
+                    Spacer(Modifier.height(8.dp))
+                    TaskPicker(state.tasks.map { it.id to it.title }, state.selectedTaskId, onSelectTask)
+                }
+                Spacer(Modifier.height(20.dp))
+                Button(onClick = onStart, modifier = Modifier.fillMaxWidth().height(56.dp)) {
+                    Text(stringResource(R.string.timer_start), style = MaterialTheme.typography.titleMedium)
+                }
+            }
+            TimerMode.BREAK_READY -> {
+                Text(
+                    stringResource(R.string.timer_session_done),
+                    style = MaterialTheme.typography.bodyLarge,
+                    textAlign = TextAlign.Center,
+                )
+                Spacer(Modifier.height(20.dp))
+                Button(onClick = onStartBreak, modifier = Modifier.fillMaxWidth().height(56.dp)) {
+                    Text(stringResource(R.string.timer_start_break, state.breakMinutes))
+                }
+                Spacer(Modifier.height(8.dp))
+                OutlinedButton(onClick = onSkipBreak, modifier = Modifier.fillMaxWidth()) {
+                    Text(stringResource(R.string.timer_skip_break))
+                }
+            }
+            TimerMode.RUNNING, TimerMode.PAUSED -> {
+                Row(horizontalArrangement = Arrangement.spacedBy(12.dp), modifier = Modifier.fillMaxWidth()) {
+                    if (state.mode == TimerMode.RUNNING) {
+                        Button(onClick = onPause, modifier = Modifier.weight(1f).height(56.dp)) {
+                            Text(stringResource(R.string.action_pause))
+                        }
+                    } else {
+                        Button(onClick = onResume, modifier = Modifier.weight(1f).height(56.dp)) {
+                            Text(stringResource(R.string.action_resume))
+                        }
+                    }
+                    OutlinedButton(onClick = onStop, modifier = Modifier.weight(1f).height(56.dp)) {
+                        Text(
+                            stringResource(
+                                if (state.phase == Phase.BREAK) R.string.timer_end_break else R.string.timer_stop,
+                            ),
+                        )
+                    }
+                }
+            }
+        }
+    }
+}
+
+@Composable
+private fun TimerRing(progress: Float, isBreak: Boolean, content: @Composable () -> Unit) {
+    val track = MaterialTheme.colorScheme.surfaceContainerHigh
+    val color = if (isBreak) MaterialTheme.colorScheme.tertiary else MaterialTheme.colorScheme.primary
+    Box(Modifier.size(280.dp), contentAlignment = Alignment.Center) {
+        Canvas(Modifier.fillMaxSize()) {
+            val strokeWidth = 14.dp.toPx()
+            val inset = strokeWidth / 2
+            val arcSize = Size(size.width - strokeWidth, size.height - strokeWidth)
+            drawArc(track, 0f, 360f, false, Offset(inset, inset), arcSize, style = Stroke(strokeWidth))
+            if (progress > 0f) {
+                drawArc(
+                    color, -90f, 360f * progress.coerceIn(0f, 1f), false, Offset(inset, inset), arcSize,
+                    style = Stroke(strokeWidth, cap = StrokeCap.Round),
+                )
+            }
+        }
+        content()
+    }
+}
+
+@Composable
+private fun DurationStepper(label: String, minutes: Int, onChange: (Int) -> Unit) {
+    Row(
+        modifier = Modifier.fillMaxWidth().padding(vertical = 4.dp),
+        verticalAlignment = Alignment.CenterVertically,
+    ) {
+        Text(label, style = MaterialTheme.typography.bodyLarge, modifier = Modifier.weight(1f))
+        FilledTonalIconButton(onClick = { onChange(-1) }) {
+            Icon(Icons.Outlined.Remove, contentDescription = stringResource(R.string.decrease))
+        }
+        Text(
+            stringResource(R.string.minutes_short, minutes),
+            style = MaterialTheme.typography.titleMedium,
+            textAlign = TextAlign.Center,
+            modifier = Modifier.width(72.dp),
+        )
+        FilledTonalIconButton(onClick = { onChange(+1) }) {
+            Icon(Icons.Outlined.Add, contentDescription = stringResource(R.string.increase))
+        }
+    }
+}
+
+@OptIn(ExperimentalMaterial3Api::class)
+@Composable
+private fun TaskPicker(tasks: List<Pair<String, String>>, selectedId: String?, onSelect: (String?) -> Unit) {
+    var expanded by remember { mutableStateOf(false) }
+    val noTask = stringResource(R.string.timer_no_task)
+    val selectedTitle = tasks.firstOrNull { it.first == selectedId }?.second ?: noTask
+    ExposedDropdownMenuBox(expanded = expanded, onExpandedChange = { expanded = it }) {
+        OutlinedTextField(
+            value = selectedTitle,
+            onValueChange = {},
+            readOnly = true,
+            singleLine = true,
+            label = { Text(stringResource(R.string.timer_task_label)) },
+            trailingIcon = { ExposedDropdownMenuDefaults.TrailingIcon(expanded) },
+            modifier = Modifier.fillMaxWidth().menuAnchor(MenuAnchorType.PrimaryNotEditable),
+        )
+        ExposedDropdownMenu(expanded = expanded, onDismissRequest = { expanded = false }) {
+            DropdownMenuItem(text = { Text(noTask) }, onClick = { onSelect(null); expanded = false })
+            tasks.forEach { (id, title) ->
+                DropdownMenuItem(text = { Text(title, maxLines = 1) }, onClick = { onSelect(id); expanded = false })
+            }
+        }
+    }
+}

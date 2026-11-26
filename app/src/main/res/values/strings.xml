@@ -9,4 +9,60 @@
     <string name="nav_settings">Ayarlar</string>
 
     <string name="coming_soon">Yakında</string>
+
+    <!-- Common -->
+    <string name="cancel">Vazgeç</string>
+    <string name="not_now">Şimdi değil</string>
+    <string name="increase">Artır</string>
+    <string name="decrease">Azalt</string>
+    <string name="minutes_short">%1$d dk</string>
+
+    <!-- Timer -->
+    <string name="timer_label_ready">Odaklanmaya hazır</string>
+    <string name="timer_label_focus">Odaklanma</string>
+    <string name="timer_label_break">Mola</string>
+    <string name="timer_label_paused">Duraklatıldı</string>
+    <string name="timer_label_break_ready">Seans tamamlandı 🎉</string>
+    <string name="timer_dnd_active">Rahatsız Etmeyin açık</string>
+    <string name="timer_focus_duration">Çalışma süresi</string>
+    <string name="timer_break_duration">Mola süresi</string>
+    <string name="timer_task_label">Görev (isteğe bağlı)</string>
+    <string name="timer_no_task">Görev yok</string>
+    <string name="timer_start">Başlat</string>
+    <string name="timer_stop">Durdur</string>
+    <string name="timer_end_break">Molayı bitir</string>
+    <string name="timer_session_done">Harika iş çıkardın! Kısa bir mola vermeye ne dersin?</string>
+    <string name="timer_start_break">Molaya başla (%1$d dk)</string>
+    <string name="timer_skip_break">Molayı atla</string>
+    <string name="action_pause">Duraklat</string>
+    <string name="action_resume">Devam et</string>
+
+    <string name="stop_dialog_title">Seansı bitirmek istediğine emin misin?</string>
+    <string name="stop_dialog_text">Süre dolmadan bitirirsen bu seans tamamlanmamış sayılır.</string>
+    <string name="stop_dialog_confirm">Bitir</string>
+
+    <string name="dnd_dialog_title">Rahatsız Etmeyin izni</string>
+    <string name="dnd_dialog_text">Odaklanırken bildirimlerin otomatik susturulması için FokusKutusu\'na "Rahatsız Etmeyin erişimi" vermen gerekiyor. Açılacak listede FokusKutusu\'nu bulup izni aç, sonra geri dönüp tekrar Başlat\'a dokun. Seans bitince telefonun eski ayarına döner.</string>
+    <string name="dnd_dialog_grant">İzin ver</string>
+    <string name="dnd_dialog_without">İzinsiz başlat</string>
+
+    <string name="battery_dialog_title">Seansların yarıda kesilmesin</string>
+    <string name="battery_dialog_text">Bazı telefonlar pil tasarrufu için arka plandaki uygulamaları kapatır. Bu olursa odaklanma sayacın veya Rahatsız Etmeyin modu zamanında kapanmayabilir. FokusKutusu\'nu pil optimizasyonundan muaf tutmanı öneririz. Uygulama internete bağlanmaz ve yalnızca seans sırasında çalışır.</string>
+    <string name="battery_dialog_allow">Muaf tut</string>
+
+    <!-- Notifications -->
+    <string name="channel_timer">Odaklanma sayacı</string>
+    <string name="channel_alerts">Seans bildirimleri</string>
+    <string name="notif_focus_starting">Odaklanma modu başlıyor…</string>
+    <string name="notif_focus_remaining">Odaklanma modu: %1$s kaldı</string>
+    <string name="notif_break_remaining">Mola: %1$s kaldı</string>
+    <string name="notif_paused">Duraklatıldı: %1$s kaldı</string>
+    <string name="notif_dnd_on">Rahatsız Etmeyin açık</string>
+    <string name="notif_focus_done_title">Seans tamamlandı!</string>
+    <plurals name="notif_focus_done_text">
+        <item quantity="one">%1$d dakika odaklandın. Mola zamanı.</item>
+        <item quantity="other">%1$d dakika odaklandın. Mola zamanı.</item>
+    </plurals>
+    <string name="notif_break_done_title">Mola bitti</string>
+    <string name="notif_break_done_text">Yeni bir odaklanma seansına hazır mısın?</string>
 </resources>
