@@ -54,6 +54,8 @@ Gereksinimler: JDK 17+ ve Android SDK (platform 35).
 ./gradlew testDebugUnitTest
 ```
 
+İmzalı release sürümü için proje köküne `keystore.properties` dosyası ekle (git tarafından görmezden gelinir): `storeFile`, `storePassword`, `keyAlias`, `keyPassword`. Sonra `./gradlew assembleRelease` çalıştır. Bu dosya yoksa release sürümü imzasız derlenir.
+
 Testler saf Kotlin ve Robolectric testlerinden oluşur. Robolectric ilk çalıştırmada Maven Central'dan bir Android jar indirir. Ağın kısıtlıysa bir ayna adresi verebilirsin: `-Probolectric.dependency.repo.url=<maven mirror>`. Ekran testleri, uydurma demo verisiyle `app/build/screenshots/` altına PNG üretir.
 
 ### Yol haritası (v2)
@@ -91,6 +93,8 @@ Requirements: JDK 17+ and the Android SDK (platform 35).
 ```bash
 ./gradlew testDebugUnitTest
 ```
+
+For a signed release build, add a git-ignored `keystore.properties` in the project root (`storeFile`, `storePassword`, `keyAlias`, `keyPassword`) and run `./gradlew assembleRelease`. Without it, release builds are unsigned.
 
 Robolectric downloads an Android jar from Maven Central on first run. On restricted networks, pass a mirror with `-Probolectric.dependency.repo.url=<maven mirror>`. Snapshot tests render screens with fake demo data into `app/build/screenshots/`.
 
