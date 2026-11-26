@@ -157,4 +157,13 @@
     <string name="settings_privacy_desc">PwR Flow internete bağlanmaz, hesap istemez, reklam veya analitik içermez.</string>
     <string name="settings_version">PwR Flow %1$s</string>
     <string name="settings_license">Açık kaynak · MIT lisansı</string>
+
+    <!-- Hard mode -->
+    <string name="hard_mode">Zorlu mod</string>
+    <string name="hard_mode_desc">Seansı erken bitirmek için bir çarpma işlemi çözmen gerekir</string>
+    <string name="hard_stop_title">Gerçekten bırakıyor musun?</string>
+    <string name="hard_stop_text">Zorlu mod açık. Seansı bitirmek için bu işlemi çöz:</string>
+    <string name="hard_stop_answer">Cevap</string>
+    <string name="hard_stop_wrong">Yanlış cevap. İşte yeni bir soru.</string>
+    <string name="hard_stop_keep_going">Devam et</string>
 </resources>

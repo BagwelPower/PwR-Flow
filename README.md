@@ -21,6 +21,7 @@
 
 ### Özellikler
 - **Pomodoro:** Çalışma ve mola sürelerini ayarlayabilirsin (varsayılan 25/5 dk). Başlat, duraklat ve durdur. Süre dolmadan durdurursan onay istenir ve seans "tamamlanmadı" olarak kaydedilir. Mola, butonla başlatılır.
+- **Zorlu mod (isteğe bağlı):** Açıksa seansı erken bitirmek için iki basamaklı bir çarpma işlemini çözmen gerekir. Yanlış cevapta yeni bir soru gelir.
 - **Rahatsız Etmeyin:** Odaklanırken telefon otomatik olarak *Öncelikli* moda geçer, seans bitince eski ayarına döner. Daha önce kendin bir DND modu açtıysan ona dokunulmaz.
 - **Güvenilir sayaç:** Kalan süre bildirim çubuğunda görünür. Süre sistem saatinden hesaplanır, bu yüzden servis ya da uygulama kapatılsa bile doğru kalır. Ek olarak bir alarm, uygulama tamamen kapalı olsa da seansı zamanında bitirir. Telefon yeniden başlatılırsa sayaç kaldığı yerden devam eder.
 - **Görevler:** Görev ekleyip silebilir, tamamlandı olarak işaretleyebilirsin. Silmeyi geri alabilirsin. Bir seansı bir göreve bağlayabilirsin.
@@ -69,6 +70,7 @@ A **fully offline** Pomodoro + focus + statistics app for students preparing for
 
 ### Features
 - **Pomodoro:** adjustable focus and break lengths (default 25/5 min). Start, pause and stop. Stopping early asks for confirmation and records the session as not completed. Breaks start with a button.
+- **Hard mode (optional):** ending a focus session early requires solving a two-digit multiplication; a wrong answer brings a new problem.
 - **Do Not Disturb:** switches to *Priority* mode during focus and restores your previous mode afterwards. A DND mode you had already turned on yourself is left alone.
 - **Reliable timer:** the remaining time is shown in the status bar. It is derived from the wall clock, so it stays correct if the service or the app is killed. A backup alarm finishes the session even when the app is not running, and a running timer survives a reboot.
 - **Tasks:** add, delete (with undo) and complete tasks, and optionally link a session to a task.

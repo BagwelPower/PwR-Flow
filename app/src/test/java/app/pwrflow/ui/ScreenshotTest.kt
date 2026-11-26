@@ -77,6 +77,14 @@ class ScreenshotTest {
     }
 
     @Test
+    fun timerIdleHardMode() = snap("timer_idle_hard_mode") {
+        TimerScreen(
+            TimerUiState(remainingMs = 50 * 60_000L, totalMs = 50 * 60_000L, focusMinutes = 50, hardMode = true),
+            {}, {}, {}, {}, {}, {}, {}, {}, {},
+        )
+    }
+
+    @Test
     fun timerRunningDark() = snap("timer_running_dark", dark = true) {
         TimerScreen(
             TimerUiState(mode = TimerMode.RUNNING, phase = Phase.FOCUS, remainingMs = 872_000, totalMs = 1_500_000,

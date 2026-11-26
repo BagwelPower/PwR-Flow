@@ -27,6 +27,7 @@ data class TimerUiState(
     val focusMinutes: Int = AppSettings.DEFAULT_POMODORO_MINUTES,
     val breakMinutes: Int = AppSettings.DEFAULT_BREAK_MINUTES,
     val dndActive: Boolean = false,
+    val hardMode: Boolean = false,
     val tasks: List<TaskEntity> = emptyList(),
     val selectedTaskId: String? = null,
     /** Task linked to the running session, if any. */
@@ -67,6 +68,7 @@ class TimerViewModel(
         val base = TimerUiState(
             focusMinutes = settings.pomodoroMinutes,
             breakMinutes = settings.breakMinutes,
+            hardMode = settings.hardMode,
             tasks = pending,
             selectedTaskId = validSelection,
         )
@@ -115,6 +117,8 @@ class TimerViewModel(
         val next = if (delta > 0) (current / 5 + 1) * 5 else ((current + 4) / 5 - 1) * 5
         settingsStore.setPomodoroMinutes(next)
     }
+
+    fun setHardMode(enabled: Boolean) = viewModelScope.launch { settingsStore.setHardMode(enabled) }
 
     fun changeBreakMinutes(delta: Int) = viewModelScope.launch {
         settingsStore.setBreakMinutes(uiState.value.breakMinutes + delta)

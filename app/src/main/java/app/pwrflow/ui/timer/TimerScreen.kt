@@ -18,6 +18,7 @@ import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.rememberScrollState
+import androidx.compose.foundation.selection.toggleable
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.outlined.Add
@@ -37,6 +38,7 @@ import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.MenuAnchorType
 import androidx.compose.material3.OutlinedButton
 import androidx.compose.material3.OutlinedTextField
+import androidx.compose.material3.Switch
 import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
@@ -54,6 +56,7 @@ import androidx.compose.ui.graphics.StrokeCap
 import androidx.compose.ui.graphics.drawscope.Stroke
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.res.stringResource
+import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
@@ -83,6 +86,7 @@ fun TimerRoute() {
 
     var showDndDialog by rememberSaveable { mutableStateOf(false) }
     var showStopDialog by rememberSaveable { mutableStateOf(false) }
+    var showHardStopDialog by rememberSaveable { mutableStateOf(false) }
 
     // Start flow: notification permission (Android 13+) -> DND access -> start.
     fun continueWithDndCheck() {
@@ -117,14 +121,29 @@ fun TimerRoute() {
         onPause = vm::pause,
         onResume = vm::resume,
         onStop = {
-            if (state.phase == Phase.FOCUS) showStopDialog = true else vm.stop()
+            when {
+                state.phase != Phase.FOCUS -> vm.stop()
+                state.hardMode -> showHardStopDialog = true
+                else -> showStopDialog = true
+            }
         },
         onStartBreak = vm::startBreak,
         onSkipBreak = vm::skipBreak,
         onFocusMinutes = vm::changeFocusMinutes,
         onBreakMinutes = vm::changeBreakMinutes,
         onSelectTask = vm::selectTask,
+        onHardMode = vm::setHardMode,
     )
+
+    if (showHardStopDialog) {
+        HardModeStopDialog(
+            onSolved = {
+                showHardStopDialog = false
+                vm.stop()
+            },
+            onDismiss = { showHardStopDialog = false },
+        )
+    }
 
     if (showDndDialog) {
         AlertDialog(
@@ -176,6 +195,7 @@ fun TimerScreen(
     onFocusMinutes: (Int) -> Unit,
     onBreakMinutes: (Int) -> Unit,
     onSelectTask: (String?) -> Unit,
+    onHardMode: (Boolean) -> Unit = {},
 ) {
     Column(
         modifier = Modifier
@@ -244,6 +264,7 @@ fun TimerScreen(
                     minutes = state.breakMinutes,
                     onChange = onBreakMinutes,
                 )
+                HardModeRow(enabled = state.hardMode, onChange = onHardMode)
                 if (state.tasks.isNotEmpty()) {
                     Spacer(Modifier.height(8.dp))
                     TaskPicker(state.tasks.map { it.id to it.title }, state.selectedTaskId, onSelectTask)
@@ -310,6 +331,28 @@ private fun TimerRing(progress: Float, isBreak: Boolean, content: @Composable ()
             }
         }
         content()
+    }
+}
+
+@Composable
+private fun HardModeRow(enabled: Boolean, onChange: (Boolean) -> Unit) {
+    Row(
+        modifier = Modifier
+            .fillMaxWidth()
+            .toggleable(value = enabled, role = Role.Switch, onValueChange = onChange)
+            .padding(vertical = 8.dp),
+        verticalAlignment = Alignment.CenterVertically,
+    ) {
+        Column(Modifier.weight(1f)) {
+            Text(stringResource(R.string.hard_mode), style = MaterialTheme.typography.bodyLarge)
+            Text(
+                stringResource(R.string.hard_mode_desc),
+                style = MaterialTheme.typography.bodySmall,
+                color = MaterialTheme.colorScheme.onSurfaceVariant,
+            )
+        }
+        Spacer(Modifier.width(12.dp))
+        Switch(checked = enabled, onCheckedChange = null)
     }
 }
 
