@@ -36,7 +36,10 @@ class SystemEventReceiver : BroadcastReceiver() {
         when (intent.action) {
             Intent.ACTION_BOOT_COMPLETED, Intent.ACTION_MY_PACKAGE_REPLACED -> {
                 val container = (context.applicationContext as PwrFlowApp).container
-                runAsync { container.timerController.restore() }
+                runAsync {
+                    container.timerController.restore()
+                    container.reminderScheduler.sync()
+                }
             }
         }
     }

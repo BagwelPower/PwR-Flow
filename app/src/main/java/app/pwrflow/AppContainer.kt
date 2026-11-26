@@ -10,6 +10,7 @@ import app.pwrflow.data.repo.TaskRepository
 import app.pwrflow.data.settings.ActiveTimerStore
 import app.pwrflow.data.settings.SettingsStore
 import app.pwrflow.service.DndController
+import app.pwrflow.service.ReminderScheduler
 import app.pwrflow.service.TimerAlarmScheduler
 import app.pwrflow.service.TimerController
 import app.pwrflow.service.TimerNotifications
@@ -32,6 +33,7 @@ class AppContainer(context: Context) {
 
     val dndController by lazy { DndController(appContext) }
     val notifications by lazy { TimerNotifications(appContext) }
+    val reminderScheduler by lazy { ReminderScheduler(appContext) }
     val timerController by lazy {
         TimerController(
             context = appContext,

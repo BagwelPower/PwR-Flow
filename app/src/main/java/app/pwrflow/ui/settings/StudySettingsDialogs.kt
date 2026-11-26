@@ -24,7 +24,9 @@ import androidx.compose.material3.SelectableDates
 import androidx.compose.material3.Switch
 import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
+import androidx.compose.material3.TimePicker
 import androidx.compose.material3.rememberDatePickerState
+import androidx.compose.material3.rememberTimePickerState
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableIntStateOf
@@ -196,3 +198,50 @@ private fun Stepper(label: String, value: String, enabled: Boolean, onMinus: () 
         FilledTonalIconButton(onClick = onPlus, enabled = enabled) { Icon(Icons.Outlined.Add, stringResource(R.string.increase)) }
     }
 }
+
+@OptIn(ExperimentalMaterial3Api::class)
+@Composable
+fun ReminderDialog(enabled: Boolean, minuteOfDay: Int, onSave: (Boolean, Int) -> Unit, onDismiss: () -> Unit) {
+    var on by rememberSaveable { mutableStateOf(enabled) }
+    var minute by rememberSaveable { mutableIntStateOf(minuteOfDay) }
+    var pickingTime by rememberSaveable { mutableStateOf(false) }
+    if (pickingTime) {
+        val state = rememberTimePickerState(initialHour = minute / 60, initialMinute = minute % 60, is24Hour = true)
+        AlertDialog(
+            onDismissRequest = { pickingTime = false },
+            text = { TimePicker(state = state) },
+            confirmButton = {
+                TextButton(onClick = {
+                    minute = state.hour * 60 + state.minute
+                    pickingTime = false
+                }) { Text(stringResource(R.string.save)) }
+            },
+            dismissButton = { TextButton(onClick = { pickingTime = false }) { Text(stringResource(R.string.cancel)) } },
+        )
+        return
+    }
+    AlertDialog(
+        onDismissRequest = onDismiss,
+        title = { Text(stringResource(R.string.settings_reminder)) },
+        text = {
+            Column(verticalArrangement = Arrangement.spacedBy(12.dp)) {
+                Text(stringResource(R.string.settings_reminder_desc), style = MaterialTheme.typography.bodyMedium)
+                Row(
+                    Modifier.fillMaxWidth().toggleable(value = on, role = Role.Switch, onValueChange = { on = it }),
+                    verticalAlignment = Alignment.CenterVertically,
+                ) {
+                    Text(stringResource(R.string.settings_reminder_enabled), modifier = Modifier.weight(1f))
+                    Switch(checked = on, onCheckedChange = null)
+                }
+                Row(verticalAlignment = Alignment.CenterVertically) {
+                    Text(stringResource(R.string.settings_reminder_time), modifier = Modifier.weight(1f))
+                    OutlinedButton(onClick = { pickingTime = true }, enabled = on) { Text(formatMinuteOfDay(minute)) }
+                }
+            }
+        },
+        confirmButton = { TextButton(onClick = { onSave(on, minute) }) { Text(stringResource(R.string.save)) } },
+        dismissButton = { TextButton(onClick = onDismiss) { Text(stringResource(R.string.cancel)) } },
+    )
+}
+
+fun formatMinuteOfDay(minute: Int): String = String.format(java.util.Locale.ROOT, "%02d:%02d", minute / 60, minute % 60)

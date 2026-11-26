@@ -30,6 +30,7 @@ import androidx.compose.material.icons.outlined.Coffee
 import androidx.compose.material.icons.outlined.Event
 import androidx.compose.material.icons.outlined.Flag
 import androidx.compose.material.icons.outlined.Notifications
+import androidx.compose.material.icons.outlined.NotificationsActive
 import androidx.compose.material.icons.outlined.School
 import androidx.compose.material3.AlertDialog
 import androidx.compose.material3.HorizontalDivider
@@ -189,6 +190,18 @@ fun SettingsRoute(onOpen: (String) -> Unit = {}) {
                 modifier = Modifier.clickableRow { dialog = StudyDialog.LONG_BREAK },
             )
             ListItem(
+                headlineContent = { Text(stringResource(R.string.settings_reminder)) },
+                supportingContent = {
+                    Text(
+                        settings?.let { st ->
+                            if (st.reminderEnabled) formatMinuteOfDay(st.reminderMinuteOfDay) else stringResource(R.string.settings_goal_off)
+                        }.orEmpty(),
+                    )
+                },
+                leadingContent = { Icon(Icons.Outlined.NotificationsActive, null) },
+                modifier = Modifier.clickableRow { dialog = StudyDialog.REMINDER },
+            )
+            ListItem(
                 headlineContent = { Text(stringResource(R.string.subjects_title)) },
                 supportingContent = { Text(stringResource(R.string.subjects_desc)) },
                 leadingContent = { Icon(Icons.Outlined.School, null) },
@@ -294,6 +307,16 @@ fun SettingsRoute(onOpen: (String) -> Unit = {}) {
                 dialog = null
             }, onDismiss = { dialog = null })
         }
+        StudyDialog.REMINDER -> if (current != null) {
+            ReminderDialog(current.reminderEnabled, current.reminderMinuteOfDay, onSave = { on, minute ->
+                dialog = null
+                scope.launch {
+                    container.settingsStore.setReminder(on, minute)
+                    container.reminderScheduler.sync()
+                }
+                if (on && !status.notifications) notificationLauncher.launch(Manifest.permission.POST_NOTIFICATIONS)
+            }, onDismiss = { dialog = null })
+        }
         null -> Unit
     }
 
@@ -315,7 +338,7 @@ fun SettingsRoute(onOpen: (String) -> Unit = {}) {
     }
 }
 
-private enum class StudyDialog { GOAL, EXAM, LONG_BREAK }
+private enum class StudyDialog { GOAL, EXAM, LONG_BREAK, REMINDER }
 
 @Composable
 private fun SectionHeader(text: String) {

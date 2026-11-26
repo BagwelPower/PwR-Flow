@@ -261,4 +261,14 @@
     <string name="exam_ayt_fen">Science</string>
     <string name="exam_ydt_dil">Foreign language</string>
     <string name="exam_other_total">Total</string>
+
+    <!-- Reminder -->
+    <string name="channel_reminders">Daily reminder</string>
+    <string name="reminder_title">Time to study</string>
+    <string name="reminder_not_started">You have not studied today yet. How about a short session?</string>
+    <string name="reminder_goal_remaining">%1$s left to reach today\'s goal.</string>
+    <string name="settings_reminder">Daily reminder</string>
+    <string name="settings_reminder_desc">Reminds you if you have not studied today or your goal is not reached</string>
+    <string name="settings_reminder_enabled">Use the reminder</string>
+    <string name="settings_reminder_time">Time</string>
 </resources>

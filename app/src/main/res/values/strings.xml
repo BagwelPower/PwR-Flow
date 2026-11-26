@@ -264,4 +264,14 @@
     <string name="exam_ayt_fen">Fen Bilimleri</string>
     <string name="exam_ydt_dil">Yabancı Dil</string>
     <string name="exam_other_total">Toplam</string>
+
+    <!-- Reminder -->
+    <string name="channel_reminders">Günlük hatırlatıcı</string>
+    <string name="reminder_title">Çalışma zamanı</string>
+    <string name="reminder_not_started">Bugün henüz çalışmadın. Kısa bir seansla başlamaya ne dersin?</string>
+    <string name="reminder_goal_remaining">Bugünkü hedefine %1$s kaldı.</string>
+    <string name="settings_reminder">Günlük hatırlatıcı</string>
+    <string name="settings_reminder_desc">Bugün çalışmadıysan veya hedefin tamamlanmadıysa hatırlatır</string>
+    <string name="settings_reminder_enabled">Hatırlatıcıyı kullan</string>
+    <string name="settings_reminder_time">Saat</string>
 </resources>

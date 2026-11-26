@@ -70,6 +70,10 @@
             android:exported="false" />
 
         <receiver
+            android:name=".service.ReminderReceiver"
+            android:exported="false" />
+
+        <receiver
             android:name=".service.SystemEventReceiver"
             android:exported="false">
             <intent-filter>

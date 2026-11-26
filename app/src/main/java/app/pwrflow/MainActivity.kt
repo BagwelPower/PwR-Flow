@@ -24,6 +24,10 @@ class MainActivity : ComponentActivity() {
         super.onResume()
         // Finish an overdue session or re-attach the service to a running one.
         val controller = (application as PwrFlowApp).container.timerController
-        lifecycleScope.launch { controller.restore() }
+        val reminders = (application as PwrFlowApp).container.reminderScheduler
+        lifecycleScope.launch {
+            controller.restore()
+            reminders.sync()
+        }
     }
 }
