@@ -1,0 +1,265 @@
+package app.fokuskutusu.ui.settings
+
+import android.Manifest
+import android.app.AlarmManager
+import android.content.Context
+import android.content.Intent
+import android.content.pm.PackageManager
+import android.net.Uri
+import android.os.Build
+import android.provider.Settings
+import androidx.activity.compose.rememberLauncherForActivityResult
+import androidx.activity.result.contract.ActivityResultContracts
+import androidx.compose.foundation.clickable
+import androidx.compose.foundation.layout.Box
+import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.fillMaxSize
+import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.rememberScrollState
+import androidx.compose.foundation.verticalScroll
+import androidx.compose.material.icons.Icons
+import androidx.compose.material.icons.outlined.Alarm
+import androidx.compose.material.icons.outlined.BatteryChargingFull
+import androidx.compose.material.icons.outlined.CheckCircle
+import androidx.compose.material.icons.outlined.DoNotDisturbOn
+import androidx.compose.material.icons.outlined.FileDownload
+import androidx.compose.material.icons.outlined.FileUpload
+import androidx.compose.material.icons.outlined.Info
+import androidx.compose.material.icons.outlined.Lock
+import androidx.compose.material.icons.outlined.Notifications
+import androidx.compose.material3.AlertDialog
+import androidx.compose.material3.HorizontalDivider
+import androidx.compose.material3.Icon
+import androidx.compose.material3.LinearProgressIndicator
+import androidx.compose.material3.ListItem
+import androidx.compose.material3.MaterialTheme
+import androidx.compose.material3.SnackbarHost
+import androidx.compose.material3.SnackbarHostState
+import androidx.compose.material3.Text
+import androidx.compose.material3.TextButton
+import androidx.compose.runtime.Composable
+import androidx.compose.runtime.LaunchedEffect
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableIntStateOf
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.remember
+import androidx.compose.runtime.saveable.rememberSaveable
+import androidx.compose.runtime.setValue
+import androidx.compose.ui.Alignment
+import androidx.compose.ui.Modifier
+import androidx.compose.ui.graphics.vector.ImageVector
+import androidx.compose.ui.platform.LocalContext
+import androidx.compose.ui.res.stringResource
+import androidx.compose.ui.unit.dp
+import androidx.core.content.ContextCompat
+import androidx.lifecycle.compose.LifecycleResumeEffect
+import androidx.lifecycle.compose.collectAsStateWithLifecycle
+import androidx.lifecycle.viewmodel.compose.viewModel
+import androidx.lifecycle.viewmodel.initializer
+import androidx.lifecycle.viewmodel.viewModelFactory
+import app.fokuskutusu.BuildConfig
+import app.fokuskutusu.R
+import app.fokuskutusu.ui.appContainer
+import app.fokuskutusu.ui.components.batteryOptimizationIntent
+import app.fokuskutusu.ui.components.isIgnoringBatteryOptimizations
+
+private data class PermissionStatus(
+    val dnd: Boolean,
+    val notifications: Boolean,
+    val battery: Boolean,
+    val exactAlarm: Boolean,
+)
+
+private fun readStatus(context: Context, dndGranted: Boolean) = PermissionStatus(
+    dnd = dndGranted,
+    notifications = Build.VERSION.SDK_INT < Build.VERSION_CODES.TIRAMISU ||
+        ContextCompat.checkSelfPermission(context, Manifest.permission.POST_NOTIFICATIONS) == PackageManager.PERMISSION_GRANTED,
+    battery = isIgnoringBatteryOptimizations(context),
+    exactAlarm = Build.VERSION.SDK_INT < Build.VERSION_CODES.S ||
+        context.getSystemService(AlarmManager::class.java).canScheduleExactAlarms(),
+)
+
+@Composable
+fun SettingsRoute() {
+    val container = appContainer()
+    val context = LocalContext.current
+    val vm: SettingsViewModel = viewModel(
+        factory = viewModelFactory { initializer { SettingsViewModel(container.backupManager) } },
+    )
+    val busy by vm.busy.collectAsStateWithLifecycle()
+    val message by vm.message.collectAsStateWithLifecycle()
+    val snackbar = remember { SnackbarHostState() }
+
+    var refresh by remember { mutableIntStateOf(0) }
+    LifecycleResumeEffect(Unit) {
+        refresh++
+        onPauseOrDispose {}
+    }
+    val status = remember(refresh) { readStatus(context, container.dndController.hasAccess()) }
+
+    val exportLauncher = rememberLauncherForActivityResult(ActivityResultContracts.CreateDocument("application/json")) { uri ->
+        uri?.let(vm::export)
+    }
+    val importLauncher = rememberLauncherForActivityResult(ActivityResultContracts.OpenDocument()) { uri ->
+        uri?.let(vm::import)
+    }
+    val notificationLauncher = rememberLauncherForActivityResult(ActivityResultContracts.RequestPermission()) {
+        refresh++
+    }
+    var confirmImport by rememberSaveable { mutableStateOf(false) }
+
+    val res = context.resources
+    LaunchedEffect(message) {
+        val text = when (val m = message) {
+            null -> return@LaunchedEffect
+            BackupMessage.Exported -> res.getString(R.string.backup_exported)
+            BackupMessage.ExportFailed -> res.getString(R.string.backup_export_failed)
+            BackupMessage.ImportFailed -> res.getString(R.string.backup_import_failed)
+            is BackupMessage.Imported -> res.getString(R.string.backup_imported, m.result.added, m.result.updated)
+        }
+        snackbar.showSnackbar(text)
+        vm.messageShown()
+    }
+
+    fun open(intent: Intent) {
+        runCatching { context.startActivity(intent.addFlags(Intent.FLAG_ACTIVITY_NEW_TASK)) }
+    }
+
+    Box(Modifier.fillMaxSize()) {
+        Column(Modifier.fillMaxSize().verticalScroll(rememberScrollState())) {
+            Text(
+                stringResource(R.string.nav_settings),
+                style = MaterialTheme.typography.headlineSmall,
+                modifier = Modifier.padding(16.dp),
+            )
+            if (busy) LinearProgressIndicator(Modifier.padding(horizontal = 16.dp))
+
+            SectionHeader(stringResource(R.string.settings_section_permissions))
+            PermissionRow(
+                icon = Icons.Outlined.DoNotDisturbOn,
+                title = stringResource(R.string.settings_dnd),
+                description = stringResource(R.string.settings_dnd_desc),
+                granted = status.dnd,
+                onClick = { open(container.dndController.accessSettingsIntent()) },
+            )
+            if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.TIRAMISU) {
+                PermissionRow(
+                    icon = Icons.Outlined.Notifications,
+                    title = stringResource(R.string.settings_notifications),
+                    description = stringResource(R.string.settings_notifications_desc),
+                    granted = status.notifications,
+                    onClick = {
+                        if (status.notifications) {
+                            open(Intent(Settings.ACTION_APP_NOTIFICATION_SETTINGS).putExtra(Settings.EXTRA_APP_PACKAGE, context.packageName))
+                        } else {
+                            notificationLauncher.launch(Manifest.permission.POST_NOTIFICATIONS)
+                        }
+                    },
+                )
+            }
+            PermissionRow(
+                icon = Icons.Outlined.BatteryChargingFull,
+                title = stringResource(R.string.settings_battery),
+                description = stringResource(R.string.settings_battery_desc),
+                granted = status.battery,
+                onClick = {
+                    open(
+                        if (status.battery) Intent(Settings.ACTION_IGNORE_BATTERY_OPTIMIZATION_SETTINGS)
+                        else batteryOptimizationIntent(context),
+                    )
+                },
+            )
+            if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.S) {
+                PermissionRow(
+                    icon = Icons.Outlined.Alarm,
+                    title = stringResource(R.string.settings_exact_alarm),
+                    description = stringResource(R.string.settings_exact_alarm_desc),
+                    granted = status.exactAlarm,
+                    onClick = {
+                        open(Intent(Settings.ACTION_REQUEST_SCHEDULE_EXACT_ALARM, Uri.parse("package:${context.packageName}")))
+                    },
+                )
+            }
+
+            HorizontalDivider(Modifier.padding(vertical = 8.dp))
+            SectionHeader(stringResource(R.string.settings_section_backup))
+            ListItem(
+                headlineContent = { Text(stringResource(R.string.backup_export)) },
+                supportingContent = { Text(stringResource(R.string.backup_export_desc)) },
+                leadingContent = { Icon(Icons.Outlined.FileUpload, null) },
+                modifier = Modifier.clickableRow(enabled = !busy) { exportLauncher.launch(vm.suggestedFileName()) },
+            )
+            ListItem(
+                headlineContent = { Text(stringResource(R.string.backup_import)) },
+                supportingContent = { Text(stringResource(R.string.backup_import_desc)) },
+                leadingContent = { Icon(Icons.Outlined.FileDownload, null) },
+                modifier = Modifier.clickableRow(enabled = !busy) { confirmImport = true },
+            )
+
+            HorizontalDivider(Modifier.padding(vertical = 8.dp))
+            SectionHeader(stringResource(R.string.settings_section_about))
+            ListItem(
+                headlineContent = { Text(stringResource(R.string.settings_privacy)) },
+                supportingContent = { Text(stringResource(R.string.settings_privacy_desc)) },
+                leadingContent = { Icon(Icons.Outlined.Lock, null) },
+            )
+            ListItem(
+                headlineContent = { Text(stringResource(R.string.settings_version, BuildConfig.VERSION_NAME)) },
+                supportingContent = { Text(stringResource(R.string.settings_license)) },
+                leadingContent = { Icon(Icons.Outlined.Info, null) },
+            )
+        }
+        SnackbarHost(snackbar, Modifier.align(Alignment.BottomCenter))
+    }
+
+    if (confirmImport) {
+        AlertDialog(
+            onDismissRequest = { confirmImport = false },
+            title = { Text(stringResource(R.string.backup_import)) },
+            text = { Text(stringResource(R.string.backup_import_confirm)) },
+            confirmButton = {
+                TextButton(onClick = {
+                    confirmImport = false
+                    importLauncher.launch(arrayOf("application/json", "text/*", "application/octet-stream"))
+                }) { Text(stringResource(R.string.backup_choose_file)) }
+            },
+            dismissButton = {
+                TextButton(onClick = { confirmImport = false }) { Text(stringResource(R.string.cancel)) }
+            },
+        )
+    }
+}
+
+@Composable
+private fun SectionHeader(text: String) {
+    Text(
+        text,
+        style = MaterialTheme.typography.labelLarge,
+        color = MaterialTheme.colorScheme.primary,
+        modifier = Modifier.padding(start = 16.dp, end = 16.dp, top = 8.dp, bottom = 4.dp),
+    )
+}
+
+@Composable
+private fun PermissionRow(icon: ImageVector, title: String, description: String, granted: Boolean, onClick: () -> Unit) {
+    ListItem(
+        headlineContent = { Text(title) },
+        supportingContent = { Text(description) },
+        leadingContent = { Icon(icon, null) },
+        trailingContent = {
+            if (granted) {
+                Icon(
+                    Icons.Outlined.CheckCircle,
+                    contentDescription = stringResource(R.string.settings_granted),
+                    tint = MaterialTheme.colorScheme.tertiary,
+                )
+            } else {
+                Text(stringResource(R.string.settings_grant), color = MaterialTheme.colorScheme.primary)
+            }
+        },
+        modifier = Modifier.clickableRow(onClick = onClick),
+    )
+}
+
+private fun Modifier.clickableRow(enabled: Boolean = true, onClick: () -> Unit) =
+    clickable(enabled = enabled, onClick = onClick)

@@ -8,8 +8,6 @@
     <string name="nav_stats">İstatistik</string>
     <string name="nav_settings">Ayarlar</string>
 
-    <string name="coming_soon">Yakında</string>
-
     <!-- Common -->
     <string name="cancel">Vazgeç</string>
     <string name="not_now">Şimdi değil</string>
@@ -129,4 +127,33 @@
     <string name="share_failed">Bir şeyler ters gitti, tekrar dene</string>
     <string name="share_chooser">İstatistiklerini paylaş</string>
     <string name="stats_all_sessions">Toplam seans</string>
+
+    <!-- Settings -->
+    <string name="settings_section_permissions">İzinler</string>
+    <string name="settings_section_backup">Yedekleme</string>
+    <string name="settings_section_about">Hakkında</string>
+    <string name="settings_grant">İzin ver</string>
+    <string name="settings_granted">İzin verildi</string>
+    <string name="settings_dnd">Rahatsız Etmeyin erişimi</string>
+    <string name="settings_dnd_desc">Seans boyunca bildirimleri otomatik susturmak için</string>
+    <string name="settings_notifications">Bildirimler</string>
+    <string name="settings_notifications_desc">Kalan süreyi ve seans bitişini göstermek için</string>
+    <string name="settings_battery">Pil optimizasyonu muafiyeti</string>
+    <string name="settings_battery_desc">Telefonun sayacı yarıda kapatmaması için</string>
+    <string name="settings_exact_alarm">Tam zamanlı alarm</string>
+    <string name="settings_exact_alarm_desc">Uygulama kapalıyken bile seansın tam vaktinde bitmesi için (isteğe bağlı)</string>
+    <string name="backup_export">Dışa aktar</string>
+    <string name="backup_export_desc">Tüm verini tek bir JSON dosyası olarak kaydet</string>
+    <string name="backup_import">İçe aktar</string>
+    <string name="backup_import_desc">Bir yedek dosyasından verini geri yükle</string>
+    <string name="backup_import_confirm">Yedekteki görevler ve seanslar mevcut verinle birleştirilir. Hiçbir kayıt silinmez; aynı kaydın daha yeni olan sürümü korunur. Ayarların yedektekiyle değiştirilir.</string>
+    <string name="backup_choose_file">Dosya seç</string>
+    <string name="backup_exported">Yedek kaydedildi</string>
+    <string name="backup_export_failed">Yedek kaydedilemedi</string>
+    <string name="backup_import_failed">Bu dosya geçerli bir FokusKutusu yedeği değil</string>
+    <string name="backup_imported">Geri yüklendi: %1$d yeni, %2$d güncellenen kayıt</string>
+    <string name="settings_privacy">Verilerin sadece bu cihazda</string>
+    <string name="settings_privacy_desc">FokusKutusu internete bağlanmaz, hesap istemez, reklam veya analitik içermez.</string>
+    <string name="settings_version">FokusKutusu %1$s</string>
+    <string name="settings_license">Açık kaynak · MIT lisansı</string>
 </resources>

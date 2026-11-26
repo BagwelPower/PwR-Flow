@@ -1,6 +1,7 @@
 package app.fokuskutusu
 
 import android.content.Context
+import app.fokuskutusu.data.backup.BackupManager
 import app.fokuskutusu.data.db.AppDatabase
 import app.fokuskutusu.data.repo.SessionRepository
 import app.fokuskutusu.data.repo.TaskRepository
@@ -23,6 +24,7 @@ class AppContainer(context: Context) {
     val taskRepository by lazy { TaskRepository(database.taskDao()) }
     val settingsStore by lazy { SettingsStore(appContext) }
     val timerStore by lazy { ActiveTimerStore(appContext) }
+    val backupManager by lazy { BackupManager(appContext, database, settingsStore) }
 
     val dndController by lazy { DndController(appContext) }
     val notifications by lazy { TimerNotifications(appContext) }

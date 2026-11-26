@@ -109,6 +109,9 @@ class ScreenshotTest {
     }
 
     @Test
+    fun settings() = snap("settings") { app.fokuskutusu.ui.settings.SettingsRoute() }
+
+    @Test
     fun statsWeek() = stats(Period.WEEK, "ocean", dark = false)
 
     @Test
