@@ -274,4 +274,34 @@
     <string name="settings_reminder_desc">Bugün çalışmadıysan veya hedefin tamamlanmadıysa hatırlatır</string>
     <string name="settings_reminder_enabled">Hatırlatıcıyı kullan</string>
     <string name="settings_reminder_time">Saat</string>
+
+    <!-- Badges -->
+    <string name="badges_title">Rozetler</string>
+    <string name="badges_count">%1$d / %2$d rozet kazanıldı</string>
+    <string name="badges_progress">%1$d / %2$d</string>
+    <string name="badges_unlocked">Kazanıldı</string>
+    <string name="badge_first_session">İlk adım</string>
+    <string name="badge_first_session_desc">İlk odaklanma seansını tamamla</string>
+    <string name="badge_sessions_100">Yüzlük</string>
+    <string name="badge_sessions_desc">%1$d odaklanma seansı tamamla</string>
+    <string name="badge_hours_10">Isınma</string>
+    <string name="badge_hours_50">Kararlı</string>
+    <string name="badge_hours_100">Yüz saat</string>
+    <string name="badge_hours_500">Maratoncu</string>
+    <string name="badge_hours_desc">Toplam %1$d saat çalış</string>
+    <string name="badge_streak_3">Kıvılcım</string>
+    <string name="badge_streak_7">Bir hafta</string>
+    <string name="badge_streak_30">Bir ay</string>
+    <string name="badge_streak_desc">%1$d gün üst üste çalış</string>
+    <string name="badge_day_4h">Dolu gün</string>
+    <string name="badge_day_8h">Kamp günü</string>
+    <string name="badge_day_desc">Bir günde %1$d saat çalış</string>
+    <string name="badge_early_bird">Erken kuş</string>
+    <string name="badge_early_bird_desc">Saat 07:00\'den önce bir seans tamamla</string>
+    <string name="badge_night_owl">Gece kuşu</string>
+    <string name="badge_night_owl_desc">Saat 23:00\'ten sonra bir seans tamamla</string>
+    <string name="badge_first_exam">İlk deneme</string>
+    <string name="badge_first_exam_desc">İlk deneme sonucunu ekle</string>
+    <string name="badge_exams_10">Deneme kurdu</string>
+    <string name="badge_exams_desc">%1$d deneme sonucu ekle</string>
 </resources>

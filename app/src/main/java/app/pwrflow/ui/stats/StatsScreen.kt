@@ -23,6 +23,7 @@ import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.automirrored.outlined.KeyboardArrowLeft
 import androidx.compose.material.icons.automirrored.outlined.KeyboardArrowRight
 import androidx.compose.material.icons.outlined.Check
+import androidx.compose.material.icons.outlined.EmojiEvents
 import androidx.compose.material.icons.outlined.History
 import androidx.compose.material.icons.outlined.Share
 import androidx.compose.material3.Card
@@ -97,6 +98,7 @@ fun StatsRoute(onOpen: (String) -> Unit = {}) {
         onTheme = { vm.setTheme(it) },
         onShare = { showShare = true },
         onHistory = { onOpen(Routes.HISTORY) },
+        onBadges = { onOpen(Routes.BADGES) },
     )
     val summary = state.summary
     if (showShare && summary != null) {
@@ -123,6 +125,7 @@ fun StatsScreen(
     onTheme: (String) -> Unit,
     onShare: () -> Unit,
     onHistory: () -> Unit = {},
+    onBadges: () -> Unit = {},
 ) {
     val summary = state.summary
     val palette = ChartPalettes.byKey(state.themeKey)
@@ -139,6 +142,9 @@ fun StatsScreen(
                 style = MaterialTheme.typography.headlineSmall,
                 modifier = Modifier.weight(1f),
             )
+            IconButton(onClick = onBadges) {
+                Icon(Icons.Outlined.EmojiEvents, contentDescription = stringResource(R.string.badges_title))
+            }
             IconButton(onClick = onHistory) {
                 Icon(Icons.Outlined.History, contentDescription = stringResource(R.string.history_title))
             }

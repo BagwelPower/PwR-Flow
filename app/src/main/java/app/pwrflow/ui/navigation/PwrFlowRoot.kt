@@ -26,6 +26,7 @@ import androidx.navigation.compose.currentBackStackEntryAsState
 import androidx.navigation.compose.rememberNavController
 import app.pwrflow.R
 import app.pwrflow.ui.components.BatteryOptimizationPrompt
+import app.pwrflow.ui.badges.BadgesRoute
 import app.pwrflow.ui.exams.ExamEditorRoute
 import app.pwrflow.ui.exams.ExamsRoute
 import app.pwrflow.ui.history.HistoryRoute
@@ -47,6 +48,7 @@ enum class TopLevel(val route: String, @StringRes val label: Int, val icon: Imag
 object Routes {
     const val SUBJECTS = "subjects"
     const val HISTORY = "history"
+    const val BADGES = "badges"
     const val EXAM_EDIT = "exam_edit/{id}"
     const val NEW_ID = "new"
 
@@ -92,6 +94,7 @@ fun PwrFlowRoot() {
             composable(TopLevel.Tasks.route) { TasksRoute() }
             composable(TopLevel.Stats.route) { StatsRoute(onOpen = { route -> navController.navigate(route) }) }
             composable(Routes.HISTORY) { HistoryRoute(onBack = { navController.popBackStack() }) }
+            composable(Routes.BADGES) { BadgesRoute(onBack = { navController.popBackStack() }) }
             composable(TopLevel.Exams.route) { ExamsRoute(onEdit = { navController.navigate(Routes.examEdit(it)) }) }
             composable(Routes.EXAM_EDIT) { entry ->
                 val id = entry.arguments?.getString("id")?.takeIf { it != Routes.NEW_ID }

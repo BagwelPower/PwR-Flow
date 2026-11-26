@@ -18,6 +18,7 @@ data class SessionRecord(
     val actualSec: Long,
     val completed: Boolean,
     val subjectId: String? = null,
+    val manual: Boolean = false,
 )
 
 /** A heatmap cell. [level] is 0 (nothing) .. 4 (a lot). */

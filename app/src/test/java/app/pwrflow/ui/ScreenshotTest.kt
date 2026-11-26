@@ -146,6 +146,14 @@ class ScreenshotTest {
     fun appRootNarrowTurkish() = snap("root_narrow_tr") { app.pwrflow.ui.navigation.PwrFlowRoot() }
 
     @Test
+    @Config(qualifiers = "tr-w400dp-h1600dp-xhdpi")
+    fun badgesTurkish() = snap("badges_tr") {
+        val zone = ZoneId.systemDefault()
+        val states = app.pwrflow.domain.badges.BadgeCalculator.evaluate(demoSessions(LocalDate.now(zone), zone), 3, zone)
+        app.pwrflow.ui.badges.BadgesGrid(states)
+    }
+
+    @Test
     fun timerIdleHardMode() = snap("timer_idle_hard_mode") {
         TimerScreen(
             TimerUiState(remainingMs = 50 * 60_000L, totalMs = 50 * 60_000L, focusMinutes = 50, hardMode = true),

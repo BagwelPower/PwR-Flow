@@ -271,4 +271,34 @@
     <string name="settings_reminder_desc">Reminds you if you have not studied today or your goal is not reached</string>
     <string name="settings_reminder_enabled">Use the reminder</string>
     <string name="settings_reminder_time">Time</string>
+
+    <!-- Badges -->
+    <string name="badges_title">Badges</string>
+    <string name="badges_count">%1$d of %2$d badges earned</string>
+    <string name="badges_progress">%1$d / %2$d</string>
+    <string name="badges_unlocked">Earned</string>
+    <string name="badge_first_session">First step</string>
+    <string name="badge_first_session_desc">Complete your first focus session</string>
+    <string name="badge_sessions_100">Century</string>
+    <string name="badge_sessions_desc">Complete %1$d focus sessions</string>
+    <string name="badge_hours_10">Warm-up</string>
+    <string name="badge_hours_50">Committed</string>
+    <string name="badge_hours_100">Hundred hours</string>
+    <string name="badge_hours_500">Marathoner</string>
+    <string name="badge_hours_desc">Study %1$d hours in total</string>
+    <string name="badge_streak_3">Spark</string>
+    <string name="badge_streak_7">One week</string>
+    <string name="badge_streak_30">One month</string>
+    <string name="badge_streak_desc">Study %1$d days in a row</string>
+    <string name="badge_day_4h">Full day</string>
+    <string name="badge_day_8h">Boot camp</string>
+    <string name="badge_day_desc">Study %1$d hours in one day</string>
+    <string name="badge_early_bird">Early bird</string>
+    <string name="badge_early_bird_desc">Complete a session before 07:00</string>
+    <string name="badge_night_owl">Night owl</string>
+    <string name="badge_night_owl_desc">Complete a session after 23:00</string>
+    <string name="badge_first_exam">First exam</string>
+    <string name="badge_first_exam_desc">Add your first practice exam result</string>
+    <string name="badge_exams_10">Exam enthusiast</string>
+    <string name="badge_exams_desc">Add %1$d practice exam results</string>
 </resources>
