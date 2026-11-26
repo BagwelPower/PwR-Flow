@@ -26,6 +26,8 @@ import kotlinx.coroutines.launch
 class FocusTimerService : Service() {
     private val scope = CoroutineScope(SupervisorJob() + Dispatchers.Main.immediate)
     private var loop: Job? = null
+    /** Last posted notification, reused when startForeground is called again (e.g. pause action). */
+    private var lastNotification: android.app.Notification? = null
 
     private val container get() = (application as FokusApp).container
 
@@ -47,7 +49,7 @@ class FocusTimerService : Service() {
     }
 
     private fun enterForeground(): Boolean = try {
-        val notification = container.notifications.ongoing(null, System.currentTimeMillis())
+        val notification = lastNotification ?: container.notifications.ongoing(null, System.currentTimeMillis())
         val type = if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.UPSIDE_DOWN_CAKE) {
             ServiceInfo.FOREGROUND_SERVICE_TYPE_SPECIAL_USE
         } else {
@@ -74,7 +76,9 @@ class FocusTimerService : Service() {
                     controller.completeIfDue()
                     break
                 }
-                nm.notify(TimerNotifications.NOTIF_ID_ONGOING, container.notifications.ongoing(state, now))
+                val notification = container.notifications.ongoing(state, now)
+                lastNotification = notification
+                nm.notify(TimerNotifications.NOTIF_ID_ONGOING, notification)
                 if (state.isPaused) break
                 // Tick on the next whole-second boundary of the remaining time.
                 val remainder = state.remainingMs(now) % 1000

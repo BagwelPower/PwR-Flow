@@ -102,6 +102,9 @@ class TimerViewModel(
     fun resume() = viewModelScope.launch { controller.resume() }
     fun stop() = viewModelScope.launch { controller.stop() }
 
+    /** Safety net when the countdown reaches zero on screen but the service did not finish it. */
+    fun completeIfDue() = viewModelScope.launch { controller.completeIfDue() }
+
     fun selectTask(id: String?) {
         selectedTaskId.value = id
     }

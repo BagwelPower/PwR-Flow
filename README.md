@@ -1,10 +1,110 @@
 # FokusKutusu
 
-**TR** · Üniversite sınavına hazırlanan öğrenciler için tamamen çevrimdışı çalışan Pomodoro + odaklanma + istatistik uygulaması.
+<p>
+  <img src="docs/screenshots/timer_running_dark.png" width="200" alt="Timer" />
+  <img src="docs/screenshots/stats_week.png" width="200" alt="Statistics" />
+  <img src="docs/screenshots/share_card_year_tr.png" width="200" alt="Share card" />
+  <img src="docs/screenshots/tasks.png" width="200" alt="Tasks" />
+</p>
 
-**EN** · A fully offline Pomodoro + focus + statistics app for students preparing for university entrance exams.
+<sub>Ekran görüntüleri uydurma demo verisiyle oluşturulmuştur. · Screenshots use made-up demo data.</sub>
 
-> Work in progress.
+[Türkçe](#türkçe) · [English](#english)
+
+---
+
+## Türkçe
+
+Üniversite sınavına hazırlanan öğrenciler için **tamamen çevrimdışı** çalışan bir Pomodoro + odaklanma + istatistik uygulaması.
+
+### Özellikler
+- **Pomodoro:** Çalışma ve mola sürelerini ayarlayabilirsin (varsayılan 25/5 dk). Başlat, duraklat ve durdur. Süre dolmadan durdurursan onay istenir ve seans "tamamlanmadı" olarak kaydedilir. Mola, butonla başlatılır.
+- **Rahatsız Etmeyin:** Odaklanırken telefon otomatik olarak *Öncelikli* moda geçer, seans bitince eski ayarına döner. Daha önce kendin bir DND modu açtıysan ona dokunulmaz.
+- **Güvenilir sayaç:** Kalan süre bildirim çubuğunda görünür. Süre sistem saatinden hesaplanır, bu yüzden servis ya da uygulama kapatılsa bile doğru kalır. Ek olarak bir alarm, uygulama tamamen kapalı olsa da seansı zamanında bitirir. Telefon yeniden başlatılırsa sayaç kaldığı yerden devam eder.
+- **Görevler:** Görev ekleyip silebilir, tamamlandı olarak işaretleyebilirsin. Silmeyi geri alabilirsin. Bir seansı bir göreve bağlayabilirsin.
+- **İstatistik:** Günlük, haftalık, aylık ve yıllık görünüm. Toplam süre, GitHub tarzı ısı haritası, çubuk grafik, en uzun ve güncel seri, en verimli saat ve günlük ortalama. Beş renk teması var.
+- **Paylaşım kartı:** 9:16 boyutunda, 1080×1920 PNG kart oluşturur. Galeriye kaydedebilir veya Instagram dahil herhangi bir uygulamayla paylaşabilirsin. Kartta **sadece süre ve istatistik** bulunur, görev adları asla yer almaz.
+- **Yedekleme:** Tüm verini tek bir JSON dosyasına dışa aktarabilir, sonra geri yükleyebilirsin. İçe aktarma mevcut verini silmez; aynı kaydın daha yeni olan sürümü korunur.
+- Türkçe (varsayılan) ve İngilizce arayüz, koyu tema.
+
+### Gizlilik
+- Uygulamanın **INTERNET izni yoktur**. Hesap, sunucu, reklam veya analitik yoktur.
+- Google bulut yedeğine veri gönderilmez (`dataExtractionRules`).
+
+| İzin | Neden |
+|---|---|
+| `ACCESS_NOTIFICATION_POLICY` | Seans boyunca Rahatsız Etmeyin modunu açıp kapatmak |
+| `FOREGROUND_SERVICE`, `FOREGROUND_SERVICE_SPECIAL_USE` | Kalan süreyi bildirimde göstermek ve sayacı canlı tutmak |
+| `POST_NOTIFICATIONS` | Sayaç ve "seans bitti" bildirimleri |
+| `SCHEDULE_EXACT_ALARM` | (İsteğe bağlı) Seansın tam zamanında bitmesi |
+| `RECEIVE_BOOT_COMPLETED` | Yeniden başlatmadan sonra çalışan sayacı sürdürmek |
+| `REQUEST_IGNORE_BATTERY_OPTIMIZATIONS` | Pil tasarrufunun sayacı kesmemesi için muafiyet istemek |
+| `WRITE_EXTERNAL_STORAGE` (yalnızca Android 8–9) | Paylaşım kartını galeriye kaydetmek |
+
+### Derleme
+Gereksinimler: JDK 17+ ve Android SDK (platform 35).
+
+```bash
+./gradlew assembleDebug
+```
+
+```bash
+./gradlew testDebugUnitTest
+```
+
+Testler saf Kotlin ve Robolectric testlerinden oluşur. Robolectric ilk çalıştırmada Maven Central'dan bir Android jar indirir. Ağın kısıtlıysa bir ayna adresi verebilirsin: `-Probolectric.dependency.repo.url=<maven mirror>`. Ekran testleri, uydurma demo verisiyle `app/build/screenshots/` altına PNG üretir.
+
+### Yol haritası (v2)
+- İsteğe bağlı sunucu senkronizasyonu (veri modeli şimdiden UUID, `updatedAt` ve `deletedAt` ile buna hazır)
+
+---
+
+## English
+
+A **fully offline** Pomodoro + focus + statistics app for students preparing for university entrance exams.
+
+### Features
+- **Pomodoro:** adjustable focus and break lengths (default 25/5 min). Start, pause and stop. Stopping early asks for confirmation and records the session as not completed. Breaks start with a button.
+- **Do Not Disturb:** switches to *Priority* mode during focus and restores your previous mode afterwards. A DND mode you had already turned on yourself is left alone.
+- **Reliable timer:** the remaining time is shown in the status bar. It is derived from the wall clock, so it stays correct if the service or the app is killed. A backup alarm finishes the session even when the app is not running, and a running timer survives a reboot.
+- **Tasks:** add, delete (with undo) and complete tasks, and optionally link a session to a task.
+- **Statistics:** daily, weekly, monthly and yearly views. Total time, a GitHub-style heatmap, a bar chart, longest and current streak, most productive hour and daily average. Five color themes.
+- **Share card:** a 9:16, 1080×1920 PNG you can save to the gallery or send to any app (Instagram included). It contains **statistics only**; task titles never appear on it.
+- **Backup:** export everything to one JSON file and import it back. Import merges without deleting anything, keeping the newer version of each record.
+- Turkish (default) and English UI, dark theme.
+
+### Privacy
+- The app has **no INTERNET permission**. There are no accounts, servers, ads or analytics.
+- Cloud backup is disabled via `dataExtractionRules`.
+
+See the permission table in the Turkish section above. Each permission is used only for the purpose listed there.
+
+### Building
+Requirements: JDK 17+ and the Android SDK (platform 35).
+
+```bash
+./gradlew assembleDebug
+```
+
+```bash
+./gradlew testDebugUnitTest
+```
+
+Robolectric downloads an Android jar from Maven Central on first run. On restricted networks, pass a mirror with `-Probolectric.dependency.repo.url=<maven mirror>`. Snapshot tests render screens with fake demo data into `app/build/screenshots/`.
+
+### Architecture
+Single module, MVVM (Compose → ViewModel/StateFlow → repositories → Room / DataStore), with manual dependency injection in `AppContainer`.
+
+```
+app/src/main/java/app/fokuskutusu/
+├── data/      db (Room), repo, settings (DataStore), backup (JSON)
+├── domain/    timer (TimerState), stats (StatsCalculator) — pure Kotlin, unit tested
+├── service/   TimerController, FocusTimerService, DndController, alarms, receivers
+└── ui/        timer, tasks, stats, share, settings, components (charts), theme
+```
+
+### Roadmap (v2)
+- Optional server sync. The data model is already prepared for it, with UUIDs plus `updatedAt` / `deletedAt`.
 
 ## License
 MIT — see [LICENSE](LICENSE).

@@ -40,6 +40,7 @@ import androidx.compose.material3.OutlinedTextField
 import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
@@ -66,6 +67,7 @@ import app.fokuskutusu.R
 import app.fokuskutusu.domain.timer.Phase
 import app.fokuskutusu.ui.appContainer
 import app.fokuskutusu.ui.formatClock
+import kotlinx.coroutines.delay
 
 @Composable
 fun TimerRoute() {
@@ -98,6 +100,14 @@ fun TimerRoute() {
             notificationPermission.launch(Manifest.permission.POST_NOTIFICATIONS)
         } else {
             continueWithDndCheck()
+        }
+    }
+
+    val reachedZero = state.mode == TimerMode.RUNNING && state.remainingMs <= 0
+    LaunchedEffect(reachedZero) {
+        if (reachedZero) {
+            delay(1_500) // give the foreground service the first chance
+            vm.completeIfDue()
         }
     }
 

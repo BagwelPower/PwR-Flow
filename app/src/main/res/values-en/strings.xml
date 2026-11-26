@@ -79,7 +79,7 @@
     <string name="stats_previous">Previous</string>
     <string name="stats_next">Next</string>
     <string name="stats_total_focus">Total focus</string>
-    <string name="stats_sessions_line">%1$d sessions · %2$d completed</string>
+    <string name="stats_sessions_line">Sessions: %1$d · Completed: %2$d</string>
     <string name="stats_empty">No data yet. Your stats will show up here after your first session.</string>
     <string name="stats_longest_streak">Longest streak</string>
     <string name="stats_current_streak">Current streak</string>
@@ -149,7 +149,7 @@
     <string name="backup_exported">Backup saved</string>
     <string name="backup_export_failed">Could not save the backup</string>
     <string name="backup_import_failed">This file is not a valid FokusKutusu backup</string>
-    <string name="backup_imported">Restored: %1$d new, %2$d updated records</string>
+    <string name="backup_imported">Restored. New records: %1$d, updated: %2$d</string>
     <string name="settings_privacy">Your data stays on this device</string>
     <string name="settings_privacy_desc">FokusKutusu never connects to the internet, needs no account and has no ads or analytics.</string>
     <string name="settings_version">FokusKutusu %1$s</string>

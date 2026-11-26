@@ -81,7 +81,7 @@
     <string name="stats_previous">Önceki</string>
     <string name="stats_next">Sonraki</string>
     <string name="stats_total_focus">Toplam odaklanma</string>
-    <string name="stats_sessions_line">%1$d seans · %2$d tamamlandı</string>
+    <string name="stats_sessions_line">Seans: %1$d · Tamamlanan: %2$d</string>
     <string name="stats_empty">Henüz veri yok. İlk seansını tamamladığında istatistiklerin burada görünecek.</string>
     <string name="stats_longest_streak">En uzun seri</string>
     <string name="stats_current_streak">Güncel seri</string>
@@ -151,7 +151,7 @@
     <string name="backup_exported">Yedek kaydedildi</string>
     <string name="backup_export_failed">Yedek kaydedilemedi</string>
     <string name="backup_import_failed">Bu dosya geçerli bir FokusKutusu yedeği değil</string>
-    <string name="backup_imported">Geri yüklendi: %1$d yeni, %2$d güncellenen kayıt</string>
+    <string name="backup_imported">Geri yüklendi. Yeni kayıt: %1$d, güncellenen: %2$d</string>
     <string name="settings_privacy">Verilerin sadece bu cihazda</string>
     <string name="settings_privacy_desc">FokusKutusu internete bağlanmaz, hesap istemez, reklam veya analitik içermez.</string>
     <string name="settings_version">FokusKutusu %1$s</string>
