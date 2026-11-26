@@ -1,0 +1,12 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="app_name" translatable="false">FokusKutusu</string>
+
+    <!-- Navigation -->
+    <string name="nav_timer">Odak</string>
+    <string name="nav_tasks">Görevler</string>
+    <string name="nav_stats">İstatistik</string>
+    <string name="nav_settings">Ayarlar</string>
+
+    <string name="coming_soon">Yakında</string>
+</resources>
