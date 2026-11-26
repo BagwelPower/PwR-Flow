@@ -73,4 +73,41 @@
     <string name="tasks_deleted">Görev silindi</string>
     <string name="tasks_empty">Henüz görev yok. Bugün neye odaklanacağını yukarıya yaz.</string>
     <string name="undo">Geri al</string>
+
+    <!-- Stats -->
+    <string name="period_day">Günlük</string>
+    <string name="period_week">Haftalık</string>
+    <string name="period_month">Aylık</string>
+    <string name="period_year">Yıllık</string>
+    <string name="stats_share">Paylaş</string>
+    <string name="stats_previous">Önceki</string>
+    <string name="stats_next">Sonraki</string>
+    <string name="stats_total_focus">Toplam odaklanma</string>
+    <string name="stats_sessions_line">%1$d seans · %2$d tamamlandı</string>
+    <string name="stats_empty">Henüz veri yok. İlk seansını tamamladığında istatistiklerin burada görünecek.</string>
+    <string name="stats_longest_streak">En uzun seri</string>
+    <string name="stats_current_streak">Güncel seri</string>
+    <string name="stats_best_hour">En verimli saat</string>
+    <string name="stats_daily_average">Günlük ortalama</string>
+    <string name="stats_by_hour">Saatlere göre</string>
+    <string name="stats_by_day">Günlere göre</string>
+    <string name="stats_by_month">Aylara göre</string>
+    <string name="stats_heatmap">Çalışma haritası</string>
+    <string name="stats_heatmap_recent">Son 12 hafta</string>
+    <string name="stats_tap_hint">Ayrıntı için dokun</string>
+    <string name="stats_less">Az</string>
+    <string name="stats_more">Çok</string>
+    <string name="stats_theme">Renk teması</string>
+    <plurals name="days">
+        <item quantity="one">%1$d gün</item>
+        <item quantity="other">%1$d gün</item>
+    </plurals>
+    <string name="duration_hm">%1$d sa %2$d dk</string>
+    <string name="duration_h">%1$d sa</string>
+    <string name="duration_m">%1$d dk</string>
+    <string name="palette_ocean">Okyanus</string>
+    <string name="palette_forest">Orman</string>
+    <string name="palette_sunset">Gün batımı</string>
+    <string name="palette_lavender">Lavanta</string>
+    <string name="palette_rose">Gül</string>
 </resources>

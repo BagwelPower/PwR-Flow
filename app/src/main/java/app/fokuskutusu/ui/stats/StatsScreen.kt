@@ -1,0 +1,383 @@
+package app.fokuskutusu.ui.stats
+
+import androidx.compose.foundation.BorderStroke
+import androidx.compose.foundation.background
+import androidx.compose.foundation.border
+import androidx.compose.foundation.clickable
+import androidx.compose.foundation.layout.Arrangement
+import androidx.compose.foundation.layout.Box
+import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.ColumnScope
+import androidx.compose.foundation.layout.Row
+import androidx.compose.foundation.layout.Spacer
+import androidx.compose.foundation.layout.fillMaxSize
+import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.layout.height
+import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.layout.size
+import androidx.compose.foundation.rememberScrollState
+import androidx.compose.foundation.horizontalScroll
+import androidx.compose.foundation.shape.CircleShape
+import androidx.compose.foundation.verticalScroll
+import androidx.compose.material.icons.Icons
+import androidx.compose.material.icons.automirrored.outlined.KeyboardArrowLeft
+import androidx.compose.material.icons.automirrored.outlined.KeyboardArrowRight
+import androidx.compose.material.icons.outlined.Check
+import androidx.compose.material.icons.outlined.Share
+import androidx.compose.material3.Card
+import androidx.compose.material3.CardDefaults
+import androidx.compose.material3.FilledTonalButton
+import androidx.compose.material3.Icon
+import androidx.compose.material3.IconButton
+import androidx.compose.material3.MaterialTheme
+import androidx.compose.material3.SegmentedButton
+import androidx.compose.material3.SegmentedButtonDefaults
+import androidx.compose.material3.SingleChoiceSegmentedButtonRow
+import androidx.compose.material3.Text
+import androidx.compose.runtime.Composable
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.key
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.remember
+import androidx.compose.runtime.saveable.rememberSaveable
+import androidx.compose.runtime.setValue
+import androidx.compose.ui.Alignment
+import androidx.compose.ui.Modifier
+import androidx.compose.ui.graphics.Brush
+import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.platform.LocalConfiguration
+import androidx.compose.ui.platform.LocalContext
+import androidx.compose.ui.res.stringResource
+import androidx.compose.ui.text.font.FontWeight
+import androidx.compose.ui.text.style.TextAlign
+import androidx.compose.ui.unit.dp
+import androidx.compose.ui.unit.sp
+import androidx.lifecycle.compose.collectAsStateWithLifecycle
+import androidx.lifecycle.viewmodel.compose.viewModel
+import androidx.lifecycle.viewmodel.initializer
+import androidx.lifecycle.viewmodel.viewModelFactory
+import app.fokuskutusu.R
+import app.fokuskutusu.domain.stats.HeatCell
+import app.fokuskutusu.domain.stats.Period
+import app.fokuskutusu.domain.stats.StatsSummary
+import app.fokuskutusu.ui.appContainer
+import app.fokuskutusu.ui.components.BarChart
+import app.fokuskutusu.ui.components.HeatLegend
+import app.fokuskutusu.ui.components.HeatmapGrid
+import app.fokuskutusu.ui.theme.ChartPalette
+import app.fokuskutusu.ui.theme.ChartPalettes
+import app.fokuskutusu.ui.theme.isDark
+import java.time.format.TextStyle
+import java.time.temporal.WeekFields
+import java.util.Locale
+
+@Composable
+fun StatsRoute(onShare: () -> Unit) {
+    val container = appContainer()
+    val locale = currentLocale()
+    val vm: StatsViewModel = viewModel(
+        factory = viewModelFactory {
+            initializer {
+                StatsViewModel(container.sessionRepository, container.settingsStore, WeekFields.of(locale).firstDayOfWeek)
+            }
+        },
+    )
+    val state by vm.uiState.collectAsStateWithLifecycle()
+    StatsScreen(
+        state = state,
+        onPeriod = vm::selectPeriod,
+        onPrevious = vm::previous,
+        onNext = vm::next,
+        onTheme = { vm.setTheme(it) },
+        onShare = onShare,
+    )
+}
+
+@Composable
+fun currentLocale(): Locale = LocalConfiguration.current.locales[0] ?: Locale.getDefault()
+
+@Composable
+fun StatsScreen(
+    state: StatsUiState,
+    onPeriod: (Period) -> Unit,
+    onPrevious: () -> Unit,
+    onNext: () -> Unit,
+    onTheme: (String) -> Unit,
+    onShare: () -> Unit,
+) {
+    val summary = state.summary
+    val palette = ChartPalettes.byKey(state.themeKey)
+    Column(
+        Modifier
+            .fillMaxSize()
+            .verticalScroll(rememberScrollState())
+            .padding(16.dp),
+        verticalArrangement = Arrangement.spacedBy(12.dp),
+    ) {
+        Row(verticalAlignment = Alignment.CenterVertically) {
+            Text(
+                stringResource(R.string.nav_stats),
+                style = MaterialTheme.typography.headlineSmall,
+                modifier = Modifier.weight(1f),
+            )
+            FilledTonalButton(onClick = onShare, enabled = summary != null) {
+                Icon(Icons.Outlined.Share, contentDescription = null, modifier = Modifier.size(18.dp))
+                Spacer(Modifier.size(8.dp))
+                Text(stringResource(R.string.stats_share))
+            }
+        }
+
+        PeriodSelector(state.period, onPeriod)
+
+        if (summary == null) return@Column
+
+        PeriodNavigator(summary, state.canGoNext, onPrevious, onNext)
+
+        HeroTotal(summary, state.hasAnyData)
+        StatTiles(summary)
+
+        key(summary.period, summary.start) {
+            BarChartCard(summary, palette)
+            HeatmapCard(summary, palette)
+        }
+
+        ThemePicker(selectedKey = palette.key, onTheme = onTheme)
+        Spacer(Modifier.height(8.dp))
+    }
+}
+
+@Composable
+private fun PeriodSelector(selected: Period, onPeriod: (Period) -> Unit) {
+    val labels = listOf(
+        Period.DAY to R.string.period_day,
+        Period.WEEK to R.string.period_week,
+        Period.MONTH to R.string.period_month,
+        Period.YEAR to R.string.period_year,
+    )
+    SingleChoiceSegmentedButtonRow(Modifier.fillMaxWidth()) {
+        labels.forEachIndexed { index, (period, label) ->
+            SegmentedButton(
+                selected = period == selected,
+                onClick = { onPeriod(period) },
+                shape = SegmentedButtonDefaults.itemShape(index, labels.size),
+                icon = {},
+            ) { Text(stringResource(label), maxLines = 1) }
+        }
+    }
+}
+
+@Composable
+private fun PeriodNavigator(summary: StatsSummary, canGoNext: Boolean, onPrevious: () -> Unit, onNext: () -> Unit) {
+    val locale = currentLocale()
+    Row(Modifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically) {
+        IconButton(onClick = onPrevious) {
+            Icon(Icons.AutoMirrored.Outlined.KeyboardArrowLeft, stringResource(R.string.stats_previous))
+        }
+        Text(
+            periodLabel(summary, locale),
+            style = MaterialTheme.typography.titleSmall,
+            textAlign = TextAlign.Center,
+            modifier = Modifier.weight(1f),
+        )
+        IconButton(onClick = onNext, enabled = canGoNext) {
+            Icon(Icons.AutoMirrored.Outlined.KeyboardArrowRight, stringResource(R.string.stats_next))
+        }
+    }
+}
+
+@Composable
+private fun HeroTotal(summary: StatsSummary, hasAnyData: Boolean) {
+    val res = LocalContext.current.resources
+    Column(Modifier.fillMaxWidth(), horizontalAlignment = Alignment.CenterHorizontally) {
+        Text(
+            stringResource(R.string.stats_total_focus),
+            style = MaterialTheme.typography.labelLarge,
+            color = MaterialTheme.colorScheme.onSurfaceVariant,
+        )
+        Text(
+            formatDuration(res, summary.totalSec),
+            fontSize = 48.sp,
+            fontWeight = FontWeight.Bold,
+            color = MaterialTheme.colorScheme.onSurface,
+        )
+        Text(
+            if (hasAnyData) {
+                stringResource(R.string.stats_sessions_line, summary.sessionCount, summary.completedCount)
+            } else {
+                stringResource(R.string.stats_empty)
+            },
+            style = MaterialTheme.typography.bodyMedium,
+            color = MaterialTheme.colorScheme.onSurfaceVariant,
+            textAlign = TextAlign.Center,
+        )
+    }
+}
+
+@Composable
+private fun StatTiles(summary: StatsSummary) {
+    val res = LocalContext.current.resources
+    val tiles = buildList {
+        add(stringResource(R.string.stats_longest_streak) to res.getQuantityString(R.plurals.days, summary.longestStreakDays, summary.longestStreakDays))
+        add(stringResource(R.string.stats_current_streak) to res.getQuantityString(R.plurals.days, summary.currentStreakDays, summary.currentStreakDays))
+        add(stringResource(R.string.stats_best_hour) to (summary.bestHour?.let { formatHourSlot(it) } ?: "—"))
+        if (summary.period != Period.DAY) {
+            add(stringResource(R.string.stats_daily_average) to formatDuration(res, summary.dailyAverageSec))
+        }
+    }
+    Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
+        tiles.chunked(2).forEach { row ->
+            Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+                row.forEach { (label, value) ->
+                    Card(
+                        modifier = Modifier.weight(1f),
+                        colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.surfaceContainer),
+                    ) {
+                        Column(Modifier.padding(12.dp)) {
+                            Text(label, style = MaterialTheme.typography.labelMedium, color = MaterialTheme.colorScheme.onSurfaceVariant)
+                            Text(value, style = MaterialTheme.typography.titleLarge, fontWeight = FontWeight.SemiBold)
+                        }
+                    }
+                }
+                if (row.size == 1) Spacer(Modifier.weight(1f))
+            }
+        }
+    }
+}
+
+@Composable
+private fun ChartCard(title: String, content: @Composable ColumnScope.() -> Unit) {
+    Card(colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.surfaceContainer)) {
+        Column(Modifier.fillMaxWidth().padding(16.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
+            Text(title, style = MaterialTheme.typography.titleSmall)
+            content()
+        }
+    }
+}
+
+@Composable
+private fun BarChartCard(summary: StatsSummary, palette: ChartPalette) {
+    val res = LocalContext.current.resources
+    val locale = currentLocale()
+    val dark = isDark()
+    var selected by rememberSaveable { mutableStateOf<Int?>(null) }
+    val title = stringResource(
+        when (summary.period) {
+            Period.DAY -> R.string.stats_by_hour
+            Period.WEEK, Period.MONTH -> R.string.stats_by_day
+            Period.YEAR -> R.string.stats_by_month
+        },
+    )
+    ChartCard(title) {
+        val sel = selected?.takeIf { it in summary.bars.indices }
+        Text(
+            sel?.let { "${barName(summary, it, locale)} · ${formatDuration(res, summary.bars[it])}" }
+                ?: stringResource(R.string.stats_tap_hint),
+            style = MaterialTheme.typography.bodySmall,
+            color = MaterialTheme.colorScheme.onSurfaceVariant,
+        )
+        BarChart(
+            values = summary.bars,
+            axisLabel = { barAxisLabel(summary, it, locale) },
+            maxLabel = summary.bars.maxOrNull()?.takeIf { it > 0 }?.let { formatDuration(res, it) },
+            barColor = palette.barColor(dark),
+            highlightColor = palette.highlightColor(dark),
+            gridColor = MaterialTheme.colorScheme.outline.copy(alpha = 0.35f),
+            textColor = MaterialTheme.colorScheme.onSurfaceVariant,
+            selectedIndex = sel,
+            onSelect = { selected = it },
+        )
+    }
+}
+
+@Composable
+private fun HeatmapCard(summary: StatsSummary, palette: ChartPalette) {
+    val res = LocalContext.current.resources
+    val locale = currentLocale()
+    val dark = isDark()
+    var selected by remember { mutableStateOf<HeatCell?>(null) }
+    val title = stringResource(
+        if (summary.period == Period.DAY || summary.period == Period.WEEK) R.string.stats_heatmap_recent else R.string.stats_heatmap,
+    )
+    val textColor = MaterialTheme.colorScheme.onSurfaceVariant
+    ChartCard(title) {
+        Text(
+            selected?.let { "${dayName(it.date, locale)} · ${formatDuration(res, it.seconds)}" }
+                ?: stringResource(R.string.stats_tap_hint),
+            style = MaterialTheme.typography.bodySmall,
+            color = textColor,
+        )
+        HeatmapGrid(
+            heatmap = summary.heatmap,
+            ramp = palette.ramp(dark),
+            emptyColor = heatEmptyColor(dark),
+            textColor = textColor,
+            rowLabels = weekdayLabels(summary, locale),
+            columnLabel = { monthLabelForColumn(summary, it, locale) },
+            selected = selected,
+            selectionColor = MaterialTheme.colorScheme.onSurface,
+            onSelect = { selected = it },
+        )
+        HeatLegend(
+            lessLabel = stringResource(R.string.stats_less),
+            moreLabel = stringResource(R.string.stats_more),
+            ramp = palette.ramp(dark),
+            emptyColor = heatEmptyColor(dark),
+            textColor = textColor,
+            modifier = Modifier.align(Alignment.End),
+        )
+    }
+}
+
+fun heatEmptyColor(dark: Boolean): Color = if (dark) Color(0xFF30353D) else Color(0xFFDDE1E8)
+
+/** Labels every other weekday row (1st, 3rd, 5th), like GitHub. */
+fun weekdayLabels(summary: StatsSummary, locale: Locale): List<String?> = List(7) { row ->
+    if (row % 2 == 0) summary.heatmap.firstDayOfWeek.plus(row.toLong()).getDisplayName(TextStyle.SHORT, locale) else null
+}
+
+/** Month name above the first column that contains the 1st... or the first column of the grid. */
+fun monthLabelForColumn(summary: StatsSummary, column: Int, locale: Locale): String? {
+    val days = summary.heatmap.columns[column].filterNotNull()
+    val first = days.firstOrNull() ?: return null
+    val startsMonth = days.any { it.date.dayOfMonth == 1 } || column == 0
+    if (!startsMonth) return null
+    val date = days.firstOrNull { it.date.dayOfMonth == 1 }?.date ?: first.date
+    // Avoid crowding: in the first column only label if the next column does not start a new month.
+    if (column == 0 && date.dayOfMonth != 1 && summary.heatmap.columns.getOrNull(1)?.filterNotNull()?.any { it.date.dayOfMonth == 1 } == true) {
+        return null
+    }
+    return date.month.getDisplayName(TextStyle.SHORT, locale)
+}
+
+@Composable
+private fun ThemePicker(selectedKey: String, onTheme: (String) -> Unit) {
+    ChartCard(stringResource(R.string.stats_theme)) {
+        Row(
+            Modifier.horizontalScroll(rememberScrollState()),
+            horizontalArrangement = Arrangement.spacedBy(12.dp),
+        ) {
+            ChartPalettes.all.forEach { palette ->
+                val selected = palette.key == selectedKey
+                Column(
+                    horizontalAlignment = Alignment.CenterHorizontally,
+                    modifier = Modifier.clickable { onTheme(palette.key) }.padding(4.dp),
+                ) {
+                    Box(
+                        Modifier
+                            .size(44.dp)
+                            .border(
+                                if (selected) BorderStroke(3.dp, MaterialTheme.colorScheme.onSurface) else BorderStroke(0.dp, Color.Transparent),
+                                CircleShape,
+                            )
+                            .padding(5.dp)
+                            .background(Brush.linearGradient(palette.cardGradient), CircleShape),
+                        contentAlignment = Alignment.Center,
+                    ) {
+                        if (selected) Icon(Icons.Outlined.Check, null, tint = Color.White, modifier = Modifier.size(18.dp))
+                    }
+                    Text(stringResource(palette.nameRes), style = MaterialTheme.typography.labelSmall)
+                }
+            }
+        }
+    }
+}
