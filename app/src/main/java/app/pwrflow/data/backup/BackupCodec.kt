@@ -1,6 +1,8 @@
 package app.pwrflow.data.backup
 
+import app.pwrflow.data.db.ExamResultEntity
 import app.pwrflow.data.db.FocusSessionEntity
+import app.pwrflow.data.db.SubjectEntity
 import app.pwrflow.data.db.TaskEntity
 import app.pwrflow.data.settings.AppSettings
 import kotlinx.serialization.Serializable
@@ -8,7 +10,8 @@ import kotlinx.serialization.json.Json
 
 /**
  * Backup file format. Kept separate from the Room entities so the database schema can evolve
- * without breaking old backup files.
+ * without breaking old backup files. Every field added after schema 1 has a default, so older
+ * files still import.
  */
 @Serializable
 data class BackupFile(
@@ -18,10 +21,12 @@ data class BackupFile(
     val settings: BackupSettings,
     val tasks: List<BackupTask>,
     val sessions: List<BackupSession>,
+    val subjects: List<BackupSubject> = emptyList(),
+    val exams: List<BackupExam> = emptyList(),
 ) {
     companion object {
         const val FORMAT = "pwrflow-backup"
-        const val SCHEMA_VERSION = 1
+        const val SCHEMA_VERSION = 2
     }
 }
 
@@ -30,9 +35,41 @@ data class BackupSettings(
     val pomodoroMinutes: Int,
     val breakMinutes: Int,
     val selectedThemeColor: String,
-    /** Added in 1.0; older backups default to off. */
     val hardMode: Boolean = false,
-)
+    val dailyGoalMinutes: Int = 0,
+    val examName: String = AppSettings.DEFAULT_EXAM_NAME,
+    val examDateEpochDay: Long? = null,
+    val longBreakEnabled: Boolean = true,
+    val longBreakMinutes: Int = AppSettings.DEFAULT_LONG_BREAK_MINUTES,
+    val longBreakEvery: Int = AppSettings.DEFAULT_LONG_BREAK_EVERY,
+    val reminderEnabled: Boolean = false,
+    val reminderMinuteOfDay: Int = AppSettings.DEFAULT_REMINDER_MINUTE,
+    val cardShowSubjects: Boolean = true,
+) {
+    fun applyTo(base: AppSettings) = base.copy(
+        pomodoroMinutes = pomodoroMinutes,
+        breakMinutes = breakMinutes,
+        selectedThemeColor = selectedThemeColor.ifBlank { AppSettings.DEFAULT_THEME },
+        hardMode = hardMode,
+        dailyGoalMinutes = dailyGoalMinutes,
+        examName = examName,
+        examDateEpochDay = examDateEpochDay,
+        longBreakEnabled = longBreakEnabled,
+        longBreakMinutes = longBreakMinutes,
+        longBreakEvery = longBreakEvery,
+        reminderEnabled = reminderEnabled,
+        reminderMinuteOfDay = reminderMinuteOfDay,
+        cardShowSubjects = cardShowSubjects,
+    )
+
+    companion object {
+        fun from(s: AppSettings) = BackupSettings(
+            s.pomodoroMinutes, s.breakMinutes, s.selectedThemeColor, s.hardMode, s.dailyGoalMinutes,
+            s.examName, s.examDateEpochDay, s.longBreakEnabled, s.longBreakMinutes, s.longBreakEvery,
+            s.reminderEnabled, s.reminderMinuteOfDay, s.cardShowSubjects,
+        )
+    }
+}
 
 @Serializable
 data class BackupTask(
@@ -57,13 +94,47 @@ data class BackupSession(
     val createdAt: Long,
     val updatedAt: Long,
     val deletedAt: Long? = null,
+    val subjectId: String? = null,
+    val manual: Boolean = false,
+)
+
+@Serializable
+data class BackupSubject(
+    val id: String,
+    val name: String,
+    val sortOrder: Int,
+    val createdAt: Long,
+    val updatedAt: Long,
+    val deletedAt: Long? = null,
+)
+
+@Serializable
+data class BackupExam(
+    val id: String,
+    val examType: String,
+    val name: String,
+    val dateEpochDay: Long,
+    val sectionsJson: String,
+    val createdAt: Long,
+    val updatedAt: Long,
+    val deletedAt: Long? = null,
 )
 
 class InvalidBackupException(message: String) : Exception(message)
 
+/** Everything stored locally, including tombstones. */
+data class LocalData(
+    val tasks: List<TaskEntity> = emptyList(),
+    val sessions: List<FocusSessionEntity> = emptyList(),
+    val subjects: List<SubjectEntity> = emptyList(),
+    val exams: List<ExamResultEntity> = emptyList(),
+)
+
 data class MergePlan(
     val tasksToWrite: List<TaskEntity>,
     val sessionsToWrite: List<FocusSessionEntity>,
+    val subjectsToWrite: List<SubjectEntity>,
+    val examsToWrite: List<ExamResultEntity>,
     val added: Int,
     val updated: Int,
     val unchanged: Int,
@@ -89,9 +160,9 @@ object BackupCodec {
         if (file.schemaVersion > BackupFile.SCHEMA_VERSION) {
             throw InvalidBackupException("Backup was made by a newer app version")
         }
-        file.tasks.forEach {
-            if (it.id.isBlank()) throw InvalidBackupException("Task without id")
-        }
+        if (file.tasks.any { it.id.isBlank() }) throw InvalidBackupException("Task without id")
+        if (file.subjects.any { it.id.isBlank() }) throw InvalidBackupException("Subject without id")
+        if (file.exams.any { it.id.isBlank() }) throw InvalidBackupException("Exam without id")
         file.sessions.forEach {
             if (it.id.isBlank()) throw InvalidBackupException("Session without id")
             if (it.actualDurationSec < 0 || it.endTime < it.startTime) {
@@ -101,22 +172,22 @@ object BackupCodec {
         return file
     }
 
-    fun create(
-        settings: AppSettings,
-        tasks: List<TaskEntity>,
-        sessions: List<FocusSessionEntity>,
-        now: Long,
-    ) = BackupFile(
+    fun create(settings: AppSettings, data: LocalData, now: Long) = BackupFile(
         exportedAt = now,
-        settings = BackupSettings(
-            settings.pomodoroMinutes, settings.breakMinutes, settings.selectedThemeColor, settings.hardMode,
-        ),
-        tasks = tasks.map { BackupTask(it.id, it.title, it.done, it.createdAt, it.updatedAt, it.deletedAt) },
-        sessions = sessions.map {
+        settings = BackupSettings.from(settings),
+        tasks = data.tasks.map { BackupTask(it.id, it.title, it.done, it.createdAt, it.updatedAt, it.deletedAt) },
+        sessions = data.sessions.map {
             BackupSession(
                 it.id, it.startTime, it.endTime, it.plannedDurationSec, it.actualDurationSec,
                 it.pausedDurationSec, it.completed, it.taskId, it.createdAt, it.updatedAt, it.deletedAt,
+                it.subjectId, it.manual,
             )
+        },
+        subjects = data.subjects.map {
+            BackupSubject(it.id, it.name, it.sortOrder, it.createdAt, it.updatedAt, it.deletedAt)
+        },
+        exams = data.exams.map {
+            BackupExam(it.id, it.examType, it.name, it.dateEpochDay, it.sectionsJson, it.createdAt, it.updatedAt, it.deletedAt)
         },
     )
 
@@ -125,37 +196,46 @@ object BackupCodec {
      * newer (by updatedAt) than the local copy. Nothing local is ever removed. This is the same
      * last-write-wins rule a future server sync would use.
      */
-    fun plan(
-        file: BackupFile,
-        localTasks: List<TaskEntity>,
-        localSessions: List<FocusSessionEntity>,
-        maxTitleLength: Int,
-    ): MergePlan {
-        val taskIndex = localTasks.associateBy { it.id }
-        val sessionIndex = localSessions.associateBy { it.id }
+    fun plan(file: BackupFile, local: LocalData, maxTitleLength: Int): MergePlan {
         var added = 0
         var updated = 0
         var unchanged = 0
 
-        fun <T> decide(existingUpdatedAt: Long?, incomingUpdatedAt: Long, value: () -> T): T? = when {
-            existingUpdatedAt == null -> value().also { added++ }
-            incomingUpdatedAt > existingUpdatedAt -> value().also { updated++ }
-            else -> null.also { unchanged++ }
+        fun <I, O> merge(
+            incoming: List<I>,
+            existing: List<O>,
+            id: (I) -> String,
+            updatedAt: (I) -> Long,
+            localId: (O) -> String,
+            localUpdatedAt: (O) -> Long,
+            convert: (I) -> O,
+        ): List<O> {
+            val index = existing.associateBy(localId)
+            return incoming.distinctBy(id).mapNotNull { item ->
+                val current = index[id(item)]
+                when {
+                    current == null -> convert(item).also { added++ }
+                    updatedAt(item) > localUpdatedAt(current) -> convert(item).also { updated++ }
+                    else -> null.also { unchanged++ }
+                }
+            }
         }
 
-        val tasks = file.tasks.distinctBy { it.id }.mapNotNull { t ->
-            decide(taskIndex[t.id]?.updatedAt, t.updatedAt) {
-                TaskEntity(t.id, t.title.take(maxTitleLength), t.done, t.createdAt, t.updatedAt, t.deletedAt)
-            }
+        val tasks = merge(file.tasks, local.tasks, { it.id }, { it.updatedAt }, { it.id }, { it.updatedAt }) { t ->
+            TaskEntity(t.id, t.title.take(maxTitleLength), t.done, t.createdAt, t.updatedAt, t.deletedAt)
         }
-        val sessions = file.sessions.distinctBy { it.id }.mapNotNull { s ->
-            decide(sessionIndex[s.id]?.updatedAt, s.updatedAt) {
-                FocusSessionEntity(
-                    s.id, s.startTime, s.endTime, s.plannedDurationSec, s.actualDurationSec,
-                    s.pausedDurationSec, s.completed, s.taskId, s.createdAt, s.updatedAt, s.deletedAt,
-                )
-            }
+        val sessions = merge(file.sessions, local.sessions, { it.id }, { it.updatedAt }, { it.id }, { it.updatedAt }) { s ->
+            FocusSessionEntity(
+                s.id, s.startTime, s.endTime, s.plannedDurationSec, s.actualDurationSec, s.pausedDurationSec,
+                s.completed, s.taskId, s.createdAt, s.updatedAt, s.deletedAt, s.subjectId, s.manual,
+            )
         }
-        return MergePlan(tasks, sessions, added, updated, unchanged)
+        val subjects = merge(file.subjects, local.subjects, { it.id }, { it.updatedAt }, { it.id }, { it.updatedAt }) { s ->
+            SubjectEntity(s.id, s.name.take(maxTitleLength), s.sortOrder, s.createdAt, s.updatedAt, s.deletedAt)
+        }
+        val exams = merge(file.exams, local.exams, { it.id }, { it.updatedAt }, { it.id }, { it.updatedAt }) { e ->
+            ExamResultEntity(e.id, e.examType, e.name.take(maxTitleLength), e.dateEpochDay, e.sectionsJson, e.createdAt, e.updatedAt, e.deletedAt)
+        }
+        return MergePlan(tasks, sessions, subjects, exams, added, updated, unchanged)
     }
 }

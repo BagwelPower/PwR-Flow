@@ -4,18 +4,33 @@ import android.content.Context
 import androidx.room.Database
 import androidx.room.Room
 import androidx.room.RoomDatabase
+import androidx.sqlite.db.SupportSQLiteDatabase
 
 @Database(
-    entities = [FocusSessionEntity::class, TaskEntity::class],
-    version = 1,
+    entities = [FocusSessionEntity::class, TaskEntity::class, SubjectEntity::class, ExamResultEntity::class],
+    version = 2,
     exportSchema = true,
 )
 abstract class AppDatabase : RoomDatabase() {
     abstract fun sessionDao(): SessionDao
     abstract fun taskDao(): TaskDao
+    abstract fun subjectDao(): SubjectDao
+    abstract fun examDao(): ExamDao
 
     companion object {
+        const val NAME = "pwrflow.db"
+
         fun create(context: Context): AppDatabase =
-            Room.databaseBuilder(context, AppDatabase::class.java, "pwrflow.db").build()
+            Room.databaseBuilder(context, AppDatabase::class.java, NAME)
+                .addMigrations(Migrations.MIGRATION_1_2)
+                .addCallback(SeedCallback)
+                .build()
+    }
+
+    /** Fresh installs start with the default YKS subjects. */
+    private object SeedCallback : Callback() {
+        override fun onCreate(db: SupportSQLiteDatabase) {
+            Migrations.insertDefaultSubjects(db, System.currentTimeMillis())
+        }
     }
 }

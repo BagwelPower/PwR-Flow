@@ -5,7 +5,6 @@ import android.net.Uri
 import androidx.room.withTransaction
 import app.pwrflow.data.db.AppDatabase
 import app.pwrflow.data.repo.TaskRepository
-import app.pwrflow.data.settings.AppSettings
 import app.pwrflow.data.settings.SettingsStore
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.withContext
@@ -19,12 +18,7 @@ class BackupManager(
     private val clock: () -> Long = System::currentTimeMillis,
 ) {
     suspend fun exportTo(uri: Uri) = withContext(Dispatchers.IO) {
-        val file = BackupCodec.create(
-            settings = settingsStore.current(),
-            tasks = db.taskDao().getAllIncludingDeleted(),
-            sessions = db.sessionDao().getAllIncludingDeleted(),
-            now = clock(),
-        )
+        val file = BackupCodec.create(settingsStore.current(), localData(), clock())
         val stream = context.contentResolver.openOutputStream(uri, "wt") ?: error("Cannot open $uri")
         stream.bufferedWriter(Charsets.UTF_8).use { it.write(BackupCodec.encode(file)) }
     }
@@ -38,27 +32,23 @@ class BackupManager(
         }
         val file = BackupCodec.decode(text)
         val result = db.withTransaction {
-            val plan = BackupCodec.plan(
-                file = file,
-                localTasks = db.taskDao().getAllIncludingDeleted(),
-                localSessions = db.sessionDao().getAllIncludingDeleted(),
-                maxTitleLength = TaskRepository.MAX_TITLE_LENGTH,
-            )
+            val plan = BackupCodec.plan(file, localData(), TaskRepository.MAX_TITLE_LENGTH)
             db.taskDao().upsertAll(plan.tasksToWrite)
             db.sessionDao().upsertAll(plan.sessionsToWrite)
+            db.subjectDao().upsertAll(plan.subjectsToWrite)
+            db.examDao().upsertAll(plan.examsToWrite)
             ImportResult(plan.added, plan.updated, plan.unchanged)
         }
-        val current = settingsStore.current()
-        settingsStore.replace(
-            current.copy(
-                pomodoroMinutes = file.settings.pomodoroMinutes,
-                breakMinutes = file.settings.breakMinutes,
-                selectedThemeColor = file.settings.selectedThemeColor.ifBlank { AppSettings.DEFAULT_THEME },
-                hardMode = file.settings.hardMode,
-            ),
-        )
+        settingsStore.replace(file.settings.applyTo(settingsStore.current()))
         result
     }
+
+    private suspend fun localData() = LocalData(
+        tasks = db.taskDao().getAllIncludingDeleted(),
+        sessions = db.sessionDao().getAllIncludingDeleted(),
+        subjects = db.subjectDao().getAllIncludingDeleted(),
+        exams = db.examDao().getAllIncludingDeleted(),
+    )
 
     fun suggestedFileName(): String =
         "pwrflow-backup-" + java.time.LocalDate.now() + ".json"

@@ -59,6 +59,10 @@ android {
         compose = true
         buildConfig = true
     }
+    // Exported Room schemas are needed by the Robolectric migration tests, which only see the
+    // variant's merged assets. Debug builds only; release APKs do not contain them.
+    sourceSets["debug"].assets.srcDir("$projectDir/schemas")
+
     testOptions {
         unitTests {
             isIncludeAndroidResources = true
@@ -99,6 +103,7 @@ dependencies {
     testImplementation(libs.junit)
     testImplementation(libs.kotlinx.coroutines.test)
     testImplementation(libs.robolectric)
+    testImplementation(libs.androidx.room.testing)
     testImplementation(libs.androidx.test.core)
     testImplementation(libs.androidx.test.ext.junit)
     testImplementation(platform(libs.androidx.compose.bom))
