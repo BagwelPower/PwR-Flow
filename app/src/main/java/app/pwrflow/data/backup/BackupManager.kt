@@ -54,6 +54,7 @@ class BackupManager(
                 pomodoroMinutes = file.settings.pomodoroMinutes,
                 breakMinutes = file.settings.breakMinutes,
                 selectedThemeColor = file.settings.selectedThemeColor.ifBlank { AppSettings.DEFAULT_THEME },
+                hardMode = file.settings.hardMode,
             ),
         )
         result

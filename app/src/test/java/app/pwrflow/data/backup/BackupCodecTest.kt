@@ -48,6 +48,15 @@ class BackupCodecTest {
         assertEquals(2, plan.unchanged)
     }
 
+    @Test
+    fun hardModeRoundTripsAndOldBackupsDefaultToOff() {
+        val on = BackupCodec.create(AppSettings(hardMode = true), emptyList(), emptyList(), 0)
+        assertTrue(BackupCodec.decode(BackupCodec.encode(on)).settings.hardMode)
+        val oldFormat = """{"format":"pwrflow-backup","schemaVersion":1,"exportedAt":0,""" +
+            """"settings":{"pomodoroMinutes":25,"breakMinutes":5,"selectedThemeColor":"flow"},"tasks":[],"sessions":[]}"""
+        assertEquals(false, BackupCodec.decode(oldFormat).settings.hardMode)
+    }
+
     @Test(expected = InvalidBackupException::class)
     fun rejectsGarbage() {
         BackupCodec.decode("{ not json")

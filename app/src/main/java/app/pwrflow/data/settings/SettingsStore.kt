@@ -18,6 +18,8 @@ data class AppSettings(
     val breakMinutes: Int = DEFAULT_BREAK_MINUTES,
     val selectedThemeColor: String = DEFAULT_THEME,
     val batteryPromptShown: Boolean = false,
+    /** Stopping a focus session early requires solving a math problem. */
+    val hardMode: Boolean = false,
 ) {
     companion object {
         const val DEFAULT_POMODORO_MINUTES = 25
@@ -45,6 +47,8 @@ class SettingsStore(context: Context) {
 
     suspend fun setThemeColor(key: String) = dataStore.edit { it[THEME] = key }
 
+    suspend fun setHardMode(enabled: Boolean) = dataStore.edit { it[HARD_MODE] = enabled }
+
     suspend fun setBatteryPromptShown() = dataStore.edit { it[BATTERY_PROMPT] = true }
 
     /** Used by backup restore. */
@@ -52,6 +56,7 @@ class SettingsStore(context: Context) {
         it[POMODORO] = settings.pomodoroMinutes.coerceIn(AppSettings.POMODORO_RANGE)
         it[BREAK] = settings.breakMinutes.coerceIn(AppSettings.BREAK_RANGE)
         it[THEME] = settings.selectedThemeColor
+        it[HARD_MODE] = settings.hardMode
     }
 
     private fun Preferences.toSettings() = AppSettings(
@@ -59,6 +64,7 @@ class SettingsStore(context: Context) {
         breakMinutes = this[BREAK] ?: AppSettings.DEFAULT_BREAK_MINUTES,
         selectedThemeColor = this[THEME] ?: AppSettings.DEFAULT_THEME,
         batteryPromptShown = this[BATTERY_PROMPT] ?: false,
+        hardMode = this[HARD_MODE] ?: false,
     )
 
     private companion object {
@@ -66,5 +72,6 @@ class SettingsStore(context: Context) {
         val BREAK = intPreferencesKey("break_minutes")
         val THEME = stringPreferencesKey("theme_color")
         val BATTERY_PROMPT = booleanPreferencesKey("battery_prompt_shown")
+        val HARD_MODE = booleanPreferencesKey("hard_mode")
     }
 }

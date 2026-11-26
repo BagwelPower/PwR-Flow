@@ -30,6 +30,8 @@ data class BackupSettings(
     val pomodoroMinutes: Int,
     val breakMinutes: Int,
     val selectedThemeColor: String,
+    /** Added in 1.0; older backups default to off. */
+    val hardMode: Boolean = false,
 )
 
 @Serializable
@@ -106,7 +108,9 @@ object BackupCodec {
         now: Long,
     ) = BackupFile(
         exportedAt = now,
-        settings = BackupSettings(settings.pomodoroMinutes, settings.breakMinutes, settings.selectedThemeColor),
+        settings = BackupSettings(
+            settings.pomodoroMinutes, settings.breakMinutes, settings.selectedThemeColor, settings.hardMode,
+        ),
         tasks = tasks.map { BackupTask(it.id, it.title, it.done, it.createdAt, it.updatedAt, it.deletedAt) },
         sessions = sessions.map {
             BackupSession(
