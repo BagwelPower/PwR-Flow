@@ -31,6 +31,8 @@ class TaskRepository(
     /** Soft delete so a future sync can propagate the deletion. */
     suspend fun delete(id: String) = dao.softDelete(id, clock())
 
+    suspend fun undoDelete(id: String) = dao.restore(id, clock())
+
     companion object {
         const val MAX_TITLE_LENGTH = 200
     }

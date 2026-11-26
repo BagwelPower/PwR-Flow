@@ -65,4 +65,12 @@
     </plurals>
     <string name="notif_break_done_title">Mola bitti</string>
     <string name="notif_break_done_text">Yeni bir odaklanma seansına hazır mısın?</string>
+
+    <!-- Tasks -->
+    <string name="tasks_add_hint">Yeni görev (örn. 20 paragraf sorusu)</string>
+    <string name="tasks_add">Görev ekle</string>
+    <string name="tasks_delete">Görevi sil</string>
+    <string name="tasks_deleted">Görev silindi</string>
+    <string name="tasks_empty">Henüz görev yok. Bugün neye odaklanacağını yukarıya yaz.</string>
+    <string name="undo">Geri al</string>
 </resources>

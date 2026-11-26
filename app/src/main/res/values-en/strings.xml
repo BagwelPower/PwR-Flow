@@ -63,4 +63,12 @@
     </plurals>
     <string name="notif_break_done_title">Break is over</string>
     <string name="notif_break_done_text">Ready for another focus session?</string>
+
+    <!-- Tasks -->
+    <string name="tasks_add_hint">New task (e.g. 20 reading questions)</string>
+    <string name="tasks_add">Add task</string>
+    <string name="tasks_delete">Delete task</string>
+    <string name="tasks_deleted">Task deleted</string>
+    <string name="tasks_empty">No tasks yet. Write what you will focus on today above.</string>
+    <string name="undo">Undo</string>
 </resources>

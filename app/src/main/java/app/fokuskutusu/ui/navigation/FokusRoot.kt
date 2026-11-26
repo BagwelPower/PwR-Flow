@@ -28,6 +28,7 @@ import androidx.navigation.compose.currentBackStackEntryAsState
 import androidx.navigation.compose.rememberNavController
 import app.fokuskutusu.R
 import app.fokuskutusu.ui.components.BatteryOptimizationPrompt
+import app.fokuskutusu.ui.tasks.TasksRoute
 import app.fokuskutusu.ui.timer.TimerRoute
 
 enum class TopLevel(val route: String, @StringRes val label: Int, val icon: ImageVector) {
@@ -73,7 +74,7 @@ fun FokusRoot() {
             modifier = Modifier.padding(padding),
         ) {
             composable(TopLevel.Timer.route) { TimerRoute() }
-            composable(TopLevel.Tasks.route) { Placeholder(stringResource(TopLevel.Tasks.label)) }
+            composable(TopLevel.Tasks.route) { TasksRoute() }
             composable(TopLevel.Stats.route) { Placeholder(stringResource(TopLevel.Stats.label)) }
             composable(TopLevel.Settings.route) { Placeholder(stringResource(TopLevel.Settings.label)) }
         }
