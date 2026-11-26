@@ -3,6 +3,8 @@ package app.pwrflow.ui.timer
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
 import app.pwrflow.data.db.TaskEntity
+import app.pwrflow.data.db.SubjectEntity
+import app.pwrflow.data.repo.SubjectRepository
 import app.pwrflow.data.repo.TaskRepository
 import app.pwrflow.data.settings.AppSettings
 import app.pwrflow.data.settings.SettingsStore
@@ -30,8 +32,12 @@ data class TimerUiState(
     val hardMode: Boolean = false,
     val tasks: List<TaskEntity> = emptyList(),
     val selectedTaskId: String? = null,
+    val subjects: List<SubjectEntity> = emptyList(),
+    val selectedSubjectId: String? = null,
     /** Task linked to the running session, if any. */
     val activeTaskTitle: String? = null,
+    /** Subject of the running session, if any. */
+    val activeSubjectName: String? = null,
 ) {
     val progress: Float get() = if (totalMs <= 0) 0f else 1f - remainingMs.toFloat() / totalMs
 }
@@ -40,6 +46,7 @@ class TimerViewModel(
     private val controller: TimerController,
     private val settingsStore: SettingsStore,
     taskRepository: TaskRepository,
+    subjectRepository: SubjectRepository,
     private val clock: () -> Long = System::currentTimeMillis,
 ) : ViewModel() {
 
@@ -51,26 +58,42 @@ class TimerViewModel(
     }
 
     private val selectedTaskId = MutableStateFlow<String?>(null)
+    private val selectedSubjectId = MutableStateFlow<String?>(null)
 
-    private val openTasks = combine(taskRepository.observeTasks(), selectedTaskId) { tasks, selected ->
-        tasks to selected
-    }
+    private data class Selection(
+        val tasks: List<TaskEntity>,
+        val selectedTask: String?,
+        val subjects: List<SubjectEntity>,
+        val allSubjects: List<SubjectEntity>,
+        val selectedSubject: String?,
+    )
+
+    private val selection = combine(
+        taskRepository.observeTasks(),
+        selectedTaskId,
+        subjectRepository.observeSubjects(),
+        subjectRepository.observeAllSubjects(),
+        selectedSubjectId,
+    ) { tasks, task, subjects, all, subject -> Selection(tasks, task, subjects, all, subject) }
 
     val uiState: StateFlow<TimerUiState> = combine(
         controller.state,
         controller.breakReady,
         settingsStore.settings,
-        openTasks,
+        selection,
         ticker,
-    ) { state, breakReady, settings, (tasks, selected), now ->
+    ) { state, breakReady, settings, sel, now ->
+        val tasks = sel.tasks
         val pending = tasks.filter { !it.done }
-        val validSelection = selected?.takeIf { id -> pending.any { it.id == id } }
+        val validSelection = sel.selectedTask?.takeIf { id -> pending.any { it.id == id } }
         val base = TimerUiState(
             focusMinutes = settings.pomodoroMinutes,
             breakMinutes = settings.breakMinutes,
             hardMode = settings.hardMode,
             tasks = pending,
             selectedTaskId = validSelection,
+            subjects = sel.subjects,
+            selectedSubjectId = sel.selectedSubject?.takeIf { id -> sel.subjects.any { it.id == id } },
         )
         when {
             state != null -> base.copy(
@@ -80,6 +103,7 @@ class TimerViewModel(
                 totalMs = state.plannedDurationMs,
                 dndActive = state.phase == Phase.FOCUS && state.dndPreviousFilter != null,
                 activeTaskTitle = state.taskId?.let { id -> tasks.firstOrNull { it.id == id }?.title },
+                activeSubjectName = state.subjectId?.let { id -> sel.allSubjects.firstOrNull { it.id == id }?.name },
             )
             breakReady -> base.copy(
                 mode = TimerMode.BREAK_READY,
@@ -95,7 +119,7 @@ class TimerViewModel(
 
     fun startFocus() = viewModelScope.launch {
         val state = uiState.value
-        controller.startFocus(state.focusMinutes, state.selectedTaskId)
+        controller.startFocus(state.focusMinutes, state.selectedTaskId, state.selectedSubjectId)
     }
 
     fun startBreak() = viewModelScope.launch { controller.startBreak(uiState.value.breakMinutes) }
@@ -106,6 +130,10 @@ class TimerViewModel(
 
     /** Safety net when the countdown reaches zero on screen but the service did not finish it. */
     fun completeIfDue() = viewModelScope.launch { controller.completeIfDue() }
+
+    fun selectSubject(id: String?) {
+        selectedSubjectId.value = id
+    }
 
     fun selectTask(id: String?) {
         selectedTaskId.value = id

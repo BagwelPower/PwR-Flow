@@ -163,4 +163,23 @@
     <string name="hard_stop_answer">Answer</string>
     <string name="hard_stop_wrong">Wrong answer. Here is a new one.</string>
     <string name="hard_stop_keep_going">Keep going</string>
+
+    <!-- Subjects -->
+    <string name="subject_label">Subject</string>
+    <string name="subject_none">No subject</string>
+    <string name="subjects_title">Subjects</string>
+    <string name="subjects_desc">Edit the list to sort your sessions by subject</string>
+    <string name="subjects_add_hint">New subject (e.g. Reading)</string>
+    <string name="subjects_add">Add subject</string>
+    <string name="subjects_rename">Rename</string>
+    <string name="subjects_delete">Delete subject</string>
+    <string name="subjects_deleted">Subject deleted. Past sessions stay in your stats.</string>
+    <string name="subjects_empty">No subjects yet. Add one above.</string>
+    <string name="save">Save</string>
+    <string name="back">Back</string>
+    <string name="stats_by_subject">By subject</string>
+    <string name="share_show_subjects">Show subjects</string>
+    <string name="stats_other">Other</string>
+    <string name="subjects_delete_confirm">Delete "%1$s"? Past sessions for this subject stay in your stats.</string>
+    <string name="settings_section_study">Study</string>
 </resources>

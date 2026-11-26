@@ -26,6 +26,7 @@ import androidx.navigation.compose.rememberNavController
 import app.pwrflow.R
 import app.pwrflow.ui.components.BatteryOptimizationPrompt
 import app.pwrflow.ui.settings.SettingsRoute
+import app.pwrflow.ui.subjects.SubjectsRoute
 import app.pwrflow.ui.stats.StatsRoute
 import app.pwrflow.ui.tasks.TasksRoute
 import app.pwrflow.ui.timer.TimerRoute
@@ -35,6 +36,11 @@ enum class TopLevel(val route: String, @StringRes val label: Int, val icon: Imag
     Tasks("tasks", R.string.nav_tasks, Icons.Outlined.Checklist),
     Stats("stats", R.string.nav_stats, Icons.Outlined.BarChart),
     Settings("settings", R.string.nav_settings, Icons.Outlined.Settings),
+}
+
+/** Secondary screens (no bottom bar). */
+object Routes {
+    const val SUBJECTS = "subjects"
 }
 
 @Composable
@@ -75,7 +81,10 @@ fun PwrFlowRoot() {
             composable(TopLevel.Timer.route) { TimerRoute() }
             composable(TopLevel.Tasks.route) { TasksRoute() }
             composable(TopLevel.Stats.route) { StatsRoute() }
-            composable(TopLevel.Settings.route) { SettingsRoute() }
+            composable(TopLevel.Settings.route) {
+                SettingsRoute(onOpen = { route -> navController.navigate(route) })
+            }
+            composable(Routes.SUBJECTS) { SubjectsRoute(onBack = { navController.popBackStack() }) }
         }
     }
     BatteryOptimizationPrompt()

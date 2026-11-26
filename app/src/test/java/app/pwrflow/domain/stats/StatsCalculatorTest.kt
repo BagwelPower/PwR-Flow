@@ -140,4 +140,22 @@ class StatsCalculatorTest {
         assertEquals(3, StatsCalculator.levelFor(7200))
         assertEquals(4, StatsCalculator.levelFor(5 * 3600))
     }
+
+    @Test
+    fun subjectTotalsAreSortedAndClippedToThePeriod() {
+        fun withSubject(start: Long, minutes: Long, subject: String?) =
+            session(start, minutes).copy(subjectId = subject)
+        val r = compute(
+            listOf(
+                withSubject(at(2026, 11, 26, 9), 30, "mat"),
+                withSubject(at(2026, 11, 25, 9), 60, "fiz"),
+                withSubject(at(2026, 11, 24, 9), 45, "mat"),
+                withSubject(at(2026, 11, 24, 12), 20, null),
+                withSubject(at(2026, 11, 22, 23, 30), 60, "fiz"), // only 30 min fall into this week
+                withSubject(at(2026, 11, 10, 9), 300, "kim"), // previous weeks
+            ),
+            Period.WEEK,
+        )
+        assertEquals(listOf("mat" to 4500L, "fiz" to 5400L, null to 1200L).sortedByDescending { it.second }, r.subjectTotals)
+    }
 }

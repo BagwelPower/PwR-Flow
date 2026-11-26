@@ -3,6 +3,7 @@ package app.pwrflow.ui.stats
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
 import app.pwrflow.data.repo.SessionRepository
+import app.pwrflow.data.repo.SubjectRepository
 import app.pwrflow.data.settings.SettingsStore
 import app.pwrflow.domain.stats.Period
 import app.pwrflow.domain.stats.SessionRecord
@@ -28,10 +29,14 @@ data class StatsUiState(
     val canGoNext: Boolean = false,
     val themeKey: String? = null,
     val hasAnyData: Boolean = false,
+    /** Subject id -> name, including deleted subjects so past sessions stay labelled. */
+    val subjectNames: Map<String, String> = emptyMap(),
+    val cardShowSubjects: Boolean = true,
 )
 
 class StatsViewModel(
     sessionRepository: SessionRepository,
+    subjectRepository: SubjectRepository,
     private val settingsStore: SettingsStore,
     private val firstDayOfWeek: DayOfWeek,
     private val zone: () -> ZoneId = ZoneId::systemDefault,
@@ -42,7 +47,7 @@ class StatsViewModel(
     private val anchor = MutableStateFlow<LocalDate?>(null)
 
     private val records = sessionRepository.observeSessions().map { list ->
-        list.map { SessionRecord(it.startTime, it.endTime, it.actualDurationSec, it.completed) }
+        list.map { SessionRecord(it.startTime, it.endTime, it.actualDurationSec, it.completed, it.subjectId) }
     }
 
     val uiState: StateFlow<StatsUiState> = combine(
@@ -50,7 +55,8 @@ class StatsViewModel(
         period,
         anchor,
         settingsStore.settings,
-    ) { sessions, period, anchor, settings ->
+        subjectRepository.observeAllSubjects(),
+    ) { sessions, period, anchor, settings, subjects ->
         val zoneId = zone()
         val today = LocalDate.now(zoneId)
         val summary = StatsCalculator.compute(
@@ -67,6 +73,8 @@ class StatsViewModel(
             canGoNext = summary.endExclusive <= today,
             themeKey = settings.selectedThemeColor,
             hasAnyData = sessions.isNotEmpty(),
+            subjectNames = subjects.associate { it.id to it.name },
+            cardShowSubjects = settings.cardShowSubjects,
         )
     }.flowOn(Dispatchers.Default)
         .stateIn(viewModelScope, SharingStarted.WhileSubscribed(5_000), StatsUiState())
@@ -80,6 +88,8 @@ class StatsViewModel(
     fun next() {
         if (uiState.value.canGoNext) shift(+1)
     }
+
+    fun setCardShowSubjects(show: Boolean) = viewModelScope.launch { settingsStore.setCardShowSubjects(show) }
 
     fun setTheme(key: String) = viewModelScope.launch { settingsStore.setThemeColor(key) }
 

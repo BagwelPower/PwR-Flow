@@ -27,6 +27,8 @@ import app.pwrflow.R
 import app.pwrflow.domain.stats.Period
 import app.pwrflow.domain.stats.StatsSummary
 import app.pwrflow.ui.components.BarChart
+import app.pwrflow.ui.components.BreakdownRow
+import app.pwrflow.ui.components.SubjectBreakdown
 import app.pwrflow.ui.components.HeatmapGrid
 import app.pwrflow.ui.stats.barAxisLabel
 import app.pwrflow.ui.stats.currentLocale
@@ -49,7 +51,14 @@ const val CARD_DENSITY = 3f
  * task titles, so no task information can end up on a shared image.
  */
 @Composable
-fun ShareCard(summary: StatsSummary, palette: ChartPalette, modifier: Modifier = Modifier) {
+fun ShareCard(
+    summary: StatsSummary,
+    palette: ChartPalette,
+    modifier: Modifier = Modifier,
+    /** Per-subject totals; empty hides the section. Subject names only, never task titles. */
+    subjectRows: List<BreakdownRow> = emptyList(),
+) {
+    val compact = subjectRows.isNotEmpty()
     val res = LocalContext.current.resources
     val locale = currentLocale()
     val white = Color.White
@@ -130,6 +139,24 @@ fun ShareCard(summary: StatsSummary, palette: ChartPalette, modifier: Modifier =
                 }
             }
 
+            if (compact) {
+                SubjectBreakdown(
+                    rows = subjectRows,
+                    otherLabel = stringResource(R.string.stats_other),
+                    formatValue = { formatDuration(res, it) },
+                    barColor = ramp[3],
+                    trackColor = Color.Black.copy(alpha = 0.22f),
+                    textColor = white,
+                    mutedTextColor = muted,
+                    maxRows = 5,
+                    labelWidth = 96.dp,
+                    valueWidth = 84.dp,
+                    barHeight = 8.dp,
+                    fontSize = 13.sp,
+                    showPercent = false,
+                )
+            }
+
             BarChart(
                 values = summary.bars,
                 axisLabel = { barAxisLabel(summary, it, locale) },
@@ -138,10 +165,11 @@ fun ShareCard(summary: StatsSummary, palette: ChartPalette, modifier: Modifier =
                 highlightColor = ramp[3],
                 gridColor = Color.White.copy(alpha = 0.25f),
                 textColor = muted,
-                height = 92.dp,
+                height = if (compact) 72.dp else 92.dp,
             )
 
-            HeatmapGrid(
+            // With subjects shown the heatmap is left out so the 9:16 card does not overflow.
+            if (!compact) HeatmapGrid(
                 heatmap = summary.heatmap,
                 ramp = ramp,
                 // Empty days are darker than the background so the ramp reads dim -> bright.

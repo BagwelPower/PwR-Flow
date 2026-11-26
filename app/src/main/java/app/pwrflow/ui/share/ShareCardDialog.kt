@@ -19,6 +19,7 @@ import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.requiredSize
 import androidx.compose.foundation.layout.safeDrawingPadding
 import androidx.compose.foundation.layout.size
+import androidx.compose.foundation.selection.toggleable
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.outlined.Close
@@ -28,6 +29,7 @@ import androidx.compose.material3.Button
 import androidx.compose.material3.FilledTonalButton
 import androidx.compose.material3.Icon
 import androidx.compose.material3.OutlinedButton
+import androidx.compose.material3.Switch
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.CompositionLocalProvider
@@ -48,6 +50,7 @@ import androidx.compose.ui.graphics.rememberGraphicsLayer
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.res.stringResource
+import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.unit.Density
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.window.Dialog
@@ -55,11 +58,19 @@ import androidx.compose.ui.window.DialogProperties
 import androidx.core.content.ContextCompat
 import app.pwrflow.R
 import app.pwrflow.domain.stats.StatsSummary
+import app.pwrflow.ui.components.BreakdownRow
 import app.pwrflow.ui.theme.ChartPalette
 import kotlinx.coroutines.launch
 
 @Composable
-fun ShareCardDialog(summary: StatsSummary, palette: ChartPalette, onDismiss: () -> Unit) {
+fun ShareCardDialog(
+    summary: StatsSummary,
+    palette: ChartPalette,
+    subjectRows: List<BreakdownRow>,
+    showSubjects: Boolean,
+    onShowSubjects: (Boolean) -> Unit,
+    onDismiss: () -> Unit,
+) {
     val context = LocalContext.current
     val scope = rememberCoroutineScope()
     val layer = rememberGraphicsLayer()
@@ -127,6 +138,7 @@ fun ShareCardDialog(summary: StatsSummary, palette: ChartPalette, onDismiss: () 
                         ShareCard(
                             summary = summary,
                             palette = palette,
+                            subjectRows = if (showSubjects) subjectRows else emptyList(),
                             modifier = Modifier
                                 .requiredSize(CARD_WIDTH, CARD_HEIGHT)
                                 .graphicsLayer {
@@ -139,6 +151,19 @@ fun ShareCardDialog(summary: StatsSummary, palette: ChartPalette, onDismiss: () 
                                 },
                         )
                     }
+                }
+            }
+
+            if (subjectRows.isNotEmpty()) {
+                Row(
+                    Modifier
+                        .fillMaxWidth()
+                        .padding(top = 12.dp)
+                        .toggleable(value = showSubjects, role = Role.Switch, onValueChange = onShowSubjects),
+                    verticalAlignment = Alignment.CenterVertically,
+                ) {
+                    Text(stringResource(R.string.share_show_subjects), color = Color.White, modifier = Modifier.weight(1f))
+                    Switch(checked = showSubjects, onCheckedChange = null)
                 }
             }
 

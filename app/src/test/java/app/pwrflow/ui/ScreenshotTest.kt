@@ -77,6 +77,19 @@ class ScreenshotTest {
     }
 
     @Test
+    @Config(qualifiers = "tr-w400dp-h1300dp-xhdpi")
+    fun timerIdleSubjectsTurkish() = snap("timer_idle_subjects_tr") {
+        TimerScreen(
+            TimerUiState(
+                remainingMs = 25 * 60_000L, totalMs = 25 * 60_000L,
+                subjects = app.pwrflow.data.db.DefaultSubjects.create(0),
+                selectedSubjectId = app.pwrflow.data.db.DefaultSubjects.idFor("matematik"),
+            ),
+            {}, {}, {}, {}, {}, {}, {}, {}, {},
+        )
+    }
+
+    @Test
     fun timerIdleHardMode() = snap("timer_idle_hard_mode") {
         TimerScreen(
             TimerUiState(remainingMs = 50 * 60_000L, totalMs = 50 * 60_000L, focusMinutes = 50, hardMode = true),
@@ -141,15 +154,21 @@ class ScreenshotTest {
 
     @Test
     @Config(qualifiers = "tr-w360dp-h640dp-xxhdpi")
+    fun shareCardWeekSubjectsTurkish() = card(Period.WEEK, "flow", "share_card_week_subjects_tr", withSubjects = true)
+
+    @Test
+    @Config(qualifiers = "tr-w360dp-h640dp-xxhdpi")
     fun shareCardDayTurkish() = card(Period.DAY, "sunset", "share_card_day_tr")
 
-    private fun card(period: Period, theme: String, name: String) {
+    private fun card(period: Period, theme: String, name: String, withSubjects: Boolean = false) {
         val zone = ZoneId.systemDefault()
         val today = LocalDate.now(zone)
         val summary = StatsCalculator.compute(demoSessions(today, zone), period, today, today, zone, DayOfWeek.MONDAY)
         snap(name) {
             CompositionLocalProvider(LocalDensity provides Density(ShareCardDensity, 1f)) {
-                ShareCard(summary, ChartPalettes.byKey(theme), Modifier.requiredSize(CARD_WIDTH, CARD_HEIGHT))
+                val names = DEMO_SUBJECTS.toMap()
+                val rows = if (withSubjects) summary.subjectTotals.map { (id, sec) -> app.pwrflow.ui.components.BreakdownRow(names[id] ?: "-", sec) } else emptyList()
+                ShareCard(summary, ChartPalettes.byKey(theme), Modifier.requiredSize(CARD_WIDTH, CARD_HEIGHT), rows)
             }
         }
     }
@@ -160,13 +179,15 @@ class ScreenshotTest {
         val summary = StatsCalculator.compute(demoSessions(today, zone), period, today, today, zone, DayOfWeek.MONDAY)
         snap("stats_${period.name.lowercase()}${if (dark) "_dark" else ""}", dark) {
             StatsScreen(
-                StatsUiState(summary = summary, period = period, themeKey = theme, hasAnyData = true),
+                StatsUiState(summary = summary, period = period, themeKey = theme, hasAnyData = true, subjectNames = DEMO_SUBJECTS.toMap()),
                 {}, {}, {}, {}, {},
             )
         }
     }
 
     companion object {
+        val DEMO_SUBJECTS = listOf("mat" to "Matematik", "tr" to "Türkçe", "fiz" to "Fizik", "kim" to "Kimya", "bio" to "Biyoloji", "geo" to "Geometri", "tar" to "Tarih")
+
         /** Deterministic fake study history for the last ~300 days. */
         fun demoSessions(today: LocalDate, zone: ZoneId): List<SessionRecord> {
             val result = mutableListOf<SessionRecord>()
@@ -179,7 +200,8 @@ class ScreenshotTest {
                     val hour = 9 + (i * 2 + seed) % 12
                     val start = day.atTime(hour, (seed * 7) % 50).atZone(zone).toInstant().toEpochMilli()
                     val minutes = if ((seed + i) % 4 == 0) 50L else 25L
-                    result += SessionRecord(start, start + minutes * 60_000, minutes * 60, (seed + i) % 5 != 0)
+                    val subject = DEMO_SUBJECTS[(seed + i * 3) % DEMO_SUBJECTS.size].first
+                    result += SessionRecord(start, start + minutes * 60_000, minutes * 60, (seed + i) % 5 != 0, subject)
                 }
             }
             return result

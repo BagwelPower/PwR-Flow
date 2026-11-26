@@ -4,6 +4,7 @@ import android.content.Context
 import app.pwrflow.data.backup.BackupManager
 import app.pwrflow.data.db.AppDatabase
 import app.pwrflow.data.repo.SessionRepository
+import app.pwrflow.data.repo.SubjectRepository
 import app.pwrflow.data.repo.TaskRepository
 import app.pwrflow.data.settings.ActiveTimerStore
 import app.pwrflow.data.settings.SettingsStore
@@ -22,6 +23,7 @@ class AppContainer(context: Context) {
     val database: AppDatabase by lazy { AppDatabase.create(appContext) }
     val sessionRepository by lazy { SessionRepository(database.sessionDao()) }
     val taskRepository by lazy { TaskRepository(database.taskDao()) }
+    val subjectRepository by lazy { SubjectRepository(database.subjectDao()) }
     val settingsStore by lazy { SettingsStore(appContext) }
     val timerStore by lazy { ActiveTimerStore(appContext) }
     val backupManager by lazy { BackupManager(appContext, database, settingsStore) }

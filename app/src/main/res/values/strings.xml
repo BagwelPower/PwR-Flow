@@ -166,4 +166,23 @@
     <string name="hard_stop_answer">Cevap</string>
     <string name="hard_stop_wrong">Yanlış cevap. İşte yeni bir soru.</string>
     <string name="hard_stop_keep_going">Devam et</string>
+
+    <!-- Subjects -->
+    <string name="subject_label">Ders</string>
+    <string name="subject_none">Ders seçilmedi</string>
+    <string name="subjects_title">Dersler</string>
+    <string name="subjects_desc">Seanslarını derslere ayırmak için listeyi düzenle</string>
+    <string name="subjects_add_hint">Yeni ders (örn. Paragraf)</string>
+    <string name="subjects_add">Ders ekle</string>
+    <string name="subjects_rename">Yeniden adlandır</string>
+    <string name="subjects_delete">Dersi sil</string>
+    <string name="subjects_deleted">Ders silindi. Geçmiş seanslar istatistikte kalır.</string>
+    <string name="subjects_empty">Henüz ders yok. Yukarıdan ekleyebilirsin.</string>
+    <string name="save">Kaydet</string>
+    <string name="back">Geri</string>
+    <string name="stats_by_subject">Derslere göre</string>
+    <string name="share_show_subjects">Dersleri göster</string>
+    <string name="stats_other">Diğer</string>
+    <string name="subjects_delete_confirm">"%1$s" silinsin mi? Bu derse ait geçmiş seanslar istatistiklerde kalır.</string>
+    <string name="settings_section_study">Çalışma</string>
 </resources>

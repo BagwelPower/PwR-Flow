@@ -27,6 +27,7 @@ import androidx.compose.material.icons.outlined.FileUpload
 import androidx.compose.material.icons.outlined.Info
 import androidx.compose.material.icons.outlined.Lock
 import androidx.compose.material.icons.outlined.Notifications
+import androidx.compose.material.icons.outlined.School
 import androidx.compose.material3.AlertDialog
 import androidx.compose.material3.HorizontalDivider
 import androidx.compose.material3.Icon
@@ -60,6 +61,7 @@ import androidx.lifecycle.viewmodel.viewModelFactory
 import app.pwrflow.BuildConfig
 import app.pwrflow.R
 import app.pwrflow.ui.appContainer
+import app.pwrflow.ui.navigation.Routes
 import app.pwrflow.ui.components.batteryOptimizationIntent
 import app.pwrflow.ui.components.isIgnoringBatteryOptimizations
 
@@ -80,7 +82,7 @@ private fun readStatus(context: Context, dndGranted: Boolean) = PermissionStatus
 )
 
 @Composable
-fun SettingsRoute() {
+fun SettingsRoute(onOpen: (String) -> Unit = {}) {
     val container = appContainer()
     val context = LocalContext.current
     val vm: SettingsViewModel = viewModel(
@@ -134,6 +136,15 @@ fun SettingsRoute() {
             )
             if (busy) LinearProgressIndicator(Modifier.padding(horizontal = 16.dp))
 
+            SectionHeader(stringResource(R.string.settings_section_study))
+            ListItem(
+                headlineContent = { Text(stringResource(R.string.subjects_title)) },
+                supportingContent = { Text(stringResource(R.string.subjects_desc)) },
+                leadingContent = { Icon(Icons.Outlined.School, null) },
+                modifier = Modifier.clickableRow { onOpen(Routes.SUBJECTS) },
+            )
+
+            HorizontalDivider(Modifier.padding(vertical = 8.dp))
             SectionHeader(stringResource(R.string.settings_section_permissions))
             PermissionRow(
                 icon = Icons.Outlined.DoNotDisturbOn,

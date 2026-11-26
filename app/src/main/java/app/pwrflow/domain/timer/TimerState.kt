@@ -17,6 +17,7 @@ data class TimerState(
     /** UUID of the FocusSession that will be written when a focus phase ends. */
     val sessionId: String,
     val taskId: String? = null,
+    val subjectId: String? = null,
     val startedAt: Long,
     val plannedDurationMs: Long,
     /** Non-null while paused: the moment the pause started. */

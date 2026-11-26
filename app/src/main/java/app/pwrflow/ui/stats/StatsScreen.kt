@@ -62,6 +62,8 @@ import app.pwrflow.domain.stats.Period
 import app.pwrflow.domain.stats.StatsSummary
 import app.pwrflow.ui.appContainer
 import app.pwrflow.ui.components.BarChart
+import app.pwrflow.ui.components.BreakdownRow
+import app.pwrflow.ui.components.SubjectBreakdown
 import app.pwrflow.ui.components.HeatLegend
 import app.pwrflow.ui.components.HeatmapGrid
 import app.pwrflow.ui.share.ShareCardDialog
@@ -79,7 +81,7 @@ fun StatsRoute() {
     val vm: StatsViewModel = viewModel(
         factory = viewModelFactory {
             initializer {
-                StatsViewModel(container.sessionRepository, container.settingsStore, WeekFields.of(locale).firstDayOfWeek)
+                StatsViewModel(container.sessionRepository, container.subjectRepository, container.settingsStore, WeekFields.of(locale).firstDayOfWeek)
             }
         },
     )
@@ -95,7 +97,14 @@ fun StatsRoute() {
     )
     val summary = state.summary
     if (showShare && summary != null) {
-        ShareCardDialog(summary, ChartPalettes.byKey(state.themeKey), onDismiss = { showShare = false })
+        ShareCardDialog(
+            summary = summary,
+            palette = ChartPalettes.byKey(state.themeKey),
+            subjectRows = subjectRows(summary, state.subjectNames),
+            showSubjects = state.cardShowSubjects,
+            onShowSubjects = vm::setCardShowSubjects,
+            onDismiss = { showShare = false },
+        )
     }
 }
 
@@ -144,6 +153,7 @@ fun StatsScreen(
 
         key(summary.period, summary.start) {
             BarChartCard(summary, palette)
+            SubjectCard(subjectRows(summary, state.subjectNames), palette)
             HeatmapCard(summary, palette)
         }
 
@@ -332,6 +342,31 @@ private fun HeatmapCard(summary: StatsSummary, palette: ChartPalette) {
             emptyColor = heatEmptyColor(dark),
             textColor = textColor,
             modifier = Modifier.align(Alignment.End),
+        )
+    }
+}
+
+@Composable
+fun subjectRows(summary: StatsSummary, names: Map<String, String>): List<BreakdownRow> {
+    val none = stringResource(R.string.subject_none)
+    return summary.subjectTotals.map { (id, sec) -> BreakdownRow(id?.let { names[it] } ?: none, sec) }
+}
+
+@Composable
+private fun SubjectCard(rows: List<BreakdownRow>, palette: ChartPalette) {
+    if (rows.isEmpty()) return
+    val res = LocalContext.current.resources
+    val dark = isDark()
+    ChartCard(stringResource(R.string.stats_by_subject)) {
+        SubjectBreakdown(
+            rows = rows,
+            otherLabel = stringResource(R.string.stats_other),
+            formatValue = { formatDuration(res, it) },
+            barColor = palette.barColor(dark),
+            trackColor = heatEmptyColor(dark),
+            textColor = MaterialTheme.colorScheme.onSurface,
+            mutedTextColor = MaterialTheme.colorScheme.onSurfaceVariant,
+            labelWidth = 92.dp,
         )
     }
 }

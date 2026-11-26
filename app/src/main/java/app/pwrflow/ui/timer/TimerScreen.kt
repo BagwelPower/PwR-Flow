@@ -7,6 +7,9 @@ import androidx.activity.compose.rememberLauncherForActivityResult
 import androidx.activity.result.contract.ActivityResultContracts
 import androidx.compose.foundation.Canvas
 import androidx.compose.foundation.layout.Arrangement
+import androidx.compose.foundation.layout.PaddingValues
+import androidx.compose.foundation.lazy.LazyRow
+import androidx.compose.foundation.lazy.items
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
@@ -33,6 +36,7 @@ import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.ExposedDropdownMenuBox
 import androidx.compose.material3.ExposedDropdownMenuDefaults
 import androidx.compose.material3.FilledTonalIconButton
+import androidx.compose.material3.FilterChip
 import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.MenuAnchorType
@@ -77,7 +81,7 @@ fun TimerRoute() {
     val container = appContainer()
     val vm: TimerViewModel = viewModel(
         factory = viewModelFactory {
-            initializer { TimerViewModel(container.timerController, container.settingsStore, container.taskRepository) }
+            initializer { TimerViewModel(container.timerController, container.settingsStore, container.taskRepository, container.subjectRepository) }
         },
     )
     val state by vm.uiState.collectAsStateWithLifecycle()
@@ -133,6 +137,7 @@ fun TimerRoute() {
         onBreakMinutes = vm::changeBreakMinutes,
         onSelectTask = vm::selectTask,
         onHardMode = vm::setHardMode,
+        onSelectSubject = vm::selectSubject,
     )
 
     if (showHardStopDialog) {
@@ -196,6 +201,7 @@ fun TimerScreen(
     onBreakMinutes: (Int) -> Unit,
     onSelectTask: (String?) -> Unit,
     onHardMode: (Boolean) -> Unit = {},
+    onSelectSubject: (String?) -> Unit = {},
 ) {
     Column(
         modifier = Modifier
@@ -237,7 +243,7 @@ fun TimerScreen(
                     fontWeight = FontWeight.Light,
                     style = MaterialTheme.typography.displayLarge.copy(fontFeatureSettings = "tnum"),
                 )
-                state.activeTaskTitle?.let {
+                listOfNotNull(state.activeSubjectName, state.activeTaskTitle).joinToString(" · ").ifEmpty { null }?.let {
                     Text(
                         it,
                         style = MaterialTheme.typography.bodyMedium,
@@ -265,6 +271,9 @@ fun TimerScreen(
                     onChange = onBreakMinutes,
                 )
                 HardModeRow(enabled = state.hardMode, onChange = onHardMode)
+                if (state.subjects.isNotEmpty()) {
+                    SubjectPicker(state.subjects.map { it.id to it.name }, state.selectedSubjectId, onSelectSubject)
+                }
                 if (state.tasks.isNotEmpty()) {
                     Spacer(Modifier.height(8.dp))
                     TaskPicker(state.tasks.map { it.id to it.title }, state.selectedTaskId, onSelectTask)
@@ -331,6 +340,25 @@ private fun TimerRing(progress: Float, isBreak: Boolean, content: @Composable ()
             }
         }
         content()
+    }
+}
+
+@Composable
+private fun SubjectPicker(subjects: List<Pair<String, String>>, selectedId: String?, onSelect: (String?) -> Unit) {
+    Column(Modifier.fillMaxWidth().padding(vertical = 4.dp)) {
+        Text(stringResource(R.string.subject_label), style = MaterialTheme.typography.bodyLarge)
+        LazyRow(
+            horizontalArrangement = Arrangement.spacedBy(8.dp),
+            contentPadding = PaddingValues(vertical = 4.dp),
+        ) {
+            items(subjects, key = { it.first }) { (id, name) ->
+                FilterChip(
+                    selected = id == selectedId,
+                    onClick = { onSelect(if (id == selectedId) null else id) },
+                    label = { Text(name) },
+                )
+            }
+        }
     }
 }
 

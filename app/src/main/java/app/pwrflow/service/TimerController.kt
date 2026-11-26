@@ -29,13 +29,14 @@ class TimerController(
     val state: Flow<TimerState?> = store.state
     val breakReady: Flow<Boolean> = store.breakReady
 
-    suspend fun startFocus(minutes: Int, taskId: String?) = mutex.withLock {
+    suspend fun startFocus(minutes: Int, taskId: String?, subjectId: String? = null) = mutex.withLock {
         if (store.current() != null) return@withLock
         val now = clock()
         val state = TimerState(
             phase = Phase.FOCUS,
             sessionId = UUID.randomUUID().toString(),
             taskId = taskId,
+            subjectId = subjectId,
             startedAt = now,
             plannedDurationMs = minutes * 60_000L,
             dndPreviousFilter = dnd.enterFocusMode(),
@@ -136,6 +137,7 @@ class TimerController(
                             taskId = state.taskId,
                             createdAt = now,
                             updatedAt = now,
+                            subjectId = state.subjectId,
                         ),
                     )
                 }

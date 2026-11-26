@@ -17,6 +17,7 @@ data class SessionRecord(
     val endTime: Long,
     val actualSec: Long,
     val completed: Boolean,
+    val subjectId: String? = null,
 )
 
 /** A heatmap cell. [level] is 0 (nothing) .. 4 (a lot). */
@@ -51,6 +52,8 @@ data class StatsSummary(
     val bestHour: Int?,
     /** Average focus per elapsed day of the period. */
     val dailyAverageSec: Long,
+    /** Focus seconds per subject in the period, largest first; a null key means "no subject". */
+    val subjectTotals: List<Pair<String?, Long>> = emptyList(),
 )
 
 object StatsCalculator {
@@ -128,7 +131,26 @@ object StatsCalculator {
             currentStreakDays = currentStreak(daily, today),
             bestHour = bestHour,
             dailyAverageSec = if (elapsedDays > 0) totalSec / elapsedDays else 0,
+            subjectTotals = subjectTotals(sessions, zone, start, end),
         )
+    }
+
+    private fun subjectTotals(
+        sessions: List<SessionRecord>,
+        zone: ZoneId,
+        start: LocalDate,
+        end: LocalDate,
+    ): List<Pair<String?, Long>> {
+        val totals = HashMap<String?, Double>()
+        for (s in sessions) {
+            val inRange = distributeByHour(listOf(s), zone)
+                .filterKeys { it.toLocalDate() >= start && it.toLocalDate() < end }
+                .values.sum()
+            if (inRange > 0) totals.merge(s.subjectId, inRange, Double::plus)
+        }
+        return totals.map { (id, sec) -> id to sec.roundToLong() }
+            .filter { it.second > 0 }
+            .sortedByDescending { it.second }
     }
 
     fun levelFor(seconds: Long): Int = LEVEL_THRESHOLDS.count { seconds >= it }
