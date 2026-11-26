@@ -42,6 +42,7 @@ class TimerControllerTest {
         store = ActiveTimerStore(context)
         store.save(null)
         store.setBreakReady(false)
+        store.setCompletedInCycle(0)
         nm = context.getSystemService(NotificationManager::class.java)
         shadowOf(nm).setNotificationPolicyAccessGranted(true)
         nm.setInterruptionFilter(NotificationManager.INTERRUPTION_FILTER_ALL)
@@ -166,5 +167,36 @@ class TimerControllerTest {
         val first = store.current()
         controller.startFocus(50, null)
         assertEquals(first, store.current())
+    }
+
+    @Test
+    fun longBreakCycle() = runBlocking {
+        repeat(4) {
+            controller.startFocus(25, null)
+            now += 26 * minute
+            controller.completeIfDue()
+            if (it < 3) controller.skipBreak()
+        }
+        assertEquals(4, store.completedInCycle())
+        controller.startBreak(15, long = true)
+        assertTrue(store.current()!!.longBreak)
+        assertEquals(0, store.completedInCycle())
+
+        // An aborted focus session does not count towards the cycle.
+        now += 16 * minute
+        controller.completeIfDue()
+        controller.startFocus(25, null)
+        now += 5 * minute
+        controller.stop()
+        assertEquals(0, store.completedInCycle())
+    }
+
+    @Test
+    fun skippingALongBreakResetsTheCycle() = runBlocking {
+        store.setCompletedInCycle(4)
+        controller.skipBreak(long = true)
+        assertEquals(0, store.completedInCycle())
+        controller.skipBreak(long = false)
+        assertEquals(0, store.completedInCycle())
     }
 }

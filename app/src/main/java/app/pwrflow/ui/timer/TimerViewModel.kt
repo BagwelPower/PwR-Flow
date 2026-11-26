@@ -53,8 +53,20 @@ data class TimerUiState(
     val examName: String = AppSettings.DEFAULT_EXAM_NAME,
     /** Days until the exam; null hides the countdown. */
     val examDaysLeft: Long? = null,
+    val longBreakEnabled: Boolean = true,
+    val longBreakEvery: Int = AppSettings.DEFAULT_LONG_BREAK_EVERY,
+    val longBreakMinutes: Int = AppSettings.DEFAULT_LONG_BREAK_MINUTES,
+    /** Completed focus sessions in the current Pomodoro cycle. */
+    val completedInCycle: Int = 0,
+    /** The running break is the long one. */
+    val isLongBreak: Boolean = false,
 ) {
     val progress: Float get() = if (totalMs <= 0) 0f else 1f - remainingMs.toFloat() / totalMs
+
+    /** A finished cycle: the break about to be offered is the long one. */
+    val longBreakDue: Boolean get() = longBreakEnabled && completedInCycle >= longBreakEvery
+
+    val offeredBreakMinutes: Int get() = if (longBreakDue) longBreakMinutes else breakMinutes
 }
 
 class TimerViewModel(
@@ -108,15 +120,19 @@ class TimerViewModel(
     /** Completed focus seconds today; recomputed only when sessions or the date change, not every tick. */
     private val todayCompletedSec = combine(records, today) { r, day -> StatsCalculator.totalForDay(r, day, zone()) }
 
-    private val settingsAndRecords = combine(settingsStore.settings, todayCompletedSec) { s, t -> s to t }
+    private data class Context(val settings: AppSettings, val completedToday: Long, val cycle: Int)
+
+    private val context = combine(settingsStore.settings, todayCompletedSec, controller.completedInCycle, ::Context)
 
     val uiState: StateFlow<TimerUiState> = combine(
         controller.state,
         controller.breakReady,
-        settingsAndRecords,
+        context,
         selection,
         ticker,
-    ) { state, breakReady, (settings, completedToday), sel, now ->
+    ) { state, breakReady, ctx, sel, now ->
+        val settings = ctx.settings
+        val completedToday = ctx.completedToday
         val zoneId = zone()
         val today = Instant.ofEpochMilli(now).atZone(zoneId).toLocalDate()
         val tasks = sel.tasks
@@ -131,6 +147,10 @@ class TimerViewModel(
             dailyGoalMinutes = settings.dailyGoalMinutes,
             examName = settings.examName,
             examDaysLeft = daysUntilExam(settings.examDateEpochDay?.let(LocalDate::ofEpochDay), today),
+            longBreakEnabled = settings.longBreakEnabled,
+            longBreakEvery = settings.longBreakEvery,
+            longBreakMinutes = settings.longBreakMinutes,
+            completedInCycle = ctx.cycle,
             tasks = pending,
             selectedTaskId = validSelection,
             subjects = sel.subjects,
@@ -143,14 +163,13 @@ class TimerViewModel(
                 remainingMs = state.remainingMs(now),
                 totalMs = state.plannedDurationMs,
                 dndActive = state.phase == Phase.FOCUS && state.dndPreviousFilter != null,
+                isLongBreak = state.longBreak,
                 activeTaskTitle = state.taskId?.let { id -> tasks.firstOrNull { it.id == id }?.title },
                 activeSubjectName = state.subjectId?.let { id -> sel.allSubjects.firstOrNull { it.id == id }?.name },
             )
-            breakReady -> base.copy(
-                mode = TimerMode.BREAK_READY,
-                remainingMs = settings.breakMinutes * 60_000L,
-                totalMs = settings.breakMinutes * 60_000L,
-            )
+            breakReady -> base.copy(mode = TimerMode.BREAK_READY).let {
+                it.copy(remainingMs = it.offeredBreakMinutes * 60_000L, totalMs = it.offeredBreakMinutes * 60_000L)
+            }
             else -> base.copy(
                 remainingMs = settings.pomodoroMinutes * 60_000L,
                 totalMs = settings.pomodoroMinutes * 60_000L,
@@ -163,8 +182,12 @@ class TimerViewModel(
         controller.startFocus(state.focusMinutes, state.selectedTaskId, state.selectedSubjectId)
     }
 
-    fun startBreak() = viewModelScope.launch { controller.startBreak(uiState.value.breakMinutes) }
-    fun skipBreak() = viewModelScope.launch { controller.skipBreak() }
+    fun startBreak() = viewModelScope.launch {
+        val state = uiState.value
+        controller.startBreak(state.offeredBreakMinutes, long = state.longBreakDue)
+    }
+
+    fun skipBreak() = viewModelScope.launch { controller.skipBreak(long = uiState.value.longBreakDue) }
     fun pause() = viewModelScope.launch { controller.pause() }
     fun resume() = viewModelScope.launch { controller.resume() }
     fun stop() = viewModelScope.launch { controller.stop() }

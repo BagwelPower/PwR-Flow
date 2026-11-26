@@ -26,6 +26,8 @@ data class TimerState(
     val totalPausedMs: Long = 0,
     /** Interruption filter that was active before we enabled DND; null if we did not touch DND. */
     val dndPreviousFilter: Int? = null,
+    /** True for the long break of the Pomodoro cycle. */
+    val longBreak: Boolean = false,
 ) {
     val isPaused: Boolean get() = pausedAt != null
 

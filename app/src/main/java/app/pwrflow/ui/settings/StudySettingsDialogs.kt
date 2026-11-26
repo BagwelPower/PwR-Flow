@@ -7,6 +7,7 @@ import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.width
+import androidx.compose.foundation.selection.toggleable
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.outlined.Add
 import androidx.compose.material.icons.outlined.Remove
@@ -20,6 +21,7 @@ import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.OutlinedButton
 import androidx.compose.material3.OutlinedTextField
 import androidx.compose.material3.SelectableDates
+import androidx.compose.material3.Switch
 import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
 import androidx.compose.material3.rememberDatePickerState
@@ -33,6 +35,7 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.res.stringResource
+import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
 import app.pwrflow.R
@@ -138,4 +141,58 @@ fun ExamCountdownDialog(
         confirmButton = { TextButton(onClick = { onSave(name, date) }) { Text(stringResource(R.string.save)) } },
         dismissButton = { TextButton(onClick = onDismiss) { Text(stringResource(R.string.cancel)) } },
     )
+}
+
+@Composable
+fun LongBreakDialog(
+    enabled: Boolean,
+    minutes: Int,
+    every: Int,
+    onSave: (Boolean, Int, Int) -> Unit,
+    onDismiss: () -> Unit,
+) {
+    var on by rememberSaveable { mutableStateOf(enabled) }
+    var length by rememberSaveable { mutableIntStateOf(minutes) }
+    var count by rememberSaveable { mutableIntStateOf(every) }
+    AlertDialog(
+        onDismissRequest = onDismiss,
+        title = { Text(stringResource(R.string.settings_long_break)) },
+        text = {
+            Column(verticalArrangement = Arrangement.spacedBy(12.dp)) {
+                Row(
+                    Modifier.fillMaxWidth().toggleable(value = on, role = Role.Switch, onValueChange = { on = it }),
+                    verticalAlignment = Alignment.CenterVertically,
+                ) {
+                    Text(stringResource(R.string.settings_long_break_enabled), modifier = Modifier.weight(1f))
+                    Switch(checked = on, onCheckedChange = null)
+                }
+                Stepper(
+                    label = stringResource(R.string.settings_long_break_minutes),
+                    value = stringResource(R.string.minutes_short, length),
+                    enabled = on,
+                    onMinus = { length = (length - 5).coerceIn(AppSettings.LONG_BREAK_RANGE) },
+                    onPlus = { length = (length + 5).coerceIn(AppSettings.LONG_BREAK_RANGE) },
+                )
+                Stepper(
+                    label = stringResource(R.string.settings_long_break_every),
+                    value = count.toString(),
+                    enabled = on,
+                    onMinus = { count = (count - 1).coerceIn(AppSettings.LONG_BREAK_EVERY_RANGE) },
+                    onPlus = { count = (count + 1).coerceIn(AppSettings.LONG_BREAK_EVERY_RANGE) },
+                )
+            }
+        },
+        confirmButton = { TextButton(onClick = { onSave(on, length, count) }) { Text(stringResource(R.string.save)) } },
+        dismissButton = { TextButton(onClick = onDismiss) { Text(stringResource(R.string.cancel)) } },
+    )
+}
+
+@Composable
+private fun Stepper(label: String, value: String, enabled: Boolean, onMinus: () -> Unit, onPlus: () -> Unit) {
+    Row(verticalAlignment = Alignment.CenterVertically, modifier = Modifier.fillMaxWidth()) {
+        Text(label, modifier = Modifier.weight(1f), style = MaterialTheme.typography.bodyMedium)
+        FilledTonalIconButton(onClick = onMinus, enabled = enabled) { Icon(Icons.Outlined.Remove, stringResource(R.string.decrease)) }
+        Text(value, textAlign = TextAlign.Center, modifier = Modifier.width(64.dp))
+        FilledTonalIconButton(onClick = onPlus, enabled = enabled) { Icon(Icons.Outlined.Add, stringResource(R.string.increase)) }
+    }
 }

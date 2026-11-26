@@ -202,4 +202,18 @@
     <string name="remove">Remove</string>
     <string name="stats_goal_days">Goal reached on</string>
     <string name="stats_goal_days_value">%1$d / %2$d</string>
+
+    <!-- Long break -->
+    <string name="timer_label_long_break">Long break</string>
+    <string name="timer_long_break_due">%1$d sessions done! You earned a long break.</string>
+    <string name="timer_start_long_break">Start long break (%1$d min)</string>
+    <plurals name="cycle_until_long_break">
+        <item quantity="one">%1$d session until long break</item>
+        <item quantity="other">%1$d sessions until long break</item>
+    </plurals>
+    <string name="settings_long_break">Long break</string>
+    <string name="settings_long_break_summary">Every %1$d sessions, %2$d min</string>
+    <string name="settings_long_break_enabled">Use long breaks</string>
+    <string name="settings_long_break_minutes">Long break length</string>
+    <string name="settings_long_break_every">Every how many sessions</string>
 </resources>

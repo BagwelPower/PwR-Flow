@@ -6,6 +6,8 @@ import android.os.Build
 import androidx.activity.compose.rememberLauncherForActivityResult
 import androidx.activity.result.contract.ActivityResultContracts
 import androidx.compose.foundation.Canvas
+import androidx.compose.foundation.background
+import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.lazy.LazyRow
@@ -65,6 +67,8 @@ import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.res.pluralStringResource
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.Role
+import androidx.compose.ui.semantics.contentDescription
+import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
@@ -220,6 +224,7 @@ fun TimerScreen(
             state.mode == TimerMode.BREAK_READY -> stringResource(R.string.timer_label_break_ready)
             state.mode == TimerMode.PAUSED -> stringResource(R.string.timer_label_paused)
             state.phase == Phase.FOCUS -> stringResource(R.string.timer_label_focus)
+            state.phase == Phase.BREAK && state.isLongBreak -> stringResource(R.string.timer_label_long_break)
             state.phase == Phase.BREAK -> stringResource(R.string.timer_label_break)
             else -> stringResource(R.string.timer_label_ready)
         }
@@ -268,6 +273,10 @@ fun TimerScreen(
 
         Spacer(Modifier.height(16.dp))
         TodayProgress(state.todaySec, state.dailyGoalMinutes)
+        if (state.longBreakEnabled && state.mode == TimerMode.IDLE) {
+            Spacer(Modifier.height(10.dp))
+            CycleDots(done = state.completedInCycle.coerceAtMost(state.longBreakEvery), total = state.longBreakEvery)
+        }
         Spacer(Modifier.height(20.dp))
 
         when (state.mode) {
@@ -297,13 +306,22 @@ fun TimerScreen(
             }
             TimerMode.BREAK_READY -> {
                 Text(
-                    stringResource(R.string.timer_session_done),
+                    if (state.longBreakDue) {
+                        stringResource(R.string.timer_long_break_due, state.completedInCycle)
+                    } else {
+                        stringResource(R.string.timer_session_done)
+                    },
                     style = MaterialTheme.typography.bodyLarge,
                     textAlign = TextAlign.Center,
                 )
                 Spacer(Modifier.height(20.dp))
                 Button(onClick = onStartBreak, modifier = Modifier.fillMaxWidth().height(56.dp)) {
-                    Text(stringResource(R.string.timer_start_break, state.breakMinutes))
+                    Text(
+                        stringResource(
+                            if (state.longBreakDue) R.string.timer_start_long_break else R.string.timer_start_break,
+                            state.offeredBreakMinutes,
+                        ),
+                    )
                 }
                 Spacer(Modifier.height(8.dp))
                 OutlinedButton(onClick = onSkipBreak, modifier = Modifier.fillMaxWidth()) {
@@ -352,6 +370,25 @@ private fun TimerRing(progress: Float, isBreak: Boolean, content: @Composable ()
             }
         }
         content()
+    }
+}
+
+/** Pomodoro cycle progress: one dot per focus session until the long break. */
+@Composable
+private fun CycleDots(done: Int, total: Int) {
+    val filled = MaterialTheme.colorScheme.primary
+    val empty = MaterialTheme.colorScheme.surfaceContainerHigh
+    val description = pluralStringResource(R.plurals.cycle_until_long_break, total - done, total - done)
+    Row(
+        horizontalArrangement = Arrangement.spacedBy(6.dp),
+        verticalAlignment = Alignment.CenterVertically,
+        modifier = Modifier.semantics(mergeDescendants = true) { contentDescription = description },
+    ) {
+        repeat(total) { i ->
+            Box(Modifier.size(8.dp).background(if (i < done) filled else empty, CircleShape))
+        }
+        Spacer(Modifier.width(4.dp))
+        Text(description, style = MaterialTheme.typography.labelSmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
     }
 }
 

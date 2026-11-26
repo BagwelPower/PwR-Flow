@@ -28,6 +28,7 @@ class TimerController(
 
     val state: Flow<TimerState?> = store.state
     val breakReady: Flow<Boolean> = store.breakReady
+    val completedInCycle: Flow<Int> = store.completedInCycle
 
     suspend fun startFocus(minutes: Int, taskId: String?, subjectId: String? = null) = mutex.withLock {
         if (store.current() != null) return@withLock
@@ -44,20 +45,27 @@ class TimerController(
         begin(state)
     }
 
-    suspend fun startBreak(minutes: Int) = mutex.withLock {
+    /** Starts a break; a long break also starts a new Pomodoro cycle. */
+    suspend fun startBreak(minutes: Int, long: Boolean = false) = mutex.withLock {
         if (store.current() != null) return@withLock
         val now = clock()
+        if (long) store.setCompletedInCycle(0)
         begin(
             TimerState(
                 phase = Phase.BREAK,
                 sessionId = UUID.randomUUID().toString(),
                 startedAt = now,
                 plannedDurationMs = minutes * 60_000L,
+                longBreak = long,
             ),
         )
     }
 
-    suspend fun skipBreak() = mutex.withLock { store.setBreakReady(false) }
+    /** Skipping a due long break also starts a new cycle, so it is not offered again right away. */
+    suspend fun skipBreak(long: Boolean = false) = mutex.withLock {
+        if (long) store.setCompletedInCycle(0)
+        store.setBreakReady(false)
+    }
 
     suspend fun pause() = mutex.withLock {
         val state = store.current() ?: return@withLock
@@ -143,6 +151,7 @@ class TimerController(
                 }
                 store.save(null)
                 if (completed) {
+                    store.setCompletedInCycle(store.completedInCycle() + 1)
                     store.setBreakReady(true)
                     notifications.showFocusCompleted(state.plannedDurationMs / 60_000)
                 }

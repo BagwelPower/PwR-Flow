@@ -205,4 +205,18 @@
     <string name="remove">Kaldır</string>
     <string name="stats_goal_days">Hedef tutturulan gün</string>
     <string name="stats_goal_days_value">%1$d / %2$d</string>
+
+    <!-- Long break -->
+    <string name="timer_label_long_break">Uzun mola</string>
+    <string name="timer_long_break_due">%1$d seans tamamlandı! Uzun bir molayı hak ettin.</string>
+    <string name="timer_start_long_break">Uzun molaya başla (%1$d dk)</string>
+    <plurals name="cycle_until_long_break">
+        <item quantity="one">Uzun molaya %1$d seans</item>
+        <item quantity="other">Uzun molaya %1$d seans</item>
+    </plurals>
+    <string name="settings_long_break">Uzun mola</string>
+    <string name="settings_long_break_summary">Her %1$d seansta bir, %2$d dk</string>
+    <string name="settings_long_break_enabled">Uzun molayı kullan</string>
+    <string name="settings_long_break_minutes">Uzun mola süresi</string>
+    <string name="settings_long_break_every">Kaç seansta bir</string>
 </resources>

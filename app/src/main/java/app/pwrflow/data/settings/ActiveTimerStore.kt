@@ -3,6 +3,7 @@ package app.pwrflow.data.settings
 import android.content.Context
 import androidx.datastore.preferences.core.booleanPreferencesKey
 import androidx.datastore.preferences.core.edit
+import androidx.datastore.preferences.core.intPreferencesKey
 import androidx.datastore.preferences.core.stringPreferencesKey
 import androidx.datastore.preferences.preferencesDataStore
 import app.pwrflow.domain.timer.TimerState
@@ -36,11 +37,21 @@ class ActiveTimerStore(context: Context) {
 
     suspend fun setBreakReady(ready: Boolean) = dataStore.edit { it[BREAK_READY] = ready }
 
+    /** Completed focus sessions since the last long break (drives the long-break cycle). */
+    val completedInCycle: Flow<Int> = dataStore.data
+        .map { it[COMPLETED_IN_CYCLE] ?: 0 }
+        .distinctUntilChanged()
+
+    suspend fun completedInCycle(): Int = completedInCycle.first()
+
+    suspend fun setCompletedInCycle(count: Int) = dataStore.edit { it[COMPLETED_IN_CYCLE] = count.coerceAtLeast(0) }
+
     private fun decode(raw: String): TimerState? =
         runCatching { json.decodeFromString(TimerState.serializer(), raw) }.getOrNull()
 
     private companion object {
         val STATE = stringPreferencesKey("state")
         val BREAK_READY = booleanPreferencesKey("break_ready")
+        val COMPLETED_IN_CYCLE = intPreferencesKey("completed_in_cycle")
     }
 }

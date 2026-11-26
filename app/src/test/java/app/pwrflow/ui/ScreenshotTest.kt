@@ -84,7 +84,7 @@ class ScreenshotTest {
                 remainingMs = 25 * 60_000L, totalMs = 25 * 60_000L,
                 subjects = app.pwrflow.data.db.DefaultSubjects.create(0),
                 selectedSubjectId = app.pwrflow.data.db.DefaultSubjects.idFor("matematik"),
-                todaySec = 2 * 3600 + 10 * 60, dailyGoalMinutes = 240, examDaysLeft = 203,
+                todaySec = 2 * 3600 + 10 * 60, dailyGoalMinutes = 240, examDaysLeft = 203, completedInCycle = 2,
             ),
             {}, {}, {}, {}, {}, {}, {}, {}, {},
         )
@@ -111,7 +111,7 @@ class ScreenshotTest {
     @Test
     fun breakReady() = snap("timer_break_ready") {
         TimerScreen(
-            TimerUiState(mode = TimerMode.BREAK_READY, remainingMs = 300_000, totalMs = 300_000),
+            TimerUiState(mode = TimerMode.BREAK_READY, remainingMs = 900_000, totalMs = 900_000, completedInCycle = 4),
             {}, {}, {}, {}, {}, {}, {}, {}, {},
         )
     }

@@ -26,6 +26,7 @@ import androidx.compose.material.icons.outlined.FileDownload
 import androidx.compose.material.icons.outlined.FileUpload
 import androidx.compose.material.icons.outlined.Info
 import androidx.compose.material.icons.outlined.Lock
+import androidx.compose.material.icons.outlined.Coffee
 import androidx.compose.material.icons.outlined.Event
 import androidx.compose.material.icons.outlined.Flag
 import androidx.compose.material.icons.outlined.Notifications
@@ -172,6 +173,22 @@ fun SettingsRoute(onOpen: (String) -> Unit = {}) {
                 modifier = Modifier.clickableRow { dialog = StudyDialog.EXAM },
             )
             ListItem(
+                headlineContent = { Text(stringResource(R.string.settings_long_break)) },
+                supportingContent = {
+                    Text(
+                        settings?.let { st ->
+                            if (st.longBreakEnabled) {
+                                stringResource(R.string.settings_long_break_summary, st.longBreakEvery, st.longBreakMinutes)
+                            } else {
+                                stringResource(R.string.settings_goal_off)
+                            }
+                        }.orEmpty(),
+                    )
+                },
+                leadingContent = { Icon(Icons.Outlined.Coffee, null) },
+                modifier = Modifier.clickableRow { dialog = StudyDialog.LONG_BREAK },
+            )
+            ListItem(
                 headlineContent = { Text(stringResource(R.string.subjects_title)) },
                 supportingContent = { Text(stringResource(R.string.subjects_desc)) },
                 leadingContent = { Icon(Icons.Outlined.School, null) },
@@ -271,6 +288,12 @@ fun SettingsRoute(onOpen: (String) -> Unit = {}) {
                 dialog = null
             }, onDismiss = { dialog = null })
         }
+        StudyDialog.LONG_BREAK -> if (current != null) {
+            LongBreakDialog(current.longBreakEnabled, current.longBreakMinutes, current.longBreakEvery, onSave = { on, m, e ->
+                scope.launch { container.settingsStore.setLongBreak(on, m, e) }
+                dialog = null
+            }, onDismiss = { dialog = null })
+        }
         null -> Unit
     }
 
@@ -292,7 +315,7 @@ fun SettingsRoute(onOpen: (String) -> Unit = {}) {
     }
 }
 
-private enum class StudyDialog { GOAL, EXAM }
+private enum class StudyDialog { GOAL, EXAM, LONG_BREAK }
 
 @Composable
 private fun SectionHeader(text: String) {
