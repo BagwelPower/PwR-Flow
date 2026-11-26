@@ -1,4 +1,6 @@
-# FokusKutusu
+<p align="center"><img src="docs/icon-512.png" width="120" alt="FokusKutusu logo" /></p>
+
+<h1 align="center">FokusKutusu</h1>
 
 <p>
   <img src="docs/screenshots/timer_running_dark.png" width="200" alt="Timer" />
