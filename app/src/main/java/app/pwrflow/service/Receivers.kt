@@ -1,9 +1,9 @@
-package app.fokuskutusu.service
+package app.pwrflow.service
 
 import android.content.BroadcastReceiver
 import android.content.Context
 import android.content.Intent
-import app.fokuskutusu.FokusApp
+import app.pwrflow.PwrFlowApp
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.SupervisorJob
@@ -25,7 +25,7 @@ private fun BroadcastReceiver.runAsync(block: suspend () -> Unit) {
 /** Fired by [TimerAlarmScheduler] at the planned end of a session. */
 class SessionEndReceiver : BroadcastReceiver() {
     override fun onReceive(context: Context, intent: Intent) {
-        val container = (context.applicationContext as FokusApp).container
+        val container = (context.applicationContext as PwrFlowApp).container
         runAsync { container.timerController.restore() }
     }
 }
@@ -35,7 +35,7 @@ class SystemEventReceiver : BroadcastReceiver() {
     override fun onReceive(context: Context, intent: Intent) {
         when (intent.action) {
             Intent.ACTION_BOOT_COMPLETED, Intent.ACTION_MY_PACKAGE_REPLACED -> {
-                val container = (context.applicationContext as FokusApp).container
+                val container = (context.applicationContext as PwrFlowApp).container
                 runAsync { container.timerController.restore() }
             }
         }

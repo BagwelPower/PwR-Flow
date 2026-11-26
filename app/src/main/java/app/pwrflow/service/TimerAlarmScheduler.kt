@@ -1,4 +1,4 @@
-package app.fokuskutusu.service
+package app.pwrflow.service
 
 import android.app.AlarmManager
 import android.app.PendingIntent

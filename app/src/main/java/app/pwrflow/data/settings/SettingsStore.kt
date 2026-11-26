@@ -1,4 +1,4 @@
-package app.fokuskutusu.data.settings
+package app.pwrflow.data.settings
 
 import android.content.Context
 import androidx.datastore.preferences.core.Preferences

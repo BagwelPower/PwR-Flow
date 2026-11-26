@@ -1,16 +1,16 @@
-package app.fokuskutusu
+package app.pwrflow
 
 import android.content.Context
-import app.fokuskutusu.data.backup.BackupManager
-import app.fokuskutusu.data.db.AppDatabase
-import app.fokuskutusu.data.repo.SessionRepository
-import app.fokuskutusu.data.repo.TaskRepository
-import app.fokuskutusu.data.settings.ActiveTimerStore
-import app.fokuskutusu.data.settings.SettingsStore
-import app.fokuskutusu.service.DndController
-import app.fokuskutusu.service.TimerAlarmScheduler
-import app.fokuskutusu.service.TimerController
-import app.fokuskutusu.service.TimerNotifications
+import app.pwrflow.data.backup.BackupManager
+import app.pwrflow.data.db.AppDatabase
+import app.pwrflow.data.repo.SessionRepository
+import app.pwrflow.data.repo.TaskRepository
+import app.pwrflow.data.settings.ActiveTimerStore
+import app.pwrflow.data.settings.SettingsStore
+import app.pwrflow.service.DndController
+import app.pwrflow.service.TimerAlarmScheduler
+import app.pwrflow.service.TimerController
+import app.pwrflow.service.TimerNotifications
 
 /**
  * Manual dependency container. Kept deliberately simple instead of a DI framework:

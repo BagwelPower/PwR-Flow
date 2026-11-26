@@ -1,9 +1,9 @@
-package app.fokuskutusu.ui.stats
+package app.pwrflow.ui.stats
 
 import android.content.res.Resources
-import app.fokuskutusu.R
-import app.fokuskutusu.domain.stats.Period
-import app.fokuskutusu.domain.stats.StatsSummary
+import app.pwrflow.R
+import app.pwrflow.domain.stats.Period
+import app.pwrflow.domain.stats.StatsSummary
 import java.time.LocalDate
 import java.time.format.DateTimeFormatter
 import java.time.format.TextStyle

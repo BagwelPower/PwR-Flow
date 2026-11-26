@@ -1,4 +1,4 @@
-package app.fokuskutusu.ui.components
+package app.pwrflow.ui.components
 
 import androidx.compose.foundation.Canvas
 import androidx.compose.foundation.gestures.detectTapGestures
@@ -36,8 +36,8 @@ import androidx.compose.ui.text.rememberTextMeasurer
 import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
-import app.fokuskutusu.domain.stats.HeatCell
-import app.fokuskutusu.domain.stats.Heatmap
+import app.pwrflow.domain.stats.HeatCell
+import app.pwrflow.domain.stats.Heatmap
 
 /**
  * Single-series bar chart: thin rounded bars on a baseline, sparse axis labels, one recessive

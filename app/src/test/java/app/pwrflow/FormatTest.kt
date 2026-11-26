@@ -1,6 +1,6 @@
-package app.fokuskutusu
+package app.pwrflow
 
-import app.fokuskutusu.ui.formatClock
+import app.pwrflow.ui.formatClock
 import org.junit.Assert.assertEquals
 import org.junit.Test
 

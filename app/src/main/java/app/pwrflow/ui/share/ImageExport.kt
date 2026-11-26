@@ -1,4 +1,4 @@
-package app.fokuskutusu.ui.share
+package app.pwrflow.ui.share
 
 import android.content.ClipData
 import android.content.ContentValues
@@ -17,12 +17,12 @@ import java.time.LocalDateTime
 import java.time.format.DateTimeFormatter
 
 object ImageExport {
-    private const val ALBUM = "FokusKutusu"
+    private const val ALBUM = "PwR Flow"
 
     private fun fileName(): String =
-        "FokusKutusu_" + LocalDateTime.now().format(DateTimeFormatter.ofPattern("yyyyMMdd_HHmmss")) + ".png"
+        "PwRFlow_" + LocalDateTime.now().format(DateTimeFormatter.ofPattern("yyyyMMdd_HHmmss")) + ".png"
 
-    /** Saves the image to Pictures/FokusKutusu. On Android 8-9 the caller must hold WRITE_EXTERNAL_STORAGE. */
+    /** Saves the image to Pictures/PwR Flow. On Android 8-9 the caller must hold WRITE_EXTERNAL_STORAGE. */
     suspend fun saveToGallery(context: Context, bitmap: Bitmap): Boolean = withContext(Dispatchers.IO) {
         runCatching {
             if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.Q) {

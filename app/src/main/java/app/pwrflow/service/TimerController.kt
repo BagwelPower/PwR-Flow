@@ -1,11 +1,11 @@
-package app.fokuskutusu.service
+package app.pwrflow.service
 
 import android.content.Context
-import app.fokuskutusu.data.db.FocusSessionEntity
-import app.fokuskutusu.data.repo.SessionRepository
-import app.fokuskutusu.data.settings.ActiveTimerStore
-import app.fokuskutusu.domain.timer.Phase
-import app.fokuskutusu.domain.timer.TimerState
+import app.pwrflow.data.db.FocusSessionEntity
+import app.pwrflow.data.repo.SessionRepository
+import app.pwrflow.data.settings.ActiveTimerStore
+import app.pwrflow.domain.timer.Phase
+import app.pwrflow.domain.timer.TimerState
 import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.sync.Mutex
 import kotlinx.coroutines.sync.withLock

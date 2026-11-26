@@ -1,4 +1,4 @@
-package app.fokuskutusu.ui.share
+package app.pwrflow.ui.share
 
 import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Arrangement
@@ -23,19 +23,19 @@ import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
-import app.fokuskutusu.R
-import app.fokuskutusu.domain.stats.Period
-import app.fokuskutusu.domain.stats.StatsSummary
-import app.fokuskutusu.ui.components.BarChart
-import app.fokuskutusu.ui.components.HeatmapGrid
-import app.fokuskutusu.ui.stats.barAxisLabel
-import app.fokuskutusu.ui.stats.currentLocale
-import app.fokuskutusu.ui.stats.formatDuration
-import app.fokuskutusu.ui.stats.formatHourSlot
-import app.fokuskutusu.ui.stats.monthLabelForColumn
-import app.fokuskutusu.ui.stats.periodLabel
-import app.fokuskutusu.ui.stats.weekdayLabels
-import app.fokuskutusu.ui.theme.ChartPalette
+import app.pwrflow.R
+import app.pwrflow.domain.stats.Period
+import app.pwrflow.domain.stats.StatsSummary
+import app.pwrflow.ui.components.BarChart
+import app.pwrflow.ui.components.HeatmapGrid
+import app.pwrflow.ui.stats.barAxisLabel
+import app.pwrflow.ui.stats.currentLocale
+import app.pwrflow.ui.stats.formatDuration
+import app.pwrflow.ui.stats.formatHourSlot
+import app.pwrflow.ui.stats.monthLabelForColumn
+import app.pwrflow.ui.stats.periodLabel
+import app.pwrflow.ui.stats.weekdayLabels
+import app.pwrflow.ui.theme.ChartPalette
 
 /** Logical size of the card; rendered at 3x density it becomes a 1080x1920 (9:16) image. */
 val CARD_WIDTH = 360.dp

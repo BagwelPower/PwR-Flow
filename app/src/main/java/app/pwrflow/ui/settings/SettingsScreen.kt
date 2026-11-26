@@ -1,4 +1,4 @@
-package app.fokuskutusu.ui.settings
+package app.pwrflow.ui.settings
 
 import android.Manifest
 import android.app.AlarmManager
@@ -57,11 +57,11 @@ import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import androidx.lifecycle.viewmodel.compose.viewModel
 import androidx.lifecycle.viewmodel.initializer
 import androidx.lifecycle.viewmodel.viewModelFactory
-import app.fokuskutusu.BuildConfig
-import app.fokuskutusu.R
-import app.fokuskutusu.ui.appContainer
-import app.fokuskutusu.ui.components.batteryOptimizationIntent
-import app.fokuskutusu.ui.components.isIgnoringBatteryOptimizations
+import app.pwrflow.BuildConfig
+import app.pwrflow.R
+import app.pwrflow.ui.appContainer
+import app.pwrflow.ui.components.batteryOptimizationIntent
+import app.pwrflow.ui.components.isIgnoringBatteryOptimizations
 
 private data class PermissionStatus(
     val dnd: Boolean,

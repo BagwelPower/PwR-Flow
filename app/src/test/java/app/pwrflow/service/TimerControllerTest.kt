@@ -1,4 +1,4 @@
-package app.fokuskutusu.service
+package app.pwrflow.service
 
 import android.app.AlarmManager
 import android.app.NotificationManager
@@ -6,10 +6,10 @@ import android.content.Context
 import androidx.room.Room
 import androidx.test.core.app.ApplicationProvider
 import androidx.test.ext.junit.runners.AndroidJUnit4
-import app.fokuskutusu.data.db.AppDatabase
-import app.fokuskutusu.data.repo.SessionRepository
-import app.fokuskutusu.data.settings.ActiveTimerStore
-import app.fokuskutusu.domain.timer.Phase
+import app.pwrflow.data.db.AppDatabase
+import app.pwrflow.data.repo.SessionRepository
+import app.pwrflow.data.settings.ActiveTimerStore
+import app.pwrflow.domain.timer.Phase
 import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.runBlocking
 import org.junit.After

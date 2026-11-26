@@ -1,4 +1,4 @@
-package app.fokuskutusu.domain.stats
+package app.pwrflow.domain.stats
 
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertNull

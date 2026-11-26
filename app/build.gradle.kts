@@ -7,11 +7,11 @@ plugins {
 }
 
 android {
-    namespace = "app.fokuskutusu"
+    namespace = "app.pwrflow"
     compileSdk = 35
 
     defaultConfig {
-        applicationId = "app.fokuskutusu"
+        applicationId = "app.pwrflow"
         minSdk = 26
         targetSdk = 35
         versionCode = 1

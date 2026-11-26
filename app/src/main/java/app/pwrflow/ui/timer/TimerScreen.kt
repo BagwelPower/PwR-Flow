@@ -1,4 +1,4 @@
-package app.fokuskutusu.ui.timer
+package app.pwrflow.ui.timer
 
 import android.Manifest
 import android.content.pm.PackageManager
@@ -63,10 +63,10 @@ import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import androidx.lifecycle.viewmodel.compose.viewModel
 import androidx.lifecycle.viewmodel.initializer
 import androidx.lifecycle.viewmodel.viewModelFactory
-import app.fokuskutusu.R
-import app.fokuskutusu.domain.timer.Phase
-import app.fokuskutusu.ui.appContainer
-import app.fokuskutusu.ui.formatClock
+import app.pwrflow.R
+import app.pwrflow.domain.timer.Phase
+import app.pwrflow.ui.appContainer
+import app.pwrflow.ui.formatClock
 import kotlinx.coroutines.delay
 
 @Composable

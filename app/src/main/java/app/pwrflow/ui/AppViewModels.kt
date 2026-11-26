@@ -1,9 +1,9 @@
-package app.fokuskutusu.ui
+package app.pwrflow.ui
 
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.platform.LocalContext
-import app.fokuskutusu.AppContainer
-import app.fokuskutusu.FokusApp
+import app.pwrflow.AppContainer
+import app.pwrflow.PwrFlowApp
 
 @Composable
-fun appContainer(): AppContainer = (LocalContext.current.applicationContext as FokusApp).container
+fun appContainer(): AppContainer = (LocalContext.current.applicationContext as PwrFlowApp).container

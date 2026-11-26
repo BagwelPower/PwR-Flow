@@ -38,12 +38,12 @@
     <string name="stop_dialog_confirm">End</string>
 
     <string name="dnd_dialog_title">Do Not Disturb access</string>
-    <string name="dnd_dialog_text">To silence notifications automatically while you focus, FokusKutusu needs "Do Not Disturb access". Find FokusKutusu in the list that opens, turn the access on, then come back and tap Start again. Your phone returns to its previous setting when the session ends.</string>
+    <string name="dnd_dialog_text">To silence notifications automatically while you focus, PwR Flow needs "Do Not Disturb access". Find PwR Flow in the list that opens, turn the access on, then come back and tap Start again. Your phone returns to its previous setting when the session ends.</string>
     <string name="dnd_dialog_grant">Grant access</string>
     <string name="dnd_dialog_without">Start without it</string>
 
     <string name="battery_dialog_title">Keep your sessions running</string>
-    <string name="battery_dialog_text">Some phones close background apps to save battery. If that happens, your focus timer or Do Not Disturb might not end on time. We recommend exempting FokusKutusu from battery optimization. The app never connects to the internet and only runs during a session.</string>
+    <string name="battery_dialog_text">Some phones close background apps to save battery. If that happens, your focus timer or Do Not Disturb might not end on time. We recommend exempting PwR Flow from battery optimization. The app never connects to the internet and only runs during a session.</string>
     <string name="battery_dialog_allow">Exempt</string>
 
     <!-- Notifications -->
@@ -148,10 +148,10 @@
     <string name="backup_choose_file">Choose file</string>
     <string name="backup_exported">Backup saved</string>
     <string name="backup_export_failed">Could not save the backup</string>
-    <string name="backup_import_failed">This file is not a valid FokusKutusu backup</string>
+    <string name="backup_import_failed">This file is not a valid PwR Flow backup</string>
     <string name="backup_imported">Restored. New records: %1$d, updated: %2$d</string>
     <string name="settings_privacy">Your data stays on this device</string>
-    <string name="settings_privacy_desc">FokusKutusu never connects to the internet, needs no account and has no ads or analytics.</string>
-    <string name="settings_version">FokusKutusu %1$s</string>
+    <string name="settings_privacy_desc">PwR Flow never connects to the internet, needs no account and has no ads or analytics.</string>
+    <string name="settings_version">PwR Flow %1$s</string>
     <string name="settings_license">Open source · MIT license</string>
 </resources>

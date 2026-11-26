@@ -1,9 +1,9 @@
-package app.fokuskutusu.ui.tasks
+package app.pwrflow.ui.tasks
 
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
-import app.fokuskutusu.data.db.TaskEntity
-import app.fokuskutusu.data.repo.TaskRepository
+import app.pwrflow.data.db.TaskEntity
+import app.pwrflow.data.repo.TaskRepository
 import kotlinx.coroutines.flow.SharingStarted
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.map

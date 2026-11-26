@@ -1,4 +1,4 @@
-package app.fokuskutusu.data.db
+package app.pwrflow.data.db
 
 import android.content.Context
 import androidx.room.Database
@@ -16,6 +16,6 @@ abstract class AppDatabase : RoomDatabase() {
 
     companion object {
         fun create(context: Context): AppDatabase =
-            Room.databaseBuilder(context, AppDatabase::class.java, "fokuskutusu.db").build()
+            Room.databaseBuilder(context, AppDatabase::class.java, "pwrflow.db").build()
     }
 }

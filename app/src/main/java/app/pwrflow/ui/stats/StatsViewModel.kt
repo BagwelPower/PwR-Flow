@@ -1,13 +1,13 @@
-package app.fokuskutusu.ui.stats
+package app.pwrflow.ui.stats
 
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
-import app.fokuskutusu.data.repo.SessionRepository
-import app.fokuskutusu.data.settings.SettingsStore
-import app.fokuskutusu.domain.stats.Period
-import app.fokuskutusu.domain.stats.SessionRecord
-import app.fokuskutusu.domain.stats.StatsCalculator
-import app.fokuskutusu.domain.stats.StatsSummary
+import app.pwrflow.data.repo.SessionRepository
+import app.pwrflow.data.settings.SettingsStore
+import app.pwrflow.domain.stats.Period
+import app.pwrflow.domain.stats.SessionRecord
+import app.pwrflow.domain.stats.StatsCalculator
+import app.pwrflow.domain.stats.StatsSummary
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.SharingStarted

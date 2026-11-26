@@ -1,13 +1,13 @@
-package app.fokuskutusu.ui.timer
+package app.pwrflow.ui.timer
 
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
-import app.fokuskutusu.data.db.TaskEntity
-import app.fokuskutusu.data.repo.TaskRepository
-import app.fokuskutusu.data.settings.AppSettings
-import app.fokuskutusu.data.settings.SettingsStore
-import app.fokuskutusu.domain.timer.Phase
-import app.fokuskutusu.service.TimerController
+import app.pwrflow.data.db.TaskEntity
+import app.pwrflow.data.repo.TaskRepository
+import app.pwrflow.data.settings.AppSettings
+import app.pwrflow.data.settings.SettingsStore
+import app.pwrflow.domain.timer.Phase
+import app.pwrflow.service.TimerController
 import kotlinx.coroutines.delay
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.SharingStarted

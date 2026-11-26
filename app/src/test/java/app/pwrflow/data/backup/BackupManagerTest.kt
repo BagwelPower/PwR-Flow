@@ -1,14 +1,14 @@
-package app.fokuskutusu.data.backup
+package app.pwrflow.data.backup
 
 import android.content.Context
 import android.net.Uri
 import androidx.room.Room
 import androidx.test.core.app.ApplicationProvider
 import androidx.test.ext.junit.runners.AndroidJUnit4
-import app.fokuskutusu.data.db.AppDatabase
-import app.fokuskutusu.data.db.FocusSessionEntity
-import app.fokuskutusu.data.db.TaskEntity
-import app.fokuskutusu.data.settings.SettingsStore
+import app.pwrflow.data.db.AppDatabase
+import app.pwrflow.data.db.FocusSessionEntity
+import app.pwrflow.data.db.TaskEntity
+import app.pwrflow.data.settings.SettingsStore
 import kotlinx.coroutines.runBlocking
 import org.junit.Assert.assertEquals
 import org.junit.Test
@@ -32,7 +32,7 @@ class BackupManagerTest {
 
         val file = File(context.cacheDir, "backup.json")
         BackupManager(context, source, settings).exportTo(Uri.fromFile(file))
-        assertEquals(true, file.readText().contains("\"format\": \"fokuskutusu-backup\""))
+        assertEquals(true, file.readText().contains("\"format\": \"pwrflow-backup\""))
 
         settings.setPomodoroMinutes(25)
         val target = newDb()

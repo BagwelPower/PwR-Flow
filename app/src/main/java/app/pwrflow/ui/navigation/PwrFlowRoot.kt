@@ -1,4 +1,4 @@
-package app.fokuskutusu.ui.navigation
+package app.pwrflow.ui.navigation
 
 import androidx.annotation.StringRes
 import androidx.compose.foundation.layout.padding
@@ -23,12 +23,12 @@ import androidx.navigation.compose.NavHost
 import androidx.navigation.compose.composable
 import androidx.navigation.compose.currentBackStackEntryAsState
 import androidx.navigation.compose.rememberNavController
-import app.fokuskutusu.R
-import app.fokuskutusu.ui.components.BatteryOptimizationPrompt
-import app.fokuskutusu.ui.settings.SettingsRoute
-import app.fokuskutusu.ui.stats.StatsRoute
-import app.fokuskutusu.ui.tasks.TasksRoute
-import app.fokuskutusu.ui.timer.TimerRoute
+import app.pwrflow.R
+import app.pwrflow.ui.components.BatteryOptimizationPrompt
+import app.pwrflow.ui.settings.SettingsRoute
+import app.pwrflow.ui.stats.StatsRoute
+import app.pwrflow.ui.tasks.TasksRoute
+import app.pwrflow.ui.timer.TimerRoute
 
 enum class TopLevel(val route: String, @StringRes val label: Int, val icon: ImageVector) {
     Timer("timer", R.string.nav_timer, Icons.Outlined.Timer),
@@ -38,7 +38,7 @@ enum class TopLevel(val route: String, @StringRes val label: Int, val icon: Imag
 }
 
 @Composable
-fun FokusRoot() {
+fun PwrFlowRoot() {
     val navController = rememberNavController()
     val backStack by navController.currentBackStackEntryAsState()
     val currentDestination = backStack?.destination

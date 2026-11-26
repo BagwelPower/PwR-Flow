@@ -1,4 +1,4 @@
-package app.fokuskutusu.ui.components
+package app.pwrflow.ui.components
 
 import android.annotation.SuppressLint
 import android.content.Context
@@ -18,8 +18,8 @@ import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.res.stringResource
-import app.fokuskutusu.R
-import app.fokuskutusu.ui.appContainer
+import app.pwrflow.R
+import app.pwrflow.ui.appContainer
 import kotlinx.coroutines.launch
 
 fun isIgnoringBatteryOptimizations(context: Context): Boolean =

@@ -1,7 +1,7 @@
-package app.fokuskutusu.data.repo
+package app.pwrflow.data.repo
 
-import app.fokuskutusu.data.db.FocusSessionEntity
-import app.fokuskutusu.data.db.SessionDao
+import app.pwrflow.data.db.FocusSessionEntity
+import app.pwrflow.data.db.SessionDao
 import kotlinx.coroutines.flow.Flow
 
 class SessionRepository(private val dao: SessionDao) {

@@ -1,4 +1,4 @@
-package app.fokuskutusu.ui.share
+package app.pwrflow.ui.share
 
 import android.Manifest
 import android.content.pm.PackageManager
@@ -53,9 +53,9 @@ import androidx.compose.ui.unit.dp
 import androidx.compose.ui.window.Dialog
 import androidx.compose.ui.window.DialogProperties
 import androidx.core.content.ContextCompat
-import app.fokuskutusu.R
-import app.fokuskutusu.domain.stats.StatsSummary
-import app.fokuskutusu.ui.theme.ChartPalette
+import app.pwrflow.R
+import app.pwrflow.domain.stats.StatsSummary
+import app.pwrflow.ui.theme.ChartPalette
 import kotlinx.coroutines.launch
 
 @Composable

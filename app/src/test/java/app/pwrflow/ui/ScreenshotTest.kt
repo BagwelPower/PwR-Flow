@@ -1,4 +1,4 @@
-package app.fokuskutusu.ui
+package app.pwrflow.ui
 
 import android.graphics.Bitmap
 import androidx.compose.material3.MaterialTheme
@@ -8,29 +8,29 @@ import android.graphics.Canvas
 import androidx.activity.ComponentActivity
 import androidx.compose.ui.test.junit4.createAndroidComposeRule
 import androidx.test.ext.junit.runners.AndroidJUnit4
-import app.fokuskutusu.data.db.TaskEntity
-import app.fokuskutusu.domain.stats.Period
-import app.fokuskutusu.domain.stats.SessionRecord
-import app.fokuskutusu.domain.stats.StatsCalculator
-import app.fokuskutusu.domain.timer.Phase
-import app.fokuskutusu.ui.stats.StatsScreen
-import app.fokuskutusu.ui.stats.StatsUiState
-import app.fokuskutusu.ui.tasks.TasksScreen
-import app.fokuskutusu.ui.tasks.TasksUiState
-import app.fokuskutusu.ui.theme.FokusTheme
-import app.fokuskutusu.ui.timer.TimerMode
-import app.fokuskutusu.ui.timer.TimerScreen
-import app.fokuskutusu.ui.timer.TimerUiState
+import app.pwrflow.data.db.TaskEntity
+import app.pwrflow.domain.stats.Period
+import app.pwrflow.domain.stats.SessionRecord
+import app.pwrflow.domain.stats.StatsCalculator
+import app.pwrflow.domain.timer.Phase
+import app.pwrflow.ui.stats.StatsScreen
+import app.pwrflow.ui.stats.StatsUiState
+import app.pwrflow.ui.tasks.TasksScreen
+import app.pwrflow.ui.tasks.TasksUiState
+import app.pwrflow.ui.theme.PwrFlowTheme
+import app.pwrflow.ui.timer.TimerMode
+import app.pwrflow.ui.timer.TimerScreen
+import app.pwrflow.ui.timer.TimerUiState
 import androidx.compose.foundation.layout.requiredSize
 import androidx.compose.runtime.CompositionLocalProvider
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.unit.Density
-import app.fokuskutusu.ui.share.CARD_DENSITY as ShareCardDensity
-import app.fokuskutusu.ui.share.CARD_HEIGHT
-import app.fokuskutusu.ui.share.CARD_WIDTH
-import app.fokuskutusu.ui.share.ShareCard
-import app.fokuskutusu.ui.theme.ChartPalettes
+import app.pwrflow.ui.share.CARD_DENSITY as ShareCardDensity
+import app.pwrflow.ui.share.CARD_HEIGHT
+import app.pwrflow.ui.share.CARD_WIDTH
+import app.pwrflow.ui.share.ShareCard
+import app.pwrflow.ui.theme.ChartPalettes
 import org.junit.Rule
 import org.junit.Test
 import org.junit.runner.RunWith
@@ -56,7 +56,7 @@ class ScreenshotTest {
     private fun snap(name: String, dark: Boolean = false, content: @Composable () -> Unit) {
         if (dark) RuntimeEnvironment.setQualifiers("+night")
         compose.setContent {
-            FokusTheme {
+            PwrFlowTheme {
                 Surface(color = MaterialTheme.colorScheme.background) { content() }
             }
         }
@@ -109,7 +109,7 @@ class ScreenshotTest {
     }
 
     @Test
-    fun settings() = snap("settings") { app.fokuskutusu.ui.settings.SettingsRoute() }
+    fun settings() = snap("settings") { app.pwrflow.ui.settings.SettingsRoute() }
 
     @Test
     fun statsWeek() = stats(Period.WEEK, "ocean", dark = false)

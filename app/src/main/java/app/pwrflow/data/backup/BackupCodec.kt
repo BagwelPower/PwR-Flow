@@ -1,8 +1,8 @@
-package app.fokuskutusu.data.backup
+package app.pwrflow.data.backup
 
-import app.fokuskutusu.data.db.FocusSessionEntity
-import app.fokuskutusu.data.db.TaskEntity
-import app.fokuskutusu.data.settings.AppSettings
+import app.pwrflow.data.db.FocusSessionEntity
+import app.pwrflow.data.db.TaskEntity
+import app.pwrflow.data.settings.AppSettings
 import kotlinx.serialization.Serializable
 import kotlinx.serialization.json.Json
 
@@ -20,7 +20,7 @@ data class BackupFile(
     val sessions: List<BackupSession>,
 ) {
     companion object {
-        const val FORMAT = "fokuskutusu-backup"
+        const val FORMAT = "pwrflow-backup"
         const val SCHEMA_VERSION = 1
     }
 }

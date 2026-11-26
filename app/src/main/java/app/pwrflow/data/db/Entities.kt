@@ -1,4 +1,4 @@
-package app.fokuskutusu.data.db
+package app.pwrflow.data.db
 
 import androidx.room.Entity
 import androidx.room.Index

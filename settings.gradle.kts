@@ -19,5 +19,5 @@ dependencyResolutionManagement {
     }
 }
 
-rootProject.name = "FokusKutusu"
+rootProject.name = "PwRFlow"
 include(":app")

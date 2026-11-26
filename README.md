@@ -1,6 +1,6 @@
-<p align="center"><img src="docs/icon-512.png" width="120" alt="FokusKutusu logo" /></p>
+<p align="center"><img src="docs/icon-512.png" width="120" alt="PwR Flow logo" /></p>
 
-<h1 align="center">FokusKutusu</h1>
+<h1 align="center">PwR Flow</h1>
 
 <p>
   <img src="docs/screenshots/timer_running_dark.png" width="200" alt="Timer" />
@@ -98,7 +98,7 @@ Robolectric downloads an Android jar from Maven Central on first run. On restric
 Single module, MVVM (Compose → ViewModel/StateFlow → repositories → Room / DataStore), with manual dependency injection in `AppContainer`.
 
 ```
-app/src/main/java/app/fokuskutusu/
+app/src/main/java/app/pwrflow/
 ├── data/      db (Room), repo, settings (DataStore), backup (JSON)
 ├── domain/    timer (TimerState), stats (StatsCalculator) — pure Kotlin, unit tested
 ├── service/   TimerController, FocusTimerService, DndController, alarms, receivers

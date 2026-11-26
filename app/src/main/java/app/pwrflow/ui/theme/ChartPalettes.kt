@@ -1,10 +1,10 @@
-package app.fokuskutusu.ui.theme
+package app.pwrflow.ui.theme
 
 import androidx.annotation.StringRes
 import androidx.compose.foundation.isSystemInDarkTheme
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.graphics.Color
-import app.fokuskutusu.R
+import app.pwrflow.R
 
 /**
  * A single-hue sequential palette used by every statistics chart (heat levels 1..4, light to dark

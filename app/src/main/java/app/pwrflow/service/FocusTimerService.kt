@@ -1,4 +1,4 @@
-package app.fokuskutusu.service
+package app.pwrflow.service
 
 import android.app.Service
 import android.content.Context
@@ -8,7 +8,7 @@ import android.os.Build
 import android.os.IBinder
 import androidx.core.app.ServiceCompat
 import androidx.core.content.ContextCompat
-import app.fokuskutusu.FokusApp
+import app.pwrflow.PwrFlowApp
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.Job
@@ -20,7 +20,7 @@ import kotlinx.coroutines.launch
 
 /**
  * Keeps the process alive during a session and shows the remaining time in the status bar.
- * It holds no timer state of its own: everything is recomputed from [app.fokuskutusu.domain.timer.TimerState]
+ * It holds no timer state of its own: everything is recomputed from [app.pwrflow.domain.timer.TimerState]
  * so a restarted service (START_STICKY) continues exactly where the timer really is.
  */
 class FocusTimerService : Service() {
@@ -29,7 +29,7 @@ class FocusTimerService : Service() {
     /** Last posted notification, reused when startForeground is called again (e.g. pause action). */
     private var lastNotification: android.app.Notification? = null
 
-    private val container get() = (application as FokusApp).container
+    private val container get() = (application as PwrFlowApp).container
 
     override fun onBind(intent: Intent?): IBinder? = null
 
@@ -93,8 +93,8 @@ class FocusTimerService : Service() {
     }
 
     companion object {
-        const val ACTION_PAUSE = "app.fokuskutusu.action.PAUSE"
-        const val ACTION_RESUME = "app.fokuskutusu.action.RESUME"
+        const val ACTION_PAUSE = "app.pwrflow.action.PAUSE"
+        const val ACTION_RESUME = "app.pwrflow.action.RESUME"
 
         fun start(context: Context) {
             runCatching {

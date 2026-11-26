@@ -1,4 +1,4 @@
-package app.fokuskutusu.domain.timer
+package app.pwrflow.domain.timer
 
 import kotlinx.serialization.Serializable
 

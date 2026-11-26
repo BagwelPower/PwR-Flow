@@ -1,11 +1,11 @@
-package app.fokuskutusu.data.settings
+package app.pwrflow.data.settings
 
 import android.content.Context
 import androidx.datastore.preferences.core.booleanPreferencesKey
 import androidx.datastore.preferences.core.edit
 import androidx.datastore.preferences.core.stringPreferencesKey
 import androidx.datastore.preferences.preferencesDataStore
-import app.fokuskutusu.domain.timer.TimerState
+import app.pwrflow.domain.timer.TimerState
 import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.distinctUntilChanged
 import kotlinx.coroutines.flow.first

@@ -1,4 +1,4 @@
-package app.fokuskutusu.ui.stats
+package app.pwrflow.ui.stats
 
 import androidx.compose.foundation.BorderStroke
 import androidx.compose.foundation.background
@@ -56,18 +56,18 @@ import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import androidx.lifecycle.viewmodel.compose.viewModel
 import androidx.lifecycle.viewmodel.initializer
 import androidx.lifecycle.viewmodel.viewModelFactory
-import app.fokuskutusu.R
-import app.fokuskutusu.domain.stats.HeatCell
-import app.fokuskutusu.domain.stats.Period
-import app.fokuskutusu.domain.stats.StatsSummary
-import app.fokuskutusu.ui.appContainer
-import app.fokuskutusu.ui.components.BarChart
-import app.fokuskutusu.ui.components.HeatLegend
-import app.fokuskutusu.ui.components.HeatmapGrid
-import app.fokuskutusu.ui.share.ShareCardDialog
-import app.fokuskutusu.ui.theme.ChartPalette
-import app.fokuskutusu.ui.theme.ChartPalettes
-import app.fokuskutusu.ui.theme.isDark
+import app.pwrflow.R
+import app.pwrflow.domain.stats.HeatCell
+import app.pwrflow.domain.stats.Period
+import app.pwrflow.domain.stats.StatsSummary
+import app.pwrflow.ui.appContainer
+import app.pwrflow.ui.components.BarChart
+import app.pwrflow.ui.components.HeatLegend
+import app.pwrflow.ui.components.HeatmapGrid
+import app.pwrflow.ui.share.ShareCardDialog
+import app.pwrflow.ui.theme.ChartPalette
+import app.pwrflow.ui.theme.ChartPalettes
+import app.pwrflow.ui.theme.isDark
 import java.time.format.TextStyle
 import java.time.temporal.WeekFields
 import java.util.Locale

@@ -1,12 +1,12 @@
-package app.fokuskutusu
+package app.pwrflow
 
 import android.os.Bundle
 import androidx.activity.ComponentActivity
 import androidx.activity.compose.setContent
 import androidx.activity.enableEdgeToEdge
 import androidx.lifecycle.lifecycleScope
-import app.fokuskutusu.ui.navigation.FokusRoot
-import app.fokuskutusu.ui.theme.FokusTheme
+import app.pwrflow.ui.navigation.PwrFlowRoot
+import app.pwrflow.ui.theme.PwrFlowTheme
 import kotlinx.coroutines.launch
 
 class MainActivity : ComponentActivity() {
@@ -14,8 +14,8 @@ class MainActivity : ComponentActivity() {
         super.onCreate(savedInstanceState)
         enableEdgeToEdge()
         setContent {
-            FokusTheme {
-                FokusRoot()
+            PwrFlowTheme {
+                PwrFlowRoot()
             }
         }
     }
@@ -23,7 +23,7 @@ class MainActivity : ComponentActivity() {
     override fun onResume() {
         super.onResume()
         // Finish an overdue session or re-attach the service to a running one.
-        val controller = (application as FokusApp).container.timerController
+        val controller = (application as PwrFlowApp).container.timerController
         lifecycleScope.launch { controller.restore() }
     }
 }

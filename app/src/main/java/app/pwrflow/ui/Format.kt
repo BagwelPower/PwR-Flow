@@ -1,4 +1,4 @@
-package app.fokuskutusu.ui
+package app.pwrflow.ui
 
 import java.util.Locale
 

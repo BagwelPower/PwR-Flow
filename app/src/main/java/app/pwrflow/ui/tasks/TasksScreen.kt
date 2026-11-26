@@ -1,4 +1,4 @@
-package app.fokuskutusu.ui.tasks
+package app.pwrflow.ui.tasks
 
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
@@ -47,10 +47,10 @@ import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import androidx.lifecycle.viewmodel.compose.viewModel
 import androidx.lifecycle.viewmodel.initializer
 import androidx.lifecycle.viewmodel.viewModelFactory
-import app.fokuskutusu.R
-import app.fokuskutusu.data.db.TaskEntity
-import app.fokuskutusu.data.repo.TaskRepository
-import app.fokuskutusu.ui.appContainer
+import app.pwrflow.R
+import app.pwrflow.data.db.TaskEntity
+import app.pwrflow.data.repo.TaskRepository
+import app.pwrflow.ui.appContainer
 import kotlinx.coroutines.launch
 
 @Composable

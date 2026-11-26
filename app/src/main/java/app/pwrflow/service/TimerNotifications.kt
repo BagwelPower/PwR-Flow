@@ -1,4 +1,4 @@
-package app.fokuskutusu.service
+package app.pwrflow.service
 
 import android.Manifest
 import android.app.Notification
@@ -11,11 +11,11 @@ import android.content.pm.PackageManager
 import android.os.Build
 import androidx.core.app.NotificationCompat
 import androidx.core.content.ContextCompat
-import app.fokuskutusu.MainActivity
-import app.fokuskutusu.R
-import app.fokuskutusu.domain.timer.Phase
-import app.fokuskutusu.domain.timer.TimerState
-import app.fokuskutusu.ui.formatClock
+import app.pwrflow.MainActivity
+import app.pwrflow.R
+import app.pwrflow.domain.timer.Phase
+import app.pwrflow.domain.timer.TimerState
+import app.pwrflow.ui.formatClock
 
 class TimerNotifications(private val context: Context) {
     private val nm = context.getSystemService(NotificationManager::class.java)

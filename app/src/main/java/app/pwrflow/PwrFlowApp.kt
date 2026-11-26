@@ -1,8 +1,8 @@
-package app.fokuskutusu
+package app.pwrflow
 
 import android.app.Application
 
-class FokusApp : Application() {
+class PwrFlowApp : Application() {
     lateinit var container: AppContainer
         private set
 

@@ -1,4 +1,4 @@
-package app.fokuskutusu.domain.stats
+package app.pwrflow.domain.stats
 
 import java.time.DayOfWeek
 import java.time.Instant

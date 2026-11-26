@@ -1,6 +1,6 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
-    <string name="app_name" translatable="false">FokusKutusu</string>
+    <string name="app_name" translatable="false">PwR Flow</string>
 
     <!-- Navigation -->
     <string name="nav_timer">Odak</string>
@@ -40,12 +40,12 @@
     <string name="stop_dialog_confirm">Bitir</string>
 
     <string name="dnd_dialog_title">Rahatsız Etmeyin izni</string>
-    <string name="dnd_dialog_text">Odaklanırken bildirimlerin otomatik susturulması için FokusKutusu\'na "Rahatsız Etmeyin erişimi" vermen gerekiyor. Açılacak listede FokusKutusu\'nu bulup izni aç, sonra geri dönüp tekrar Başlat\'a dokun. Seans bitince telefonun eski ayarına döner.</string>
+    <string name="dnd_dialog_text">Odaklanırken bildirimlerin otomatik susturulması için PwR Flow\'a "Rahatsız Etmeyin erişimi" vermen gerekiyor. Açılacak listede PwR Flow\'u bulup izni aç, sonra geri dönüp tekrar Başlat\'a dokun. Seans bitince telefonun eski ayarına döner.</string>
     <string name="dnd_dialog_grant">İzin ver</string>
     <string name="dnd_dialog_without">İzinsiz başlat</string>
 
     <string name="battery_dialog_title">Seansların yarıda kesilmesin</string>
-    <string name="battery_dialog_text">Bazı telefonlar pil tasarrufu için arka plandaki uygulamaları kapatır. Bu olursa odaklanma sayacın veya Rahatsız Etmeyin modu zamanında kapanmayabilir. FokusKutusu\'nu pil optimizasyonundan muaf tutmanı öneririz. Uygulama internete bağlanmaz ve yalnızca seans sırasında çalışır.</string>
+    <string name="battery_dialog_text">Bazı telefonlar pil tasarrufu için arka plandaki uygulamaları kapatır. Bu olursa odaklanma sayacın veya Rahatsız Etmeyin modu zamanında kapanmayabilir. PwR Flow\'u pil optimizasyonundan muaf tutmanı öneririz. Uygulama internete bağlanmaz ve yalnızca seans sırasında çalışır.</string>
     <string name="battery_dialog_allow">Muaf tut</string>
 
     <!-- Notifications -->
@@ -150,10 +150,10 @@
     <string name="backup_choose_file">Dosya seç</string>
     <string name="backup_exported">Yedek kaydedildi</string>
     <string name="backup_export_failed">Yedek kaydedilemedi</string>
-    <string name="backup_import_failed">Bu dosya geçerli bir FokusKutusu yedeği değil</string>
+    <string name="backup_import_failed">Bu dosya geçerli bir PwR Flow yedeği değil</string>
     <string name="backup_imported">Geri yüklendi. Yeni kayıt: %1$d, güncellenen: %2$d</string>
     <string name="settings_privacy">Verilerin sadece bu cihazda</string>
-    <string name="settings_privacy_desc">FokusKutusu internete bağlanmaz, hesap istemez, reklam veya analitik içermez.</string>
-    <string name="settings_version">FokusKutusu %1$s</string>
+    <string name="settings_privacy_desc">PwR Flow internete bağlanmaz, hesap istemez, reklam veya analitik içermez.</string>
+    <string name="settings_version">PwR Flow %1$s</string>
     <string name="settings_license">Açık kaynak · MIT lisansı</string>
 </resources>

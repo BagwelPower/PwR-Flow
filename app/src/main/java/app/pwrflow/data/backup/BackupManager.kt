@@ -1,12 +1,12 @@
-package app.fokuskutusu.data.backup
+package app.pwrflow.data.backup
 
 import android.content.Context
 import android.net.Uri
 import androidx.room.withTransaction
-import app.fokuskutusu.data.db.AppDatabase
-import app.fokuskutusu.data.repo.TaskRepository
-import app.fokuskutusu.data.settings.AppSettings
-import app.fokuskutusu.data.settings.SettingsStore
+import app.pwrflow.data.db.AppDatabase
+import app.pwrflow.data.repo.TaskRepository
+import app.pwrflow.data.settings.AppSettings
+import app.pwrflow.data.settings.SettingsStore
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.withContext
 
@@ -60,7 +60,7 @@ class BackupManager(
     }
 
     fun suggestedFileName(): String =
-        "fokuskutusu-backup-" + java.time.LocalDate.now() + ".json"
+        "pwrflow-backup-" + java.time.LocalDate.now() + ".json"
 
     private fun java.io.InputStream.readNBytesCompat(limit: Int): ByteArray {
         val out = java.io.ByteArrayOutputStream()
