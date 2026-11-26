@@ -21,6 +21,16 @@ import app.fokuskutusu.ui.theme.FokusTheme
 import app.fokuskutusu.ui.timer.TimerMode
 import app.fokuskutusu.ui.timer.TimerScreen
 import app.fokuskutusu.ui.timer.TimerUiState
+import androidx.compose.foundation.layout.requiredSize
+import androidx.compose.runtime.CompositionLocalProvider
+import androidx.compose.ui.Modifier
+import androidx.compose.ui.platform.LocalDensity
+import androidx.compose.ui.unit.Density
+import app.fokuskutusu.ui.share.CARD_DENSITY as ShareCardDensity
+import app.fokuskutusu.ui.share.CARD_HEIGHT
+import app.fokuskutusu.ui.share.CARD_WIDTH
+import app.fokuskutusu.ui.share.ShareCard
+import app.fokuskutusu.ui.theme.ChartPalettes
 import org.junit.Rule
 import org.junit.Test
 import org.junit.runner.RunWith
@@ -109,6 +119,29 @@ class ScreenshotTest {
 
     @Test
     fun statsMonth() = stats(Period.MONTH, "lavender", dark = false)
+
+    @Test
+    @Config(qualifiers = "w360dp-h640dp-xxhdpi")
+    fun shareCardWeek() = card(Period.WEEK, "ocean", "share_card_week")
+
+    @Test
+    @Config(qualifiers = "tr-w360dp-h640dp-xxhdpi")
+    fun shareCardYearTurkish() = card(Period.YEAR, "lavender", "share_card_year_tr")
+
+    @Test
+    @Config(qualifiers = "tr-w360dp-h640dp-xxhdpi")
+    fun shareCardDayTurkish() = card(Period.DAY, "sunset", "share_card_day_tr")
+
+    private fun card(period: Period, theme: String, name: String) {
+        val zone = ZoneId.systemDefault()
+        val today = LocalDate.now(zone)
+        val summary = StatsCalculator.compute(demoSessions(today, zone), period, today, today, zone, DayOfWeek.MONDAY)
+        snap(name) {
+            CompositionLocalProvider(LocalDensity provides Density(ShareCardDensity, 1f)) {
+                ShareCard(summary, ChartPalettes.byKey(theme), Modifier.requiredSize(CARD_WIDTH, CARD_HEIGHT))
+            }
+        }
+    }
 
     private fun stats(period: Period, theme: String, dark: Boolean) {
         val zone = ZoneId.systemDefault()

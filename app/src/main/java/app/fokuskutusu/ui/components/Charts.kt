@@ -183,6 +183,8 @@ fun HeatmapGrid(
             rowLabels.forEachIndexed { row, label ->
                 if (label == null) return@forEachIndexed
                 val layout = measurer.measure(label, labelStyle)
+                // Labels sit on every other row; skip them when two rows are shorter than the text.
+                if (layout.size.height > 2 * (cellPx + gapPx)) return@forEachIndexed
                 val y = topPx + row * (cellPx + gapPx) + cellPx / 2 - layout.size.height / 2
                 drawText(layout, topLeft = Offset(0f, y))
             }

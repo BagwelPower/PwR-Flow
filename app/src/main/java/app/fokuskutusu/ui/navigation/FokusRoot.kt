@@ -76,7 +76,7 @@ fun FokusRoot() {
         ) {
             composable(TopLevel.Timer.route) { TimerRoute() }
             composable(TopLevel.Tasks.route) { TasksRoute() }
-            composable(TopLevel.Stats.route) { StatsRoute(onShare = {}) }
+            composable(TopLevel.Stats.route) { StatsRoute() }
             composable(TopLevel.Settings.route) { Placeholder(stringResource(TopLevel.Settings.label)) }
         }
     }

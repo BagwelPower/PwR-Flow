@@ -64,6 +64,7 @@ import app.fokuskutusu.ui.appContainer
 import app.fokuskutusu.ui.components.BarChart
 import app.fokuskutusu.ui.components.HeatLegend
 import app.fokuskutusu.ui.components.HeatmapGrid
+import app.fokuskutusu.ui.share.ShareCardDialog
 import app.fokuskutusu.ui.theme.ChartPalette
 import app.fokuskutusu.ui.theme.ChartPalettes
 import app.fokuskutusu.ui.theme.isDark
@@ -72,7 +73,7 @@ import java.time.temporal.WeekFields
 import java.util.Locale
 
 @Composable
-fun StatsRoute(onShare: () -> Unit) {
+fun StatsRoute() {
     val container = appContainer()
     val locale = currentLocale()
     val vm: StatsViewModel = viewModel(
@@ -83,14 +84,19 @@ fun StatsRoute(onShare: () -> Unit) {
         },
     )
     val state by vm.uiState.collectAsStateWithLifecycle()
+    var showShare by rememberSaveable { mutableStateOf(false) }
     StatsScreen(
         state = state,
         onPeriod = vm::selectPeriod,
         onPrevious = vm::previous,
         onNext = vm::next,
         onTheme = { vm.setTheme(it) },
-        onShare = onShare,
+        onShare = { showShare = true },
     )
+    val summary = state.summary
+    if (showShare && summary != null) {
+        ShareCardDialog(summary, ChartPalettes.byKey(state.themeKey), onDismiss = { showShare = false })
+    }
 }
 
 @Composable
@@ -217,7 +223,9 @@ private fun HeroTotal(summary: StatsSummary, hasAnyData: Boolean) {
 private fun StatTiles(summary: StatsSummary) {
     val res = LocalContext.current.resources
     val tiles = buildList {
-        add(stringResource(R.string.stats_longest_streak) to res.getQuantityString(R.plurals.days, summary.longestStreakDays, summary.longestStreakDays))
+        if (summary.period != Period.DAY) {
+            add(stringResource(R.string.stats_longest_streak) to res.getQuantityString(R.plurals.days, summary.longestStreakDays, summary.longestStreakDays))
+        }
         add(stringResource(R.string.stats_current_streak) to res.getQuantityString(R.plurals.days, summary.currentStreakDays, summary.currentStreakDays))
         add(stringResource(R.string.stats_best_hour) to (summary.bestHour?.let { formatHourSlot(it) } ?: "—"))
         if (summary.period != Period.DAY) {

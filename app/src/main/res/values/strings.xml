@@ -110,4 +110,23 @@
     <string name="palette_sunset">Gün batımı</string>
     <string name="palette_lavender">Lavanta</string>
     <string name="palette_rose">Gül</string>
+
+    <!-- Share card -->
+    <string name="card_title_day">Günlük özet</string>
+    <string name="card_title_week">Haftalık özet</string>
+    <string name="card_title_month">Aylık özet</string>
+    <string name="card_title_year">Yıllık özet</string>
+    <string name="card_total_caption">toplam odaklanma</string>
+    <string name="card_sessions">Tamamlanan seans</string>
+    <plurals name="card_sessions_value">
+        <item quantity="one">%1$d seans</item>
+        <item quantity="other">%1$d seans</item>
+    </plurals>
+    <string name="share_save">Kaydet</string>
+    <string name="share_share">Paylaş</string>
+    <string name="share_close">Kapat</string>
+    <string name="share_saved">Galeriye kaydedildi</string>
+    <string name="share_failed">Bir şeyler ters gitti, tekrar dene</string>
+    <string name="share_chooser">İstatistiklerini paylaş</string>
+    <string name="stats_all_sessions">Toplam seans</string>
 </resources>

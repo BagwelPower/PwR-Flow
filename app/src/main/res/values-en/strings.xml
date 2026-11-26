@@ -108,4 +108,23 @@
     <string name="palette_sunset">Sunset</string>
     <string name="palette_lavender">Lavender</string>
     <string name="palette_rose">Rose</string>
+
+    <!-- Share card -->
+    <string name="card_title_day">Daily recap</string>
+    <string name="card_title_week">Weekly recap</string>
+    <string name="card_title_month">Monthly recap</string>
+    <string name="card_title_year">Yearly recap</string>
+    <string name="card_total_caption">total focus</string>
+    <string name="card_sessions">Completed sessions</string>
+    <plurals name="card_sessions_value">
+        <item quantity="one">%1$d session</item>
+        <item quantity="other">%1$d sessions</item>
+    </plurals>
+    <string name="share_save">Save</string>
+    <string name="share_share">Share</string>
+    <string name="share_close">Close</string>
+    <string name="share_saved">Saved to gallery</string>
+    <string name="share_failed">Something went wrong, please try again</string>
+    <string name="share_chooser">Share your stats</string>
+    <string name="stats_all_sessions">All sessions</string>
 </resources>
