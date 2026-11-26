@@ -113,6 +113,38 @@ class ScreenshotTest {
         )
     }
 
+    private fun demoExams(): List<app.pwrflow.data.repo.ExamResult> {
+        val today = LocalDate.now()
+        val nets = listOf(Triple(28, 9, 31), Triple(30, 8, 30), Triple(31, 7, 33), Triple(29, 6, 35), Triple(33, 5, 36), Triple(34, 4, 37))
+        return nets.mapIndexed { i, (tr, wrong, mat) ->
+            app.pwrflow.data.repo.ExamResult(
+                id = "e$i", type = app.pwrflow.domain.exam.ExamType.TYT, name = "TYT Deneme ${i + 1}",
+                date = today.minusWeeks((nets.size - i).toLong()),
+                sections = listOf(
+                    app.pwrflow.domain.exam.SectionResult("tyt_turkce", tr, wrong),
+                    app.pwrflow.domain.exam.SectionResult("tyt_sosyal", 12, 4),
+                    app.pwrflow.domain.exam.SectionResult("tyt_matematik", mat, 3),
+                    app.pwrflow.domain.exam.SectionResult("tyt_fen", 10, 5),
+                ),
+                createdAt = i.toLong(),
+            )
+        }.reversed()
+    }
+
+    @Test
+    @Config(qualifiers = "tr-w400dp-h1300dp-xhdpi")
+    fun examsTurkish() = snap("exams_tr") { app.pwrflow.ui.exams.ExamsScreen(demoExams(), onEdit = {}) }
+
+    @Test
+    @Config(qualifiers = "tr-w400dp-h1300dp-xhdpi")
+    fun examEditorTurkish() = snap("exam_editor_tr") {
+        app.pwrflow.ui.exams.ExamEditorScreen(existing = demoExams().first(), onBack = {}, onSave = { _, _, _, _ -> }, onDelete = {})
+    }
+
+    @Test
+    @Config(qualifiers = "tr-w360dp-h740dp-xhdpi")
+    fun appRootNarrowTurkish() = snap("root_narrow_tr") { app.pwrflow.ui.navigation.PwrFlowRoot() }
+
     @Test
     fun timerIdleHardMode() = snap("timer_idle_hard_mode") {
         TimerScreen(

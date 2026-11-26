@@ -229,4 +229,36 @@
     <string name="manual_duration">Duration</string>
     <string name="manual_invalid">A session cannot end in the future. Change the date, time or duration.</string>
     <string name="manual_added">Session added</string>
+
+    <!-- Practice exams -->
+    <string name="nav_exams">Exams</string>
+    <string name="exams_title">Practice exams</string>
+    <string name="exams_empty">No practice exam results yet. Add your nets and follow your progress on a chart.</string>
+    <string name="exams_add">Add exam</string>
+    <string name="exams_edit">Edit exam</string>
+    <string name="exams_delete">Delete exam</string>
+    <string name="exams_delete_confirm">Delete this exam result?</string>
+    <string name="exams_name">Exam name</string>
+    <string name="exams_name_hint">e.g. %1$s practice 3</string>
+    <string name="exams_sections_hint">Leave sections you did not take empty. Net = correct − wrong ÷ 4</string>
+    <string name="exams_section_title">%1$s (%2$d questions)</string>
+    <string name="exams_correct">Correct</string>
+    <string name="exams_wrong">Wrong</string>
+    <string name="exams_too_many">Correct + wrong can be at most %1$d</string>
+    <string name="exams_total_net">Total net</string>
+    <string name="exams_net">net</string>
+    <string name="exams_net_value">%1$s net</string>
+    <string name="exams_net_over_time">%1$s nets</string>
+    <string name="exams_section_line">C %1$d · W %2$d · %3$s net</string>
+    <string name="exam_type_other">Other</string>
+    <string name="exam_tyt_turkce">Turkish</string>
+    <string name="exam_tyt_sosyal">Social sciences</string>
+    <string name="exam_tyt_matematik">Basic mathematics</string>
+    <string name="exam_tyt_fen">Science</string>
+    <string name="exam_ayt_edebiyat_sosyal1">Literature–Social sciences 1</string>
+    <string name="exam_ayt_sosyal2">Social sciences 2</string>
+    <string name="exam_ayt_matematik">Mathematics</string>
+    <string name="exam_ayt_fen">Science</string>
+    <string name="exam_ydt_dil">Foreign language</string>
+    <string name="exam_other_total">Total</string>
 </resources>

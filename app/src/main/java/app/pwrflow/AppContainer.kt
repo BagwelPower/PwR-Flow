@@ -3,6 +3,7 @@ package app.pwrflow
 import android.content.Context
 import app.pwrflow.data.backup.BackupManager
 import app.pwrflow.data.db.AppDatabase
+import app.pwrflow.data.repo.ExamRepository
 import app.pwrflow.data.repo.SessionRepository
 import app.pwrflow.data.repo.SubjectRepository
 import app.pwrflow.data.repo.TaskRepository
@@ -24,6 +25,7 @@ class AppContainer(context: Context) {
     val sessionRepository by lazy { SessionRepository(database.sessionDao()) }
     val taskRepository by lazy { TaskRepository(database.taskDao()) }
     val subjectRepository by lazy { SubjectRepository(database.subjectDao()) }
+    val examRepository by lazy { ExamRepository(database.examDao()) }
     val settingsStore by lazy { SettingsStore(appContext) }
     val timerStore by lazy { ActiveTimerStore(appContext) }
     val backupManager by lazy { BackupManager(appContext, database, settingsStore) }

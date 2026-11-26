@@ -3,6 +3,7 @@ package app.pwrflow.ui.navigation
 import androidx.annotation.StringRes
 import androidx.compose.foundation.layout.padding
 import androidx.compose.material.icons.Icons
+import androidx.compose.material.icons.automirrored.outlined.Assignment
 import androidx.compose.material.icons.outlined.BarChart
 import androidx.compose.material.icons.outlined.Checklist
 import androidx.compose.material.icons.outlined.Settings
@@ -25,6 +26,8 @@ import androidx.navigation.compose.currentBackStackEntryAsState
 import androidx.navigation.compose.rememberNavController
 import app.pwrflow.R
 import app.pwrflow.ui.components.BatteryOptimizationPrompt
+import app.pwrflow.ui.exams.ExamEditorRoute
+import app.pwrflow.ui.exams.ExamsRoute
 import app.pwrflow.ui.history.HistoryRoute
 import app.pwrflow.ui.settings.SettingsRoute
 import app.pwrflow.ui.subjects.SubjectsRoute
@@ -36,6 +39,7 @@ enum class TopLevel(val route: String, @StringRes val label: Int, val icon: Imag
     Timer("timer", R.string.nav_timer, Icons.Outlined.Timer),
     Tasks("tasks", R.string.nav_tasks, Icons.Outlined.Checklist),
     Stats("stats", R.string.nav_stats, Icons.Outlined.BarChart),
+    Exams("exams", R.string.nav_exams, Icons.AutoMirrored.Outlined.Assignment),
     Settings("settings", R.string.nav_settings, Icons.Outlined.Settings),
 }
 
@@ -43,6 +47,10 @@ enum class TopLevel(val route: String, @StringRes val label: Int, val icon: Imag
 object Routes {
     const val SUBJECTS = "subjects"
     const val HISTORY = "history"
+    const val EXAM_EDIT = "exam_edit/{id}"
+    const val NEW_ID = "new"
+
+    fun examEdit(id: String?) = "exam_edit/${id ?: NEW_ID}"
 }
 
 @Composable
@@ -68,7 +76,7 @@ fun PwrFlowRoot() {
                                 }
                             },
                             icon = { Icon(item.icon, contentDescription = null) },
-                            label = { Text(stringResource(item.label)) },
+                            label = { Text(stringResource(item.label), maxLines = 1) },
                         )
                     }
                 }
@@ -84,6 +92,11 @@ fun PwrFlowRoot() {
             composable(TopLevel.Tasks.route) { TasksRoute() }
             composable(TopLevel.Stats.route) { StatsRoute(onOpen = { route -> navController.navigate(route) }) }
             composable(Routes.HISTORY) { HistoryRoute(onBack = { navController.popBackStack() }) }
+            composable(TopLevel.Exams.route) { ExamsRoute(onEdit = { navController.navigate(Routes.examEdit(it)) }) }
+            composable(Routes.EXAM_EDIT) { entry ->
+                val id = entry.arguments?.getString("id")?.takeIf { it != Routes.NEW_ID }
+                ExamEditorRoute(examId = id, onDone = { navController.popBackStack() })
+            }
             composable(TopLevel.Settings.route) {
                 SettingsRoute(onOpen = { route -> navController.navigate(route) })
             }
