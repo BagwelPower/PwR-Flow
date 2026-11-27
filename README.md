@@ -3,9 +3,9 @@
 <h1 align="center">PwR Flow</h1>
 
 <p>
-  <img src="docs/screenshots/timer_idle_subjects_tr.png" width="200" alt="Timer" />
+  <img src="docs/screenshots/timer_game_tr.png" width="200" alt="Timer with streak and quests" />
+  <img src="docs/screenshots/recap_2_subjects_tr.png" width="200" alt="Recap story" />
   <img src="docs/screenshots/stats_week.png" width="200" alt="Statistics" />
-  <img src="docs/screenshots/exams_tr.png" width="200" alt="Practice exams" />
   <img src="docs/screenshots/share_card_year_tr.png" width="200" alt="Share card" />
 </p>
 
@@ -31,6 +31,8 @@ LGS, YKS, KPSS, ALES ve okul sınavlarına hazırlanan öğrenciler için **tama
 - **Seans geçmişi ve elle ekleme:** Uygulama dışında (örn. okulda) çalıştığın süreyi sonradan ekleyebilir, yanlış kayıtları silebilirsin.
 - **Deneme netleri:** LGS, TYT, AYT, YDT, KPSS, ALES ve yazılı/serbest denemeler için doğru/yanlış girersin; net hesaplanır (LGS'de 3 yanlış, diğerlerinde 4 yanlış 1 doğruyu götürür), gelişimin grafikte görünür.
 - **Günlük hatırlatıcı:** Seçtiğin saatte, sadece o gün çalışmadıysan veya hedefin tamamlanmadıysa hatırlatır.
+- **Seri, XP ve günlük görevler:** 🔥 günlük seri (her 7 günde bir seri koruma), ⭐ XP ve seviye, her gün 3 küçük görev ve seans sonrası kutlama ekranı.
+- **Özet hikâyesi:** Haftanın, ayın veya yılın kaydırmalı özeti; en çok çalışılan dersler, 24 saatlik çalışma saati, en güçlü gün ve geçen döneme göre değişim. Sonunda paylaşım kartı.
 - **Rozetler:** Toplam saat, seri, erken kuş / gece kuşu gibi 15 rozet.
 - **Widget ve hızlı ayarlar kutucuğu:** Ana ekrandan veya bildirim panelinden tek dokunuşla odaklanma.
 - **Görevler:** Görev ekleyip silebilir, tamamlandı olarak işaretleyebilirsin. Silmeyi geri alabilirsin. Bir seansı bir göreve bağlayabilirsin.
@@ -89,6 +91,8 @@ A **fully offline** Pomodoro + focus + statistics app for students preparing for
 - **Session history and manual entries:** add time studied away from the app and delete wrong entries.
 - **Practice exam nets:** LGS, TYT, AYT, YDT, KPSS, ALES and school/custom exams; nets use each exam's rule (LGS: 3 wrong cancel 1 correct, others: 4) with a progress chart.
 - **Daily reminder:** only when you have not studied yet that day or your goal is not reached.
+- **Streaks, XP and daily quests:** 🔥 daily streak (a streak freeze every 7 days), ⭐ XP and levels, 3 small quests a day and a celebration after each session.
+- **Story-style recap:** a swipeable review of your week, month or year: top subjects, a 24-hour study clock, your strongest day and the change vs the previous period, ending in the share card.
 - **Badges:** 15 badges such as total hours, streaks, early bird / night owl.
 - **Widget and Quick Settings tile:** start focusing with one tap.
 - **Tasks:** add, delete (with undo) and complete tasks, and optionally link a session to a task.

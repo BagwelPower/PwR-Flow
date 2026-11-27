@@ -4,15 +4,21 @@ PwR Flow is a fully offline focus and statistics app for students preparing for 
 • Pomodoro timer with your own focus and break lengths, and a long break every 4 sessions
 • Do Not Disturb turns on automatically during a session and returns to your previous setting afterwards
 • Hard mode: solve a multiplication to end a session early
-• Home screen widget and Quick Settings tile
+• Home screen widget, Quick Settings tile and launcher shortcuts
 
 <b>Set up for your grade</b>
 • Grades 5–12, graduate (YKS), KPSS or ALES: subjects, practice exam types and the exam countdown follow your choice
 • Also suited for studying for school exams
 
+<b>Motivation</b>
+• 🔥 Daily streak, with a streak freeze earned every 7 days
+• ⭐ XP and levels, plus 3 small quests every day
+• A celebration screen after each session
+• A swipeable recap of your week, month or year (shareable)
+
 <b>Track</b>
 • Tasks, subjects, daily goal and exam countdown
-• Daily / weekly / monthly / yearly statistics, heatmap, per-subject breakdown, streaks, most productive hour
+• Daily / weekly / monthly / yearly statistics, heatmap, per-subject breakdown, 24-hour study clock, change vs the previous period
 • Practice exam nets for LGS, TYT, AYT, YDT, KPSS and ALES with a progress chart
 • Session history and manual entries for time studied away from the app
 • 15 badges and a daily reminder

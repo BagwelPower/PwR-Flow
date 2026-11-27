@@ -4,15 +4,21 @@ PwR Flow, sınava hazırlanan öğrenciler için tamamen çevrimdışı çalış
 • Pomodoro sayacı: çalışma ve mola sürelerini sen belirlersin, 4 seansta bir uzun mola
 • Seans boyunca Rahatsız Etmeyin modu otomatik açılır, bitince eski haline döner
 • Zorlu mod: seansı erken bitirmek için bir çarpma işlemi çözmen gerekir
-• Ana ekran widget'ı ve hızlı ayarlar kutucuğu
+• Ana ekran widget'ı, hızlı ayarlar kutucuğu ve uygulama kısayolları
 
 <b>Sınıfına göre ayarlanır</b>
 • 5–12. sınıf, Mezun (YKS), KPSS veya ALES: ders listen, deneme türlerin ve sınav geri sayımın buna göre gelir
 • Okul sınavlarına (yazılılara) çalışmak için de uygundur
 
+<b>Motivasyon</b>
+• 🔥 Günlük seri ve her 7 günde kazanılan seri koruma
+• ⭐ XP ve seviye, her gün 3 küçük görev
+• Seans bitince kutlama ekranı
+• Haftanın, ayın veya yılın kaydırmalı özeti (paylaşılabilir)
+
 <b>Takip et</b>
 • Görev listesi, ders seçimi, günlük hedef ve sınav geri sayımı
-• Günlük / haftalık / aylık / yıllık istatistik, ısı haritası, ders dağılımı, en uzun seri, en verimli saat
+• Günlük / haftalık / aylık / yıllık istatistik, ısı haritası, ders dağılımı, 24 saatlik çalışma saati, geçen döneme göre değişim
 • LGS, TYT, AYT, YDT, KPSS ve ALES deneme netleri ve gelişim grafiği
 • Seans geçmişi ve uygulama dışında çalıştığın sürenin elle eklenmesi
 • 15 rozet ve günlük hatırlatıcı

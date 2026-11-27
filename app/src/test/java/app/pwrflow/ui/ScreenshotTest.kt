@@ -304,6 +304,27 @@ class ScreenshotTest {
     }
 
     @Test
+    @Config(qualifiers = "en-w400dp-h2000dp-xhdpi")
+    fun timerGameEnglish() = snap("timer_game_en") {
+        TimerScreen(
+            TimerUiState(remainingMs = 25 * 60_000L, totalMs = 25 * 60_000L, todaySec = 7800, dailyGoalMinutes = 240,
+                examDaysLeft = 203, examName = "YKS", completedInCycle = 2, game = demoGame()),
+            {}, {}, {}, {}, {}, {}, {}, {}, {},
+        )
+    }
+
+    @Test @Config(qualifiers = "en-w400dp-h860dp-xhdpi") fun recapSubjectsEnglish() = recap(2, "recap_2_subjects_en")
+
+    @Test
+    @Config(qualifiers = "en-w400dp-h900dp-xhdpi")
+    fun celebrationEnglish() = snap("celebration_en") {
+        app.pwrflow.ui.timer.CelebrationContent(
+            app.pwrflow.ui.timer.CelebrationInfo("x", 0, 25, 30, streakDays = 6, streakExtended = true, questsDoneToday = 2),
+            onDismiss = {},
+        )
+    }
+
+    @Test
     fun timerIdleHardMode() = snap("timer_idle_hard_mode") {
         TimerScreen(
             TimerUiState(remainingMs = 50 * 60_000L, totalMs = 50 * 60_000L, focusMinutes = 50, hardMode = true),

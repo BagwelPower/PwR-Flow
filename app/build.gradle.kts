@@ -16,8 +16,8 @@ android {
         applicationId = "app.pwrflow"
         minSdk = 26
         targetSdk = 35
-        versionCode = 3
-        versionName = "1.0.0"
+        versionCode = 4
+        versionName = "1.5.0"
         // Keep only the languages the app actually ships.
         resourceConfigurations += listOf("tr", "en")
     }

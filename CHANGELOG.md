@@ -2,6 +2,30 @@
 
 All notable changes to PwR Flow are listed here. Versions follow [Semantic Versioning](https://semver.org/).
 
+## [1.5.0] - 2026-11-27
+
+### Motivation
+- Daily streak shown on the timer screen with this week's days; a streak freeze is earned every
+  7 active days (max 2) and used automatically on a missed day
+- XP and levels (1 XP per minute, bonuses for completed sessions, the daily goal and quests)
+- Three daily quests, the same all day
+- One-time celebration after a completed session (XP, streak, quests, confetti, haptic)
+- Level card on the badges screen
+- The daily reminder warns when a running streak is at risk
+
+### Statistics
+- Story-style recap of the selected period (total, top subjects, study clock, strongest day,
+  streak and level), ending in the share card
+- 24-hour study clock
+- Change against the same stretch of the previous period
+- The current streak counts streak freezes everywhere (timer, stats, widget)
+
+### Polish
+- Launcher shortcuts: start focusing, add a practice exam
+- Haptic feedback when a session starts
+- Streak on the home screen widget
+- Streak freezes are included in backups and merged without loss
+
 ## [1.0.0] - 2026-11-27
 
 First public release. Fully offline: no internet permission, no account, no ads or analytics.
