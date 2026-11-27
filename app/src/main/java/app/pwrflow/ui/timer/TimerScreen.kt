@@ -55,6 +55,7 @@ import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
+import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
@@ -85,13 +86,14 @@ import app.pwrflow.ui.formatClock
 import app.pwrflow.domain.goal.goalProgress
 import app.pwrflow.ui.stats.formatDuration
 import kotlinx.coroutines.delay
+import kotlinx.coroutines.launch
 
 @Composable
 fun TimerRoute() {
     val container = appContainer()
     val vm: TimerViewModel = viewModel(
         factory = viewModelFactory {
-            initializer { TimerViewModel(container.timerController, container.settingsStore, container.taskRepository, container.subjectRepository, container.sessionRepository) }
+            initializer { TimerViewModel(container.timerController, container.settingsStore, container.taskRepository, container.subjectRepository, container.sessionRepository, container.streakStore.state) }
         },
     )
     val state by vm.uiState.collectAsStateWithLifecycle()
@@ -128,6 +130,15 @@ fun TimerRoute() {
             container.startRequests.value = false
             if (vm.uiState.value.mode == TimerMode.IDLE) onStartClicked()
         }
+    }
+
+    // Celebrate a freshly completed focus session once.
+    val celebrated by container.timerStore.celebratedSession.collectAsStateWithLifecycle(initialValue = "")
+    val celebration = state.game.celebration
+    val scope = rememberCoroutineScope()
+    val fresh = celebration != null && System.currentTimeMillis() - celebration.endedAt < CELEBRATION_WINDOW_MS
+    if (state.mode == TimerMode.BREAK_READY && celebration != null && fresh && celebrated != "" && celebration.sessionId != celebrated) {
+        CelebrationDialog(celebration, onDismiss = { scope.launch { container.timerStore.setCelebrated(celebration.sessionId) } })
     }
 
     val reachedZero = state.mode == TimerMode.RUNNING && state.remainingMs <= 0
@@ -236,6 +247,10 @@ fun TimerScreen(
             state.phase == Phase.BREAK && state.isLongBreak -> stringResource(R.string.timer_label_long_break)
             state.phase == Phase.BREAK -> stringResource(R.string.timer_label_break)
             else -> stringResource(R.string.timer_label_ready)
+        }
+        if (state.mode == TimerMode.IDLE || state.mode == TimerMode.BREAK_READY) {
+            StreakLevelBar(state.game)
+            Spacer(Modifier.height(10.dp))
         }
         state.examDaysLeft?.let { days ->
             ExamCountdownChip(state.examName, days)
@@ -357,6 +372,12 @@ fun TimerScreen(
                     }
                 }
             }
+        }
+        if (state.mode == TimerMode.IDLE || state.mode == TimerMode.BREAK_READY) {
+            Spacer(Modifier.height(24.dp))
+            WeekStrip(state.game.week)
+            Spacer(Modifier.height(16.dp))
+            QuestsCard(state.game.quests, state.game.todayXp)
         }
     }
 }

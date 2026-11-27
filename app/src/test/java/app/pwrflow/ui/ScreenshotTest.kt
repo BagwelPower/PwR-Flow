@@ -218,6 +218,39 @@ class ScreenshotTest {
     @Config(qualifiers = "tr-w360dp-h1600dp-xhdpi")
     fun largeFontSettings() = snap("large_settings_tr", fontScale = 1.5f) { app.pwrflow.ui.settings.SettingsRoute() }
 
+    private fun demoGame(): app.pwrflow.ui.timer.GameUi {
+        val zone = ZoneId.systemDefault()
+        val today = LocalDate.now(zone)
+        val sessions = demoSessions(today, zone).mapIndexed { i, r ->
+            app.pwrflow.data.db.FocusSessionEntity("d$i", r.startTime, r.endTime, r.actualSec, r.actualSec, 0, r.completed, null, 0, 0, subjectId = r.subjectId)
+        }
+        val freeze = app.pwrflow.domain.gamification.StreakState(1, setOf(today.minusDays(3)), today.minusDays(1))
+        return app.pwrflow.ui.timer.GameUiBuilder.build(sessions, 4 * 3600, freeze, today, zone, DayOfWeek.MONDAY)
+    }
+
+    @Test
+    @Config(qualifiers = "tr-w400dp-h2000dp-xhdpi")
+    fun timerGameTurkish() = snap("timer_game_tr") {
+        TimerScreen(
+            TimerUiState(
+                remainingMs = 25 * 60_000L, totalMs = 25 * 60_000L,
+                subjects = app.pwrflow.data.db.DefaultSubjects.create(0),
+                todaySec = 2 * 3600 + 10 * 60, dailyGoalMinutes = 240, examDaysLeft = 203, completedInCycle = 2,
+                game = demoGame(),
+            ),
+            {}, {}, {}, {}, {}, {}, {}, {}, {},
+        )
+    }
+
+    @Test
+    @Config(qualifiers = "tr-w400dp-h900dp-xhdpi")
+    fun celebrationTurkish() = snap("celebration_tr") {
+        app.pwrflow.ui.timer.CelebrationContent(
+            app.pwrflow.ui.timer.CelebrationInfo("x", 0, 25, 30, streakDays = 6, streakExtended = true, questsDoneToday = 2),
+            onDismiss = {},
+        )
+    }
+
     @Test
     fun timerIdleHardMode() = snap("timer_idle_hard_mode") {
         TimerScreen(

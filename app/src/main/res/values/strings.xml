@@ -347,4 +347,34 @@
     <string name="exam_ales_sayisal">Sayısal</string>
     <string name="exam_ales_sozel">Sözel</string>
     <string name="settings_level_none">Seçilmedi</string>
+
+    <!-- Gamification -->
+    <plurals name="streak_days">
+        <item quantity="one">%1$d günlük seri</item>
+        <item quantity="other">%1$d günlük seri</item>
+    </plurals>
+    <plurals name="freezes_held">
+        <item quantity="one">%1$d seri koruma</item>
+        <item quantity="other">%1$d seri koruma</item>
+    </plurals>
+    <string name="level_short">Sv %1$d</string>
+    <string name="quests_title">Bugünün görevleri</string>
+    <string name="quests_today_xp">Bugün +%1$d XP</string>
+    <string name="quest_focus_minutes">Bugün %1$d dk odaklan</string>
+    <string name="quest_sessions">%1$d seans tamamla</string>
+    <string name="quest_early">Saat %1$d:00\'dan önce bir seans tamamla</string>
+    <string name="quest_two_subjects">%1$d farklı derse çalış</string>
+    <string name="quest_long_session">En az %1$d dk\'lık bir seans tamamla</string>
+    <string name="quest_done">Tamamlandı</string>
+    <string name="celebrate_title">Harika iş!</string>
+    <plurals name="celebrate_minutes">
+        <item quantity="one">%1$d dakika odaklandın</item>
+        <item quantity="other">%1$d dakika odaklandın</item>
+    </plurals>
+    <string name="celebrate_streak_up">Seri uzadı!</string>
+    <plurals name="celebrate_quests">
+        <item quantity="one">Bugünkü görevler: %1$d / %2$d</item>
+        <item quantity="other">Bugünkü görevler: %1$d / %2$d</item>
+    </plurals>
+    <string name="celebrate_continue">Devam</string>
 </resources>

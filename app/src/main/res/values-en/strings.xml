@@ -344,4 +344,34 @@
     <string name="exam_ales_sayisal">Quantitative</string>
     <string name="exam_ales_sozel">Verbal</string>
     <string name="settings_level_none">Not chosen</string>
+
+    <!-- Gamification -->
+    <plurals name="streak_days">
+        <item quantity="one">%1$d-day streak</item>
+        <item quantity="other">%1$d-day streak</item>
+    </plurals>
+    <plurals name="freezes_held">
+        <item quantity="one">%1$d streak freeze</item>
+        <item quantity="other">%1$d streak freezes</item>
+    </plurals>
+    <string name="level_short">Lv %1$d</string>
+    <string name="quests_title">Today\'s quests</string>
+    <string name="quests_today_xp">Today +%1$d XP</string>
+    <string name="quest_focus_minutes">Focus for %1$d min today</string>
+    <string name="quest_sessions">Complete %1$d sessions</string>
+    <string name="quest_early">Complete a session before %1$d:00</string>
+    <string name="quest_two_subjects">Study %1$d different subjects</string>
+    <string name="quest_long_session">Complete a session of at least %1$d min</string>
+    <string name="quest_done">Done</string>
+    <string name="celebrate_title">Great job!</string>
+    <plurals name="celebrate_minutes">
+        <item quantity="one">You focused for %1$d minute</item>
+        <item quantity="other">You focused for %1$d minutes</item>
+    </plurals>
+    <string name="celebrate_streak_up">Streak extended!</string>
+    <plurals name="celebrate_quests">
+        <item quantity="one">Today\'s quests: %1$d / %2$d</item>
+        <item quantity="other">Today\'s quests: %1$d / %2$d</item>
+    </plurals>
+    <string name="celebrate_continue">Continue</string>
 </resources>

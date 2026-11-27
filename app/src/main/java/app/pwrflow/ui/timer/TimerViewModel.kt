@@ -14,6 +14,14 @@ import java.time.LocalDate
 import java.time.ZoneId
 import app.pwrflow.data.repo.TaskRepository
 import app.pwrflow.data.settings.AppSettings
+import app.pwrflow.domain.gamification.StreakState
+import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.flow.Flow
+import kotlinx.coroutines.flow.flowOf
+import kotlinx.coroutines.flow.flowOn
+import java.time.DayOfWeek
+import java.time.temporal.WeekFields
+import java.util.Locale
 import app.pwrflow.data.settings.SettingsStore
 import app.pwrflow.domain.timer.Phase
 import app.pwrflow.service.TimerController
@@ -60,6 +68,8 @@ data class TimerUiState(
     val completedInCycle: Int = 0,
     /** The running break is the long one. */
     val isLongBreak: Boolean = false,
+    /** Streak, XP, level, quests and the post-session celebration. */
+    val game: GameUi = GameUi(),
 ) {
     val progress: Float get() = if (totalMs <= 0) 0f else 1f - remainingMs.toFloat() / totalMs
 
@@ -75,6 +85,8 @@ class TimerViewModel(
     taskRepository: TaskRepository,
     subjectRepository: SubjectRepository,
     sessionRepository: SessionRepository,
+    streakState: Flow<StreakState> = flowOf(StreakState()),
+    private val firstDayOfWeek: DayOfWeek = WeekFields.of(Locale.getDefault()).firstDayOfWeek,
     private val zone: () -> ZoneId = ZoneId::systemDefault,
     private val clock: () -> Long = System::currentTimeMillis,
 ) : ViewModel() {
@@ -120,9 +132,14 @@ class TimerViewModel(
     /** Completed focus seconds today; recomputed only when sessions or the date change, not every tick. */
     private val todayCompletedSec = combine(records, today) { r, day -> StatsCalculator.totalForDay(r, day, zone()) }
 
-    private data class Context(val settings: AppSettings, val completedToday: Long, val cycle: Int)
+    /** Gamification is recomputed only when sessions, the goal, freezes or the date change. */
+    private val game = combine(sessionRepository.observeSessions(), settingsStore.settings, streakState, today) { sessions, settings, streak, day ->
+        GameUiBuilder.build(sessions, settings.dailyGoalMinutes * 60L, streak, day, zone(), firstDayOfWeek)
+    }.flowOn(Dispatchers.Default)
 
-    private val context = combine(settingsStore.settings, todayCompletedSec, controller.completedInCycle, ::Context)
+    private data class Context(val settings: AppSettings, val completedToday: Long, val cycle: Int, val game: GameUi)
+
+    private val context = combine(settingsStore.settings, todayCompletedSec, controller.completedInCycle, game, ::Context)
 
     val uiState: StateFlow<TimerUiState> = combine(
         controller.state,
@@ -151,6 +168,7 @@ class TimerViewModel(
             longBreakEvery = settings.longBreakEvery,
             longBreakMinutes = settings.longBreakMinutes,
             completedInCycle = ctx.cycle,
+            game = ctx.game,
             tasks = pending,
             selectedTaskId = validSelection,
             subjects = sel.subjects,

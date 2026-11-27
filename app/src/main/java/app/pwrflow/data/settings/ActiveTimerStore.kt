@@ -44,6 +44,11 @@ class ActiveTimerStore(context: Context) {
 
     suspend fun completedInCycle(): Int = completedInCycle.first()
 
+    /** Id of the last session whose celebration was shown, so it is shown only once. */
+    val celebratedSession: Flow<String?> = dataStore.data.map { it[CELEBRATED] }.distinctUntilChanged()
+
+    suspend fun setCelebrated(sessionId: String) = dataStore.edit { it[CELEBRATED] = sessionId }
+
     suspend fun setCompletedInCycle(count: Int) = dataStore.edit { it[COMPLETED_IN_CYCLE] = count.coerceAtLeast(0) }
 
     private fun decode(raw: String): TimerState? =
@@ -53,5 +58,6 @@ class ActiveTimerStore(context: Context) {
         val STATE = stringPreferencesKey("state")
         val BREAK_READY = booleanPreferencesKey("break_ready")
         val COMPLETED_IN_CYCLE = intPreferencesKey("completed_in_cycle")
+        val CELEBRATED = stringPreferencesKey("celebrated_session")
     }
 }
