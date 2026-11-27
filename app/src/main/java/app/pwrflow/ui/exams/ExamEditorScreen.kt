@@ -66,8 +66,8 @@ private const val DAY_MS = 86_400_000L
 fun ExamEditorRoute(examId: String?, onDone: () -> Unit) {
     val container = appContainer()
     val repo = container.examRepository
-    val level by container.settingsStore.settings.map { it.studyLevel ?: StudyLevel.LEGACY_DEFAULT }
-        .collectAsState(initial = null)
+    val levelFlow = remember { container.settingsStore.settings.map { it.studyLevel ?: StudyLevel.LEGACY_DEFAULT } }
+    val level by levelFlow.collectAsState(initial = null)
     val scope = rememberCoroutineScope()
     var existing by remember { mutableStateOf<ExamResult?>(null) }
     var loaded by remember { mutableStateOf(examId == null) }
