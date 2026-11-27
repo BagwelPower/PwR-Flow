@@ -5,6 +5,7 @@ import app.pwrflow.data.db.FocusSessionEntity
 import app.pwrflow.data.db.SubjectEntity
 import app.pwrflow.data.db.TaskEntity
 import app.pwrflow.data.settings.AppSettings
+import app.pwrflow.domain.profile.StudyLevel
 import kotlinx.serialization.Serializable
 import kotlinx.serialization.json.Json
 
@@ -45,6 +46,7 @@ data class BackupSettings(
     val reminderEnabled: Boolean = false,
     val reminderMinuteOfDay: Int = AppSettings.DEFAULT_REMINDER_MINUTE,
     val cardShowSubjects: Boolean = true,
+    val studyLevel: String? = null,
 ) {
     fun applyTo(base: AppSettings) = base.copy(
         pomodoroMinutes = pomodoroMinutes,
@@ -60,13 +62,14 @@ data class BackupSettings(
         reminderEnabled = reminderEnabled,
         reminderMinuteOfDay = reminderMinuteOfDay,
         cardShowSubjects = cardShowSubjects,
+        studyLevel = StudyLevel.parse(studyLevel) ?: base.studyLevel,
     )
 
     companion object {
         fun from(s: AppSettings) = BackupSettings(
             s.pomodoroMinutes, s.breakMinutes, s.selectedThemeColor, s.hardMode, s.dailyGoalMinutes,
             s.examName, s.examDateEpochDay, s.longBreakEnabled, s.longBreakMinutes, s.longBreakEvery,
-            s.reminderEnabled, s.reminderMinuteOfDay, s.cardShowSubjects,
+            s.reminderEnabled, s.reminderMinuteOfDay, s.cardShowSubjects, s.studyLevel?.name,
         )
     }
 }

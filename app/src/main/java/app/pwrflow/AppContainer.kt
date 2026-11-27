@@ -5,6 +5,7 @@ import kotlinx.coroutines.flow.MutableStateFlow
 import app.pwrflow.data.backup.BackupManager
 import app.pwrflow.data.db.AppDatabase
 import app.pwrflow.data.repo.ExamRepository
+import app.pwrflow.data.repo.ProfileManager
 import app.pwrflow.data.repo.SessionRepository
 import app.pwrflow.data.repo.SubjectRepository
 import app.pwrflow.data.repo.TaskRepository
@@ -31,6 +32,7 @@ class AppContainer(context: Context) {
     val taskRepository by lazy { TaskRepository(database.taskDao()) }
     val subjectRepository by lazy { SubjectRepository(database.subjectDao()) }
     val examRepository by lazy { ExamRepository(database.examDao()) }
+    val profileManager by lazy { ProfileManager(settingsStore, subjectRepository, database.sessionDao(), database.taskDao()) }
     val settingsStore by lazy { SettingsStore(appContext) }
     val timerStore by lazy { ActiveTimerStore(appContext) }
     val backupManager by lazy { BackupManager(appContext, database, settingsStore) }

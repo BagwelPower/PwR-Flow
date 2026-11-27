@@ -18,7 +18,7 @@ data class ExamResult(
     val sections: List<SectionResult>,
     val createdAt: Long,
 ) {
-    val totalNet: Double get() = ExamSections.totalNet(sections)
+    val totalNet: Double get() = ExamSections.totalNet(type, sections)
 }
 
 class ExamRepository(

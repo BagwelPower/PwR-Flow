@@ -1,6 +1,7 @@
 package app.pwrflow.data.settings
 
 import android.content.Context
+import androidx.annotation.VisibleForTesting
 import androidx.datastore.preferences.core.MutablePreferences
 import androidx.datastore.preferences.core.Preferences
 import androidx.datastore.preferences.core.booleanPreferencesKey
@@ -9,6 +10,7 @@ import androidx.datastore.preferences.core.intPreferencesKey
 import androidx.datastore.preferences.core.longPreferencesKey
 import androidx.datastore.preferences.core.stringPreferencesKey
 import androidx.datastore.preferences.preferencesDataStore
+import app.pwrflow.domain.profile.StudyLevel
 import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.flow.map
@@ -36,6 +38,8 @@ data class AppSettings(
     val reminderMinuteOfDay: Int = DEFAULT_REMINDER_MINUTE,
     /** Whether the share card shows the per-subject breakdown. */
     val cardShowSubjects: Boolean = true,
+    /** Class level / target exam; null until the user picked one (first-launch question). */
+    val studyLevel: StudyLevel? = null,
 ) {
     companion object {
         const val DEFAULT_POMODORO_MINUTES = 25
@@ -86,6 +90,11 @@ class SettingsStore(context: Context) {
 
     suspend fun setCardShowSubjects(show: Boolean) = edit { it[CARD_SUBJECTS] = show }
 
+    suspend fun setStudyLevel(level: StudyLevel) = edit { it[STUDY_LEVEL] = level.name }
+
+    @VisibleForTesting
+    suspend fun clearStudyLevel() = edit { it.remove(STUDY_LEVEL) }
+
     /** Used by backup restore. Device-local flags (battery prompt) are kept. */
     suspend fun replace(s: AppSettings) {
         edit {
@@ -95,6 +104,7 @@ class SettingsStore(context: Context) {
             it[HARD_MODE] = s.hardMode
             it[DAILY_GOAL] = s.dailyGoalMinutes.coerceIn(AppSettings.DAILY_GOAL_RANGE)
             it[CARD_SUBJECTS] = s.cardShowSubjects
+            s.studyLevel?.let { level -> it[STUDY_LEVEL] = level.name }
         }
         setExam(s.examName, s.examDateEpochDay)
         setLongBreak(s.longBreakEnabled, s.longBreakMinutes, s.longBreakEvery)
@@ -120,6 +130,7 @@ class SettingsStore(context: Context) {
         reminderEnabled = this[REMINDER_ENABLED] ?: false,
         reminderMinuteOfDay = this[REMINDER_MINUTE] ?: AppSettings.DEFAULT_REMINDER_MINUTE,
         cardShowSubjects = this[CARD_SUBJECTS] ?: true,
+        studyLevel = StudyLevel.parse(this[STUDY_LEVEL]),
     )
 
     private companion object {
@@ -137,5 +148,6 @@ class SettingsStore(context: Context) {
         val REMINDER_ENABLED = booleanPreferencesKey("reminder_enabled")
         val REMINDER_MINUTE = intPreferencesKey("reminder_minute_of_day")
         val CARD_SUBJECTS = booleanPreferencesKey("card_show_subjects")
+        val STUDY_LEVEL = stringPreferencesKey("study_level")
     }
 }
