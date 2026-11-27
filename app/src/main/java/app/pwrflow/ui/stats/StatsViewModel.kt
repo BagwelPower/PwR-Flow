@@ -26,6 +26,9 @@ import kotlinx.coroutines.flow.update
 import kotlinx.coroutines.launch
 import java.time.DayOfWeek
 import java.time.LocalDate
+import java.time.LocalTime
+import app.pwrflow.domain.gamification.StreakState
+import kotlinx.coroutines.flow.flowOf
 import java.time.ZoneId
 
 data class StatsUiState(
@@ -46,6 +49,8 @@ class StatsViewModel(
     private val settingsStore: SettingsStore,
     private val firstDayOfWeek: DayOfWeek,
     private val zone: () -> ZoneId = ZoneId::systemDefault,
+    /** Streak freezes, so the current streak matches the timer screen. */
+    private val streakState: Flow<StreakState> = flowOf(StreakState()),
     /** Current date; re-emits after midnight so an open stats screen moves to the new day. */
     private val today: Flow<LocalDate> = flow {
         while (true) {
@@ -75,7 +80,8 @@ class StatsViewModel(
         view,
         settingsStore.settings,
         subjectRepository.observeAllSubjects(),
-    ) { sessions, v, settings, subjects ->
+        streakState,
+    ) { sessions, v, settings, subjects, streak ->
         val zoneId = zone()
         val today = v.today
         val period = v.period
@@ -88,6 +94,8 @@ class StatsViewModel(
             zone = zoneId,
             firstDayOfWeek = firstDayOfWeek,
             dailyGoalSec = settings.dailyGoalMinutes * 60L,
+            streakBridge = streak.frozenDays,
+            nowHour = LocalTime.now(zoneId).hour,
         )
         StatsUiState(
             summary = summary,

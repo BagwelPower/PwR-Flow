@@ -33,6 +33,11 @@ import app.pwrflow.R
 import app.pwrflow.domain.badges.Badge
 import app.pwrflow.domain.badges.BadgeCalculator
 import app.pwrflow.domain.badges.BadgeState
+import app.pwrflow.domain.gamification.Gamification
+import app.pwrflow.domain.gamification.LevelInfo
+import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.flow.flowOn
+import java.time.LocalDate
 import app.pwrflow.domain.stats.SessionRecord
 import app.pwrflow.ui.appContainer
 import app.pwrflow.ui.components.SubScreenScaffold
@@ -42,22 +47,25 @@ import java.time.ZoneId
 @Composable
 fun BadgesRoute(onBack: () -> Unit) {
     val container = appContainer()
-    val states by remember {
-        combine(container.sessionRepository.observeSessions(), container.examRepository.observeExams()) { sessions, exams ->
-            BadgeCalculator.evaluate(
-                sessions.map { SessionRecord(it.startTime, it.endTime, it.actualDurationSec, it.completed, it.subjectId, it.manual) },
-                exams.size,
-                ZoneId.systemDefault(),
-            )
-        }
+    val data by remember {
+        combine(
+            container.sessionRepository.observeSessions(),
+            container.examRepository.observeExams(),
+            container.settingsStore.settings,
+        ) { sessions, exams, settings ->
+            val zone = ZoneId.systemDefault()
+            val records = sessions.map { SessionRecord(it.startTime, it.endTime, it.actualDurationSec, it.completed, it.subjectId, it.manual) }
+            BadgeCalculator.evaluate(records, exams.size, zone) to
+                Gamification.summarize(records, settings.dailyGoalMinutes * 60L, LocalDate.now(zone), zone).level
+        }.flowOn(Dispatchers.Default)
     }.collectAsState(initial = null)
     SubScreenScaffold(stringResource(R.string.badges_title), onBack) { padding ->
-        BadgesGrid(states.orEmpty(), Modifier.padding(padding))
+        BadgesGrid(data?.first.orEmpty(), Modifier.padding(padding), level = data?.second)
     }
 }
 
 @Composable
-fun BadgesGrid(states: List<BadgeState>, modifier: Modifier = Modifier) {
+fun BadgesGrid(states: List<BadgeState>, modifier: Modifier = Modifier, level: LevelInfo? = null) {
     LazyVerticalGrid(
         columns = GridCells.Adaptive(160.dp),
         modifier = modifier.fillMaxSize(),
@@ -65,6 +73,9 @@ fun BadgesGrid(states: List<BadgeState>, modifier: Modifier = Modifier) {
         horizontalArrangement = Arrangement.spacedBy(12.dp),
         verticalArrangement = Arrangement.spacedBy(12.dp),
     ) {
+        if (level != null) {
+            item(span = { GridItemSpan(maxLineSpan) }) { LevelCard(level) }
+        }
         item(span = { GridItemSpan(maxLineSpan) }) {
             Text(
                 stringResource(R.string.badges_count, states.count { it.unlocked }, states.size),
@@ -72,6 +83,35 @@ fun BadgesGrid(states: List<BadgeState>, modifier: Modifier = Modifier) {
             )
         }
         items(states, key = { it.badge.name }) { BadgeCard(it) }
+    }
+}
+
+@Composable
+private fun LevelCard(level: LevelInfo) {
+    val number = remember { java.text.NumberFormat.getIntegerInstance() }
+    Card(colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.primaryContainer)) {
+        Column(Modifier.fillMaxWidth().padding(20.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
+            Text("⭐", fontSize = 32.sp)
+            Text(stringResource(R.string.level_title, level.level), style = MaterialTheme.typography.headlineSmall)
+            Text(
+                stringResource(R.string.level_total_xp, number.format(level.totalXp)),
+                style = MaterialTheme.typography.bodyMedium,
+                color = MaterialTheme.colorScheme.onPrimaryContainer,
+            )
+            LinearProgressIndicator(
+                progress = { level.progress },
+                modifier = Modifier.fillMaxWidth().height(10.dp),
+                strokeCap = StrokeCap.Round,
+                gapSize = 0.dp,
+                drawStopIndicator = {},
+                trackColor = MaterialTheme.colorScheme.onPrimaryContainer.copy(alpha = 0.15f),
+            )
+            Text(
+                stringResource(R.string.level_to_next, number.format(level.xpToNext), level.level + 1),
+                style = MaterialTheme.typography.labelMedium,
+                color = MaterialTheme.colorScheme.onPrimaryContainer,
+            )
+        }
     }
 }
 

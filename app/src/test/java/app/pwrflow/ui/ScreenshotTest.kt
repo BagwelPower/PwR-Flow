@@ -151,7 +151,7 @@ class ScreenshotTest {
     fun badgesTurkish() = snap("badges_tr") {
         val zone = ZoneId.systemDefault()
         val states = app.pwrflow.domain.badges.BadgeCalculator.evaluate(demoSessions(LocalDate.now(zone), zone), 3, zone)
-        app.pwrflow.ui.badges.BadgesGrid(states)
+        app.pwrflow.ui.badges.BadgesGrid(states, level = app.pwrflow.domain.gamification.Levels.of(12_340))
     }
 
     @Test

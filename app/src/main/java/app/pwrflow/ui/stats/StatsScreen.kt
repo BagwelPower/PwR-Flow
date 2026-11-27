@@ -68,6 +68,7 @@ import app.pwrflow.ui.appContainer
 import app.pwrflow.ui.navigation.Routes
 import app.pwrflow.ui.components.BarChart
 import app.pwrflow.ui.components.BreakdownRow
+import app.pwrflow.ui.components.StudyClock
 import app.pwrflow.ui.components.SubjectBreakdown
 import app.pwrflow.ui.components.HeatLegend
 import app.pwrflow.ui.components.HeatmapGrid
@@ -86,7 +87,7 @@ fun StatsRoute(onOpen: (String) -> Unit = {}) {
     val vm: StatsViewModel = viewModel(
         factory = viewModelFactory {
             initializer {
-                StatsViewModel(container.sessionRepository, container.subjectRepository, container.settingsStore, WeekFields.of(locale).firstDayOfWeek)
+                StatsViewModel(container.sessionRepository, container.subjectRepository, container.settingsStore, WeekFields.of(locale).firstDayOfWeek, streakState = container.streakStore.state)
             }
         },
     )
@@ -169,6 +170,7 @@ fun StatsScreen(
         key(summary.period, summary.start) {
             BarChartCard(summary, palette)
             SubjectCard(subjectRows(summary, state.subjectNames), palette)
+            StudyClockCard(summary, palette)
             HeatmapCard(summary, palette)
         }
 
@@ -241,8 +243,33 @@ private fun HeroTotal(summary: StatsSummary, hasAnyData: Boolean) {
             color = MaterialTheme.colorScheme.onSurfaceVariant,
             textAlign = TextAlign.Center,
         )
+        comparisonText(summary)?.let {
+            Spacer(Modifier.height(4.dp))
+            Text(it, style = MaterialTheme.typography.labelLarge, color = MaterialTheme.colorScheme.primary)
+        }
     }
 }
+
+/** "▲ 18% · vs last week" style line; hidden when there is nothing to compare with. */
+@Composable
+fun comparisonText(summary: StatsSummary): String? {
+    val prev = summary.previousTotalSec
+    if (prev <= 0 || summary.totalSec <= 0) return null
+    val change = (summary.totalSec - prev).toDouble() / prev
+    val arrow = if (change >= 0) "▲" else "▼"
+    val percent = java.text.NumberFormat.getPercentInstance().format(kotlin.math.abs(change))
+    val against = stringResource(
+        when (summary.period) {
+            Period.DAY -> R.string.compare_day
+            Period.WEEK -> R.string.compare_week
+            Period.MONTH -> R.string.compare_month
+            Period.YEAR -> R.string.compare_year
+        },
+    )
+    return "$arrow $percent · $against"
+}
+
+
 
 @Composable
 private fun StatTiles(summary: StatsSummary, hasGoal: Boolean) {
@@ -387,6 +414,25 @@ private fun SubjectCard(rows: List<BreakdownRow>, palette: ChartPalette) {
             textColor = MaterialTheme.colorScheme.onSurface,
             mutedTextColor = MaterialTheme.colorScheme.onSurfaceVariant,
             labelWidth = 92.dp,
+        )
+    }
+}
+
+@Composable
+private fun StudyClockCard(summary: StatsSummary, palette: ChartPalette) {
+    if (summary.totalSec <= 0) return
+    val dark = isDark()
+    val bestText = summary.bestHour?.let { stringResource(R.string.study_clock_best, formatHourSlot(it)) }.orEmpty()
+    ChartCard(stringResource(R.string.study_clock_title)) {
+        Text(bestText, style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
+        StudyClock(
+            hours = summary.hourOfDay,
+            barColor = palette.ramp(dark)[1],
+            highlightColor = palette.highlightColor(dark),
+            trackColor = MaterialTheme.colorScheme.outline.copy(alpha = 0.25f),
+            textColor = MaterialTheme.colorScheme.onSurfaceVariant,
+            description = bestText,
+            modifier = Modifier.padding(horizontal = 32.dp),
         )
     }
 }

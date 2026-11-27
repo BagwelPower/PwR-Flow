@@ -377,4 +377,15 @@
         <item quantity="other">Bugünkü görevler: %1$d / %2$d</item>
     </plurals>
     <string name="celebrate_continue">Devam</string>
+
+    <!-- Comparison and study clock -->
+    <string name="compare_day">düne göre (aynı saate kadar)</string>
+    <string name="compare_week">geçen haftaya göre</string>
+    <string name="compare_month">geçen aya göre</string>
+    <string name="compare_year">geçen yıla göre</string>
+    <string name="study_clock_title">Çalışma saatin</string>
+    <string name="study_clock_best">En çok %1$s arasında çalışıyorsun</string>
+    <string name="level_title">Seviye %1$d</string>
+    <string name="level_total_xp">Toplam %1$s XP</string>
+    <string name="level_to_next">Seviye %2$d için %1$s XP kaldı</string>
 </resources>
