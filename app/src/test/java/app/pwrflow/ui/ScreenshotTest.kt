@@ -272,6 +272,38 @@ class ScreenshotTest {
     @Test @Config(qualifiers = "tr-w400dp-h860dp-xhdpi") fun recapStreak() = recap(5, "recap_5_streak_tr")
 
     @Test
+    @Config(qualifiers = "tr-w360dp-h2400dp-xhdpi")
+    fun largeFontGame() = snap("large_game_tr", fontScale = 1.5f) {
+        TimerScreen(
+            TimerUiState(remainingMs = 25 * 60_000L, totalMs = 25 * 60_000L, todaySec = 7800, dailyGoalMinutes = 240,
+                examDaysLeft = 203, game = demoGame().copy(freezes = 2)),
+            {}, {}, {}, {}, {}, {}, {}, {}, {},
+        )
+    }
+
+    @Test
+    @Config(qualifiers = "tr-w400dp-h2000dp-xhdpi")
+    fun darkGame() = snap("dark_game_tr", dark = true) {
+        TimerScreen(
+            TimerUiState(remainingMs = 25 * 60_000L, totalMs = 25 * 60_000L, todaySec = 7800, dailyGoalMinutes = 240, game = demoGame()),
+            {}, {}, {}, {}, {}, {}, {}, {}, {},
+        )
+    }
+
+    @Test
+    @Config(qualifiers = "tr-w360dp-h800dp-xhdpi")
+    fun largeFontRecap() {
+        val zone = ZoneId.systemDefault()
+        val today = LocalDate.now(zone)
+        val summary = StatsCalculator.compute(demoSessions(today, zone), Period.MONTH, today, today, zone, DayOfWeek.MONDAY)
+        val names = DEMO_SUBJECTS.toMap()
+        val rows = summary.subjectTotals.map { (id, sec) -> app.pwrflow.ui.components.BreakdownRow(names[id] ?: "-", sec) }
+        snap("large_recap_tr", fontScale = 1.5f) {
+            app.pwrflow.ui.recap.RecapContent(summary, rows, ChartPalettes.byKey("flow"), null, {}, {}, autoAdvance = false, initialPage = 2)
+        }
+    }
+
+    @Test
     fun timerIdleHardMode() = snap("timer_idle_hard_mode") {
         TimerScreen(
             TimerUiState(remainingMs = 50 * 60_000L, totalMs = 50 * 60_000L, focusMinutes = 50, hardMode = true),

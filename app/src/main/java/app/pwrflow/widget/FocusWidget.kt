@@ -31,6 +31,7 @@ data class WidgetModel(
     val todaySec: Long,
     val goalMinutes: Int,
     val now: Long,
+    val streakDays: Int = 0,
 )
 
 class FocusWidgetProvider : AppWidgetProvider() {
@@ -68,11 +69,15 @@ object FocusWidget {
         val zone = ZoneId.systemDefault()
         val records = container.sessionRepository.observeSessions().first()
             .map { SessionRecord(it.startTime, it.endTime, it.actualDurationSec, it.completed, it.subjectId, it.manual) }
+        val today = LocalDate.now(zone)
         return WidgetModel(
             state = container.timerStore.current(),
-            todaySec = StatsCalculator.totalForDay(records, LocalDate.now(zone), zone),
+            todaySec = StatsCalculator.totalForDay(records, today, zone),
             goalMinutes = container.settingsStore.current().dailyGoalMinutes,
             now = System.currentTimeMillis(),
+            streakDays = StatsCalculator.currentStreak(
+                StatsCalculator.activeDays(records, zone), today, container.streakStore.current().frozenDays,
+            ),
         )
     }
 
@@ -106,14 +111,12 @@ object FocusWidget {
             views.setViewVisibility(R.id.widget_countdown, View.GONE)
             views.setViewVisibility(R.id.widget_today, View.VISIBLE)
             views.setTextViewText(R.id.widget_today, formatDuration(res, today))
-            views.setTextViewText(
-                R.id.widget_subtitle,
-                if (model.goalMinutes > 0) {
-                    res.getString(R.string.widget_today_goal, formatDuration(res, model.goalMinutes * 60L))
-                } else {
-                    res.getString(R.string.widget_today)
-                },
-            )
+            val today = if (model.goalMinutes > 0) {
+                res.getString(R.string.widget_today_goal, formatDuration(res, model.goalMinutes * 60L))
+            } else {
+                res.getString(R.string.widget_today)
+            }
+            views.setTextViewText(R.id.widget_subtitle, if (model.streakDays > 0) "🔥 ${model.streakDays} · $today" else today)
             views.setTextViewText(R.id.widget_button, res.getString(R.string.timer_start))
         }
 

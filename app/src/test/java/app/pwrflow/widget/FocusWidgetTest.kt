@@ -40,7 +40,8 @@ class FocusWidgetTest {
 
     @Test
     fun idleShowsTodayAndStart() {
-        val view = inflate(WidgetModel(state = null, todaySec = 2 * 3600 + 10 * 60, goalMinutes = 240, now = 0), "widget_idle_tr")
+        val view = inflate(WidgetModel(state = null, todaySec = 2 * 3600 + 10 * 60, goalMinutes = 240, now = 0, streakDays = 5), "widget_idle_tr")
+        assertEquals("🔥 5 · bugün · hedef 4 sa", view.findViewById<TextView>(R.id.widget_subtitle).text.toString())
         assertEquals("2 sa 10 dk", view.findViewById<TextView>(R.id.widget_today).text.toString())
         assertEquals("Başlat", view.findViewById<TextView>(R.id.widget_button).text.toString())
         assertEquals(View.GONE, view.findViewById<View>(R.id.widget_countdown).visibility)
