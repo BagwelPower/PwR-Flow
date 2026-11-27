@@ -53,8 +53,9 @@ class ScreenshotTest {
 
     private val outDir = File("build/screenshots").apply { mkdirs() }
 
-    private fun snap(name: String, dark: Boolean = false, content: @Composable () -> Unit) {
+    private fun snap(name: String, dark: Boolean = false, fontScale: Float = 1f, content: @Composable () -> Unit) {
         if (dark) RuntimeEnvironment.setQualifiers("+night")
+        if (fontScale != 1f) RuntimeEnvironment.setFontScale(fontScale)
         compose.setContent {
             PwrFlowTheme {
                 Surface(color = MaterialTheme.colorScheme.background) { content() }
@@ -174,6 +175,48 @@ class ScreenshotTest {
             onBack = {}, onSave = { _, _, _, _ -> }, onDelete = {},
         )
     }
+
+    // Large font (accessibility) checks on a narrow phone.
+    @Test
+    @Config(qualifiers = "tr-w360dp-h1400dp-xhdpi")
+    fun largeFontTimer() = snap("large_timer_tr", fontScale = 1.5f) {
+        TimerScreen(
+            TimerUiState(
+                remainingMs = 25 * 60_000L, totalMs = 25 * 60_000L,
+                subjects = app.pwrflow.data.db.DefaultSubjects.create(0),
+                todaySec = 2 * 3600 + 10 * 60, dailyGoalMinutes = 240, examDaysLeft = 203, completedInCycle = 2,
+                tasks = listOf(TaskEntity("1", "Demo görev", false, 0, 0)),
+            ),
+            {}, {}, {}, {}, {}, {}, {}, {}, {},
+        )
+    }
+
+    @Test
+    @Config(qualifiers = "tr-w360dp-h2000dp-xhdpi")
+    fun largeFontStats() {
+        val zone = ZoneId.systemDefault()
+        val today = LocalDate.now(zone)
+        val summary = StatsCalculator.compute(demoSessions(today, zone), Period.WEEK, today, today, zone, DayOfWeek.MONDAY, 4 * 3600)
+        snap("large_stats_tr", fontScale = 1.5f) {
+            StatsScreen(
+                StatsUiState(summary = summary, period = Period.WEEK, themeKey = "flow", hasAnyData = true,
+                    subjectNames = DEMO_SUBJECTS.toMap(), dailyGoalMinutes = 240),
+                {}, {}, {}, {}, {},
+            )
+        }
+    }
+
+    @Test
+    @Config(qualifiers = "tr-w360dp-h1600dp-xhdpi")
+    fun largeFontExams() = snap("large_exams_tr", fontScale = 1.5f) { app.pwrflow.ui.exams.ExamsScreen(demoExams(), onEdit = {}) }
+
+    @Test
+    @Config(qualifiers = "tr-w360dp-h1600dp-xhdpi")
+    fun largeFontOnboarding() = snap("large_onboarding_tr", fontScale = 1.5f) { app.pwrflow.ui.profile.OnboardingScreen(onDone = {}) }
+
+    @Test
+    @Config(qualifiers = "tr-w360dp-h1600dp-xhdpi")
+    fun largeFontSettings() = snap("large_settings_tr", fontScale = 1.5f) { app.pwrflow.ui.settings.SettingsRoute() }
 
     @Test
     fun timerIdleHardMode() = snap("timer_idle_hard_mode") {

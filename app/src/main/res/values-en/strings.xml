@@ -71,10 +71,10 @@
     <string name="undo">Undo</string>
 
     <!-- Stats -->
-    <string name="period_day">Daily</string>
-    <string name="period_week">Weekly</string>
-    <string name="period_month">Monthly</string>
-    <string name="period_year">Yearly</string>
+    <string name="period_day">Day</string>
+    <string name="period_week">Week</string>
+    <string name="period_month">Month</string>
+    <string name="period_year">Year</string>
     <string name="stats_share">Share</string>
     <string name="stats_previous">Previous</string>
     <string name="stats_next">Next</string>
@@ -343,4 +343,5 @@
     <string name="exam_kpss_gk">General culture</string>
     <string name="exam_ales_sayisal">Quantitative</string>
     <string name="exam_ales_sozel">Verbal</string>
+    <string name="settings_level_none">Not chosen</string>
 </resources>

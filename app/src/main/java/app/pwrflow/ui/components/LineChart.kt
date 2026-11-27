@@ -86,6 +86,7 @@ fun LineChart(
             }
             drawPath(path, lineColor, style = Stroke(2.dp.toPx(), cap = StrokeCap.Round, join = StrokeJoin.Round))
         }
+        var lastLabelRight = Float.NEGATIVE_INFINITY
         values.forEachIndexed { i, v ->
             val r = if (i == selectedIndex) 6.dp.toPx() else 4.dp.toPx()
             drawCircle(surfaceColor, r + 2.dp.toPx(), Offset(x(i), y(v)))
@@ -93,7 +94,11 @@ fun LineChart(
             axisLabel(i)?.let { label ->
                 val layout = measurer.measure(label, labelStyle)
                 val lx = (x(i) - layout.size.width / 2).coerceIn(0f, size.width - layout.size.width)
-                drawText(layout, topLeft = Offset(lx, bottom + 4.dp.toPx()))
+                // Skip labels that would overlap the previous one (large fonts, many points).
+                if (lx > lastLabelRight + 4.dp.toPx()) {
+                    drawText(layout, topLeft = Offset(lx, bottom + 4.dp.toPx()))
+                    lastLabelRight = lx + layout.size.width
+                }
             }
         }
     }

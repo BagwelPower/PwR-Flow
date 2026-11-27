@@ -28,7 +28,7 @@ import androidx.compose.material.icons.outlined.History
 import androidx.compose.material.icons.outlined.Share
 import androidx.compose.material3.Card
 import androidx.compose.material3.CardDefaults
-import androidx.compose.material3.FilledTonalButton
+import androidx.compose.material3.FilledTonalIconButton
 import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
 import androidx.compose.material3.MaterialTheme
@@ -49,9 +49,11 @@ import androidx.compose.ui.graphics.Brush
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.platform.LocalConfiguration
 import androidx.compose.ui.platform.LocalContext
+import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextAlign
+import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
@@ -140,6 +142,8 @@ fun StatsScreen(
             Text(
                 stringResource(R.string.nav_stats),
                 style = MaterialTheme.typography.headlineSmall,
+                maxLines = 1,
+                overflow = TextOverflow.Ellipsis,
                 modifier = Modifier.weight(1f),
             )
             IconButton(onClick = onBadges) {
@@ -148,10 +152,8 @@ fun StatsScreen(
             IconButton(onClick = onHistory) {
                 Icon(Icons.Outlined.History, contentDescription = stringResource(R.string.history_title))
             }
-            FilledTonalButton(onClick = onShare, enabled = summary != null) {
-                Icon(Icons.Outlined.Share, contentDescription = null, modifier = Modifier.size(18.dp))
-                Spacer(Modifier.size(8.dp))
-                Text(stringResource(R.string.stats_share))
+            FilledTonalIconButton(onClick = onShare, enabled = summary != null) {
+                Icon(Icons.Outlined.Share, contentDescription = stringResource(R.string.stats_share))
             }
         }
 
@@ -258,8 +260,10 @@ private fun StatTiles(summary: StatsSummary, hasGoal: Boolean) {
             }
         }
     }
+    // Large fonts (accessibility): one tile per row so values like "14:00–15:00" never break.
+    val perRow = if (LocalDensity.current.fontScale >= 1.3f) 1 else 2
     Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
-        tiles.chunked(2).forEach { row ->
+        tiles.chunked(perRow).forEach { row ->
             Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
                 row.forEach { (label, value) ->
                     Card(
@@ -272,7 +276,7 @@ private fun StatTiles(summary: StatsSummary, hasGoal: Boolean) {
                         }
                     }
                 }
-                if (row.size == 1) Spacer(Modifier.weight(1f))
+                if (row.size < perRow) Spacer(Modifier.weight(1f))
             }
         }
     }

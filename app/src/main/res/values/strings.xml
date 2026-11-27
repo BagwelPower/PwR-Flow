@@ -73,10 +73,10 @@
     <string name="undo">Geri al</string>
 
     <!-- Stats -->
-    <string name="period_day">Günlük</string>
-    <string name="period_week">Haftalık</string>
-    <string name="period_month">Aylık</string>
-    <string name="period_year">Yıllık</string>
+    <string name="period_day">Gün</string>
+    <string name="period_week">Hafta</string>
+    <string name="period_month">Ay</string>
+    <string name="period_year">Yıl</string>
     <string name="stats_share">Paylaş</string>
     <string name="stats_previous">Önceki</string>
     <string name="stats_next">Sonraki</string>
@@ -346,4 +346,5 @@
     <string name="exam_kpss_gk">Genel Kültür</string>
     <string name="exam_ales_sayisal">Sayısal</string>
     <string name="exam_ales_sozel">Sözel</string>
+    <string name="settings_level_none">Seçilmedi</string>
 </resources>

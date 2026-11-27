@@ -156,7 +156,7 @@ fun SettingsRoute(onOpen: (String) -> Unit = {}) {
             ListItem(
                 headlineContent = { Text(stringResource(R.string.settings_level)) },
                 supportingContent = {
-                    Text(settings?.studyLevel?.let { stringResource(levelLabel(it)) } ?: stringResource(R.string.settings_goal_off))
+                    Text(settings?.studyLevel?.let { stringResource(levelLabel(it)) } ?: stringResource(R.string.settings_level_none))
                 },
                 leadingContent = { Icon(Icons.Outlined.Badge, null) },
                 modifier = Modifier.clickableRow { dialog = StudyDialog.LEVEL },

@@ -101,6 +101,7 @@ fun BarChart(
         }
         drawLine(gridColor, Offset(0f, baseline), Offset(size.width, baseline), strokeWidth = 1.dp.toPx())
 
+        var lastLabelRight = Float.NEGATIVE_INFINITY
         values.forEachIndexed { i, v ->
             val left = i * slot + gap / 2
             if (v > 0 && max > 0) {
@@ -119,7 +120,10 @@ fun BarChart(
             axisLabel(i)?.let { label ->
                 val layout = measurer.measure(label, labelStyle)
                 val x = (left + barWidth / 2 - layout.size.width / 2).coerceIn(0f, size.width - layout.size.width)
-                drawText(layout, topLeft = Offset(x, baseline + 3.dp.toPx()))
+                if (x > lastLabelRight + 2.dp.toPx()) {
+                    drawText(layout, topLeft = Offset(x, baseline + 3.dp.toPx()))
+                    lastLabelRight = x + layout.size.width
+                }
             }
         }
     }
