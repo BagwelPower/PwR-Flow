@@ -17,18 +17,19 @@
 
 ## Türkçe
 
-Üniversite sınavına hazırlanan öğrenciler için **tamamen çevrimdışı** çalışan bir Pomodoro + odaklanma + istatistik uygulaması.
+LGS, YKS, KPSS, ALES ve okul sınavlarına hazırlanan öğrenciler için **tamamen çevrimdışı** çalışan bir Pomodoro + odaklanma + istatistik uygulaması.
 
 ### Özellikler
 - **Pomodoro:** Çalışma ve mola sürelerini ayarlayabilirsin (varsayılan 25/5 dk). Başlat, duraklat ve durdur. Süre dolmadan durdurursan onay istenir ve seans "tamamlanmadı" olarak kaydedilir. Mola, butonla başlatılır.
 - **Zorlu mod (isteğe bağlı):** Açıksa seansı erken bitirmek için iki basamaklı bir çarpma işlemini çözmen gerekir. Yanlış cevapta yeni bir soru gelir.
 - **Rahatsız Etmeyin:** Odaklanırken telefon otomatik olarak *Öncelikli* moda geçer, seans bitince eski ayarına döner. Daha önce kendin bir DND modu açtıysan ona dokunulmaz.
 - **Güvenilir sayaç:** Kalan süre bildirim çubuğunda görünür. Süre sistem saatinden hesaplanır, bu yüzden servis ya da uygulama kapatılsa bile doğru kalır. Ek olarak bir alarm, uygulama tamamen kapalı olsa da seansı zamanında bitirir. Telefon yeniden başlatılırsa sayaç kaldığı yerden devam eder.
-- **Dersler:** Her seansı bir derse bağlarsın; varsayılan olarak YKS dersleri gelir, listeyi düzenleyebilirsin. İstatistikte ders dağılımı, paylaşım kartında isteğe bağlı ilk 5 ders görünür.
+- **Sınıf / hedef sınav:** İlk açılışta 5–12. sınıf, Mezun (YKS), KPSS veya ALES seçilir. Ders listesi, deneme türleri ve sınav geri sayımı buna göre ayarlanır; sınıf değişince varsayılan dersler değişir, kendi eklediğin dersler ve geçmiş istatistikler korunur.
+- **Dersler:** Her seansı bir derse bağlarsın; ders listesi sınıfına göre gelir, düzenleyebilirsin. İstatistikte ders dağılımı, paylaşım kartında isteğe bağlı ilk 5 ders görünür.
 - **Günlük hedef ve sınav geri sayımı:** "Günde 4 saat" gibi bir hedef ve senin seçtiğin sınav tarihine kalan gün sayısı sayaç ekranında görünür.
 - **Uzun mola:** Varsayılan olarak her 4 seanstan sonra 15 dakikalık uzun mola önerilir.
 - **Seans geçmişi ve elle ekleme:** Uygulama dışında (örn. okulda) çalıştığın süreyi sonradan ekleyebilir, yanlış kayıtları silebilirsin.
-- **Deneme netleri:** TYT, AYT, YDT ve serbest denemeler için doğru/yanlış girersin; net (D − Y/4) hesaplanır, gelişimin grafikte görünür.
+- **Deneme netleri:** LGS, TYT, AYT, YDT, KPSS, ALES ve yazılı/serbest denemeler için doğru/yanlış girersin; net hesaplanır (LGS'de 3 yanlış, diğerlerinde 4 yanlış 1 doğruyu götürür), gelişimin grafikte görünür.
 - **Günlük hatırlatıcı:** Seçtiğin saatte, sadece o gün çalışmadıysan veya hedefin tamamlanmadıysa hatırlatır.
 - **Rozetler:** Toplam saat, seri, erken kuş / gece kuşu gibi 15 rozet.
 - **Widget ve hızlı ayarlar kutucuğu:** Ana ekrandan veya bildirim panelinden tek dokunuşla odaklanma.
@@ -74,18 +75,19 @@ Testler saf Kotlin ve Robolectric testlerinden oluşur. Robolectric ilk çalış
 
 ## English
 
-A **fully offline** Pomodoro + focus + statistics app for students preparing for university entrance exams.
+A **fully offline** Pomodoro + focus + statistics app for students preparing for LGS, YKS, KPSS, ALES and school exams.
 
 ### Features
 - **Pomodoro:** adjustable focus and break lengths (default 25/5 min). Start, pause and stop. Stopping early asks for confirmation and records the session as not completed. Breaks start with a button.
 - **Hard mode (optional):** ending a focus session early requires solving a two-digit multiplication; a wrong answer brings a new problem.
 - **Do Not Disturb:** switches to *Priority* mode during focus and restores your previous mode afterwards. A DND mode you had already turned on yourself is left alone.
 - **Reliable timer:** the remaining time is shown in the status bar. It is derived from the wall clock, so it stays correct if the service or the app is killed. A backup alarm finishes the session even when the app is not running, and a running timer survives a reboot.
-- **Subjects:** link each session to a subject (YKS subjects by default, editable); per-subject stats and an optional top-5 list on the share card.
+- **Grade / target exam:** chosen on first launch (grades 5–12, graduate YKS, KPSS, ALES); it sets the subject list, practice exam types and exam countdown. Changing it swaps the built-in subjects but keeps your own subjects and past stats.
+- **Subjects:** link each session to a subject (list based on your grade, editable); per-subject stats and an optional top-5 list on the share card.
 - **Daily goal and exam countdown:** e.g. "4 hours a day", plus days left until an exam date you choose.
 - **Long break:** a 15-minute long break after every 4 sessions by default.
 - **Session history and manual entries:** add time studied away from the app and delete wrong entries.
-- **Practice exam nets:** enter correct/wrong answers for TYT, AYT, YDT or custom exams; nets (C − W/4) and a progress chart.
+- **Practice exam nets:** LGS, TYT, AYT, YDT, KPSS, ALES and school/custom exams; nets use each exam's rule (LGS: 3 wrong cancel 1 correct, others: 4) with a progress chart.
 - **Daily reminder:** only when you have not studied yet that day or your goal is not reached.
 - **Badges:** 15 badges such as total hours, streaks, early bird / night owl.
 - **Widget and Quick Settings tile:** start focusing with one tap.

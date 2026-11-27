@@ -18,6 +18,17 @@ fun sectionLabel(key: String): Int = when (key) {
     "ayt_matematik" -> R.string.exam_ayt_matematik
     "ayt_fen" -> R.string.exam_ayt_fen
     "ydt_dil" -> R.string.exam_ydt_dil
+    "lgs_turkce" -> R.string.exam_lgs_turkce
+    "lgs_inkilap" -> R.string.exam_lgs_inkilap
+    "lgs_din" -> R.string.exam_lgs_din
+    "lgs_ingilizce" -> R.string.exam_lgs_ingilizce
+    "lgs_matematik" -> R.string.exam_lgs_matematik
+    "lgs_fen" -> R.string.exam_lgs_fen
+    "kpss_gy_turkce" -> R.string.exam_kpss_gy_turkce
+    "kpss_gy_matematik" -> R.string.exam_kpss_gy_matematik
+    "kpss_gk" -> R.string.exam_kpss_gk
+    "ales_sayisal" -> R.string.exam_ales_sayisal
+    "ales_sozel" -> R.string.exam_ales_sozel
     else -> R.string.exam_other_total
 }
 

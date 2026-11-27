@@ -157,7 +157,7 @@ private fun ExamCard(exam: ExamResult, onClick: () -> Unit) {
                 Row {
                     Text(stringResource(sectionLabel(s.key)), style = MaterialTheme.typography.bodySmall, modifier = Modifier.weight(1f))
                     Text(
-                        stringResource(R.string.exams_section_line, s.correct, s.wrong, formatNet(s.net)),
+                        stringResource(R.string.exams_section_line, s.correct, s.wrong, formatNet(s.net(exam.type))),
                         style = MaterialTheme.typography.bodySmall,
                         color = MaterialTheme.colorScheme.onSurfaceVariant,
                     )

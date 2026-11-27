@@ -17,6 +17,12 @@ import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.remember
+import androidx.compose.runtime.rememberCoroutineScope
+import androidx.compose.runtime.setValue
+import kotlinx.coroutines.launch
+import app.pwrflow.ui.profile.OnboardingScreen
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.compose.ui.res.stringResource
@@ -60,6 +66,25 @@ object Routes {
 
 @Composable
 fun PwrFlowRoot() {
+    val container = appContainer()
+    val scope = rememberCoroutineScope()
+    // null = not decided yet (avoids flashing the onboarding for existing users).
+    var onboarding by remember { mutableStateOf<Boolean?>(null) }
+    LaunchedEffect(Unit) { onboarding = container.profileManager.needsOnboarding() }
+    if (onboarding == true) {
+        OnboardingScreen(onDone = { level ->
+            scope.launch {
+                container.profileManager.setLevel(level)
+                onboarding = false
+            }
+        })
+        return
+    }
+    MainScaffold(showBatteryPrompt = onboarding == false)
+}
+
+@Composable
+private fun MainScaffold(showBatteryPrompt: Boolean) {
     val navController = rememberNavController()
     val backStack by navController.currentBackStackEntryAsState()
     val currentDestination = backStack?.destination
@@ -121,5 +146,5 @@ fun PwrFlowRoot() {
             composable(Routes.SUBJECTS) { SubjectsRoute(onBack = { navController.popBackStack() }) }
         }
     }
-    BatteryOptimizationPrompt()
+    if (showBatteryPrompt) BatteryOptimizationPrompt()
 }

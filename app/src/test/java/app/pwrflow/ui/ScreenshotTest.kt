@@ -154,6 +154,28 @@ class ScreenshotTest {
     }
 
     @Test
+    @Config(qualifiers = "tr-w400dp-h900dp-xhdpi")
+    fun onboardingTurkish() = snap("onboarding_tr") { app.pwrflow.ui.profile.OnboardingScreen(onDone = {}) }
+
+    @Test
+    @Config(qualifiers = "tr-w400dp-h1300dp-xhdpi")
+    fun examEditorLgsTurkish() = snap("exam_editor_lgs_tr") {
+        app.pwrflow.ui.exams.ExamEditorScreen(
+            existing = app.pwrflow.data.repo.ExamResult(
+                "l1", app.pwrflow.domain.exam.ExamType.LGS, "LGS Deneme 2", LocalDate.now(),
+                listOf(
+                    app.pwrflow.domain.exam.SectionResult("lgs_turkce", 17, 3),
+                    app.pwrflow.domain.exam.SectionResult("lgs_matematik", 15, 3),
+                    app.pwrflow.domain.exam.SectionResult("lgs_fen", 16, 2),
+                ),
+                0,
+            ),
+            types = app.pwrflow.domain.profile.StudyLevel.GRADE_8.orderedExamTypes,
+            onBack = {}, onSave = { _, _, _, _ -> }, onDelete = {},
+        )
+    }
+
+    @Test
     fun timerIdleHardMode() = snap("timer_idle_hard_mode") {
         TimerScreen(
             TimerUiState(remainingMs = 50 * 60_000L, totalMs = 50 * 60_000L, focusMinutes = 50, hardMode = true),

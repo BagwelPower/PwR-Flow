@@ -19,6 +19,7 @@ import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.outlined.Alarm
+import androidx.compose.material.icons.outlined.Badge
 import androidx.compose.material.icons.outlined.BatteryChargingFull
 import androidx.compose.material.icons.outlined.CheckCircle
 import androidx.compose.material.icons.outlined.DoNotDisturbOn
@@ -67,6 +68,8 @@ import app.pwrflow.BuildConfig
 import app.pwrflow.R
 import app.pwrflow.ui.appContainer
 import app.pwrflow.ui.navigation.Routes
+import app.pwrflow.ui.profile.LevelDialog
+import app.pwrflow.ui.profile.levelLabel
 import app.pwrflow.ui.stats.currentLocale
 import app.pwrflow.ui.stats.formatDuration
 import kotlinx.coroutines.launch
@@ -150,6 +153,14 @@ fun SettingsRoute(onOpen: (String) -> Unit = {}) {
             if (busy) LinearProgressIndicator(Modifier.padding(horizontal = 16.dp))
 
             SectionHeader(stringResource(R.string.settings_section_study))
+            ListItem(
+                headlineContent = { Text(stringResource(R.string.settings_level)) },
+                supportingContent = {
+                    Text(settings?.studyLevel?.let { stringResource(levelLabel(it)) } ?: stringResource(R.string.settings_goal_off))
+                },
+                leadingContent = { Icon(Icons.Outlined.Badge, null) },
+                modifier = Modifier.clickableRow { dialog = StudyDialog.LEVEL },
+            )
             ListItem(
                 headlineContent = { Text(stringResource(R.string.settings_goal)) },
                 supportingContent = {
@@ -317,6 +328,12 @@ fun SettingsRoute(onOpen: (String) -> Unit = {}) {
                 if (on && !status.notifications) notificationLauncher.launch(Manifest.permission.POST_NOTIFICATIONS)
             }, onDismiss = { dialog = null })
         }
+        StudyDialog.LEVEL -> if (current != null) {
+            LevelDialog(current.studyLevel, onSave = { level ->
+                dialog = null
+                scope.launch { container.profileManager.setLevel(level) }
+            }, onDismiss = { dialog = null })
+        }
         null -> Unit
     }
 
@@ -338,7 +355,7 @@ fun SettingsRoute(onOpen: (String) -> Unit = {}) {
     }
 }
 
-private enum class StudyDialog { GOAL, EXAM, LONG_BREAK, REMINDER }
+private enum class StudyDialog { LEVEL, GOAL, EXAM, LONG_BREAK, REMINDER }
 
 @Composable
 private fun SectionHeader(text: String) {

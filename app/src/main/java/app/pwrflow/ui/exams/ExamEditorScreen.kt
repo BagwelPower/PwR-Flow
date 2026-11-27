@@ -7,6 +7,8 @@ import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.width
+import androidx.compose.foundation.lazy.LazyRow
+import androidx.compose.foundation.lazy.items
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.text.KeyboardOptions
 import androidx.compose.foundation.verticalScroll
@@ -22,15 +24,14 @@ import androidx.compose.material3.IconButton
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.OutlinedButton
 import androidx.compose.material3.OutlinedTextField
-import androidx.compose.material3.SegmentedButton
-import androidx.compose.material3.SegmentedButtonDefaults
+import androidx.compose.material3.FilterChip
 import androidx.compose.material3.SelectableDates
-import androidx.compose.material3.SingleChoiceSegmentedButtonRow
 import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
 import androidx.compose.material3.rememberDatePickerState
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
+import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateListOf
 import androidx.compose.runtime.mutableStateOf
@@ -49,6 +50,8 @@ import app.pwrflow.data.repo.ExamResult
 import app.pwrflow.domain.exam.ExamSections
 import app.pwrflow.domain.exam.ExamType
 import app.pwrflow.domain.exam.SectionResult
+import app.pwrflow.domain.profile.StudyLevel
+import kotlinx.coroutines.flow.map
 import app.pwrflow.ui.appContainer
 import app.pwrflow.ui.components.SubScreenScaffold
 import app.pwrflow.ui.stats.currentLocale
@@ -61,7 +64,10 @@ private const val DAY_MS = 86_400_000L
 
 @Composable
 fun ExamEditorRoute(examId: String?, onDone: () -> Unit) {
-    val repo = appContainer().examRepository
+    val container = appContainer()
+    val repo = container.examRepository
+    val level by container.settingsStore.settings.map { it.studyLevel ?: StudyLevel.LEGACY_DEFAULT }
+        .collectAsState(initial = null)
     val scope = rememberCoroutineScope()
     var existing by remember { mutableStateOf<ExamResult?>(null) }
     var loaded by remember { mutableStateOf(examId == null) }
@@ -71,9 +77,11 @@ fun ExamEditorRoute(examId: String?, onDone: () -> Unit) {
             loaded = true
         }
     }
-    if (!loaded) return
+    val currentLevel = level
+    if (!loaded || currentLevel == null) return
     ExamEditorScreen(
         existing = existing,
+        types = currentLevel.orderedExamTypes,
         onBack = onDone,
         onSave = { type, name, date, sections ->
             scope.launch {
@@ -91,12 +99,14 @@ private data class SectionInput(val correct: String = "", val wrong: String = ""
 @Composable
 fun ExamEditorScreen(
     existing: ExamResult?,
+    /** Selectable exam types; the first is the default for a new result. */
+    types: List<ExamType> = ExamType.entries,
     onBack: () -> Unit,
     onSave: (ExamType, String, LocalDate, List<SectionResult>) -> Unit,
     onDelete: (() -> Unit)?,
 ) {
     val locale = currentLocale()
-    var typeName by rememberSaveable { mutableStateOf(existing?.type?.name ?: ExamType.TYT.name) }
+    var typeName by rememberSaveable { mutableStateOf(existing?.type?.name ?: types.first().name) }
     val type = ExamType.parse(typeName)
     var name by rememberSaveable { mutableStateOf(existing?.name ?: "") }
     var dateEpochDay by rememberSaveable { mutableStateOf(existing?.date?.toEpochDay() ?: LocalDate.now().toEpochDay()) }
@@ -135,14 +145,9 @@ fun ExamEditorScreen(
             Modifier.fillMaxSize().padding(padding).verticalScroll(rememberScrollState()).padding(16.dp),
             verticalArrangement = Arrangement.spacedBy(12.dp),
         ) {
-            SingleChoiceSegmentedButtonRow(Modifier.fillMaxWidth()) {
-                ExamType.entries.forEachIndexed { index, t ->
-                    SegmentedButton(
-                        selected = t == type,
-                        onClick = { typeName = t.name },
-                        shape = SegmentedButtonDefaults.itemShape(index, ExamType.entries.size),
-                        icon = {},
-                    ) { Text(typeLabel(t), maxLines = 1) }
+            LazyRow(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+                items(types, key = { it.name }) { t ->
+                    FilterChip(selected = t == type, onClick = { typeName = t.name }, label = { Text(typeLabel(t)) })
                 }
             }
             OutlinedTextField(
@@ -156,7 +161,7 @@ fun ExamEditorScreen(
             OutlinedButton(onClick = { pickingDate = true }, modifier = Modifier.fillMaxWidth()) {
                 Text(DateTimeFormatter.ofPattern("d MMMM yyyy", locale).format(LocalDate.ofEpochDay(dateEpochDay)))
             }
-            Text(stringResource(R.string.exams_sections_hint), style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
+            Text(stringResource(R.string.exams_sections_hint, type.wrongPerCorrect), style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
             type.sections.forEachIndexed { i, section ->
                 val input = inputs[i]
                 val result = results.firstOrNull { it.key == section.key }
@@ -174,7 +179,7 @@ fun ExamEditorScreen(
                             inputs[i] = input.copy(wrong = it)
                         }
                         Text(
-                            result?.let { formatNet(it.net) } ?: "–",
+                            result?.let { formatNet(it.net(type)) } ?: "–",
                             style = MaterialTheme.typography.titleMedium,
                             modifier = Modifier.width(56.dp),
                         )
@@ -190,7 +195,7 @@ fun ExamEditorScreen(
             }
             Row(verticalAlignment = Alignment.CenterVertically) {
                 Text(stringResource(R.string.exams_total_net), style = MaterialTheme.typography.titleMedium, modifier = Modifier.weight(1f))
-                Text(formatNet(ExamSections.totalNet(results)), style = MaterialTheme.typography.headlineSmall, fontWeight = FontWeight.Bold)
+                Text(formatNet(ExamSections.totalNet(type, results)), style = MaterialTheme.typography.headlineSmall, fontWeight = FontWeight.Bold)
             }
             Button(
                 onClick = { onSave(type, name, LocalDate.ofEpochDay(dateEpochDay), results) },
