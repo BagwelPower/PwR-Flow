@@ -173,4 +173,39 @@ class StatsCalculatorTest {
         assertEquals(0, compute(sessions, Period.WEEK).goalDays)
         assertEquals(7200L, StatsCalculator.totalForDay(sessions, today, zone))
     }
+
+    @Test
+    fun comparisonUsesTheSameStretchOfThePreviousPeriod() {
+        val sessions = listOf(
+            session(at(2026, 11, 16, 9), 60), // last week Monday
+            session(at(2026, 11, 19, 9), 60), // last week Thursday
+            session(at(2026, 11, 21, 9), 300), // last week Saturday: after "Thursday", not compared
+            session(at(2026, 11, 24, 9), 90), // this week
+        )
+        val week = compute(sessions, Period.WEEK)
+        assertEquals(5400L, week.totalSec)
+        assertEquals(7200L, week.previousTotalSec)
+
+        // A finished period is compared with the whole previous one.
+        val lastWeek = compute(sessions, Period.WEEK, anchor = LocalDate.of(2026, 11, 19))
+        assertEquals(0L, lastWeek.previousTotalSec)
+    }
+
+    @Test
+    fun dayComparisonStopsAtTheCurrentHour() {
+        val sessions = listOf(session(at(2026, 11, 25, 9), 60), session(at(2026, 11, 25, 20), 60))
+        val r = StatsCalculator.compute(sessions, Period.DAY, today, today, zone, monday, nowHour = 12)
+        assertEquals(3600L, r.previousTotalSec)
+    }
+
+    @Test
+    fun hourOfDayAndStreakBridge() {
+        val sessions = listOf(session(at(2026, 11, 26, 14), 30), session(at(2026, 11, 24, 14, 30), 60), session(at(2026, 11, 23, 9), 30))
+        val r = compute(sessions, Period.WEEK)
+        assertEquals(1800L + 1800L, r.hourOfDay[14])
+        assertEquals(1800L, r.hourOfDay[15])
+        assertEquals(1, r.currentStreakDays) // 25th missing
+        val bridged = StatsCalculator.compute(sessions, Period.WEEK, today, today, zone, monday, streakBridge = setOf(LocalDate.of(2026, 11, 25)))
+        assertEquals(3, bridged.currentStreakDays) // 23, 24, (25 frozen), 26
+    }
 }

@@ -59,6 +59,13 @@ data class StatsSummary(
     val goalDays: Int = 0,
     /** Days in the period up to today, i.e. how many days could have reached the goal. */
     val elapsedDays: Int = 0,
+    /** Focus seconds per hour of day (0-23) in the period, for the study clock. */
+    val hourOfDay: List<Long> = List(24) { 0L },
+    /**
+     * Total of the previous period over the same stretch: for a running period only as many days
+     * (or, for a day, hours) as have passed in the current one, so the comparison is fair.
+     */
+    val previousTotalSec: Long = 0,
 )
 
 object StatsCalculator {
@@ -90,6 +97,10 @@ object StatsCalculator {
         zone: ZoneId,
         firstDayOfWeek: DayOfWeek,
         dailyGoalSec: Long = 0,
+        /** Days that keep the current streak alive without study (used streak freezes). */
+        streakBridge: Set<LocalDate> = emptySet(),
+        /** Current hour of day; limits the "yesterday" comparison for a running day. */
+        nowHour: Int = 23,
     ): StatsSummary {
         val (start, end) = periodRange(period, anchor, firstDayOfWeek)
         val hourly = distributeByHour(sessions, zone)
@@ -134,13 +145,48 @@ object StatsCalculator {
             bars = bars,
             heatmap = heatmap(period, start, end, today, daily, firstDayOfWeek),
             longestStreakDays = longestStreak(daily, start, lastCountedDay),
-            currentStreakDays = currentStreak(daily, today),
+            currentStreakDays = currentStreak(daily, today, streakBridge),
             bestHour = bestHour,
             dailyAverageSec = if (elapsedDays > 0) totalSec / elapsedDays else 0,
             subjectTotals = subjectTotals(sessions, zone, start, end),
             goalDays = if (dailyGoalSec <= 0) 0 else countGoalDays(daily, start, lastCountedDay, dailyGoalSec),
             elapsedDays = elapsedDays.toInt(),
+            hourOfDay = perHourOfDay.map { it.roundToLong() },
+            previousTotalSec = previousTotal(period, start, end, today, nowHour, hourly, daily, firstDayOfWeek),
         )
+    }
+
+    private fun previousTotal(
+        period: Period,
+        start: LocalDate,
+        end: LocalDate,
+        today: LocalDate,
+        nowHour: Int,
+        hourly: Map<LocalDateTime, Double>,
+        daily: Map<LocalDate, Double>,
+        firstDayOfWeek: DayOfWeek,
+    ): Long {
+        val prevAnchor = when (period) {
+            Period.DAY -> start.minusDays(1)
+            Period.WEEK -> start.minusWeeks(1)
+            Period.MONTH -> start.minusMonths(1)
+            Period.YEAR -> start.minusYears(1)
+        }
+        val (prevStart, prevEnd) = periodRange(period, prevAnchor, firstDayOfWeek)
+        val running = today >= start && today < end
+        if (period == Period.DAY) {
+            val lastHour = if (running) nowHour else 23
+            return (0..lastHour).sumOf { h -> hourly[prevStart.atTime(h, 0)] ?: 0.0 }.roundToLong()
+        }
+        val days = if (running) ChronoUnit.DAYS.between(start, today) + 1 else ChronoUnit.DAYS.between(prevStart, prevEnd)
+        val until = minOf(prevStart.plusDays(days), prevEnd)
+        var sum = 0.0
+        var d = prevStart
+        while (d < until) {
+            sum += daily[d] ?: 0.0
+            d = d.plusDays(1)
+        }
+        return sum.roundToLong()
     }
 
     private fun subjectTotals(
@@ -228,15 +274,29 @@ object StatsCalculator {
         return best
     }
 
-    /** Consecutive active days ending today, or ending yesterday if today has nothing yet. */
-    private fun currentStreak(daily: Map<LocalDate, Double>, today: LocalDate): Int {
+    /**
+     * Consecutive active days ending today, or ending yesterday if today has nothing yet. Days in
+     * [bridge] (streak freezes) keep the streak alive but do not add to its length.
+     */
+    fun currentStreak(daily: Map<LocalDate, Double>, today: LocalDate, bridge: Set<LocalDate> = emptySet()): Int {
         var day = if (isActive(daily, today)) today else today.minusDays(1)
         var count = 0
-        while (isActive(daily, day)) {
-            count++
+        while (true) {
+            when {
+                isActive(daily, day) -> count++
+                day in bridge -> Unit
+                else -> break
+            }
             day = day.minusDays(1)
         }
         return count
+    }
+
+    /** Local days with at least a minute of focus. */
+    fun activeDays(sessions: List<SessionRecord>, zone: ZoneId): Map<LocalDate, Double> {
+        val daily = HashMap<LocalDate, Double>()
+        distributeByHour(sessions, zone).forEach { (hour, sec) -> daily.merge(hour.toLocalDate(), sec, Double::plus) }
+        return daily
     }
 
     private fun heatmap(
