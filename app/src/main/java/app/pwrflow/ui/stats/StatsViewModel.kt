@@ -10,12 +10,17 @@ import app.pwrflow.domain.stats.SessionRecord
 import app.pwrflow.domain.stats.StatsCalculator
 import app.pwrflow.domain.stats.StatsSummary
 import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.delay
+import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.MutableStateFlow
+import kotlinx.coroutines.flow.distinctUntilChanged
+import kotlinx.coroutines.flow.flow
 import kotlinx.coroutines.flow.SharingStarted
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.combine
 import kotlinx.coroutines.flow.flowOn
 import kotlinx.coroutines.flow.map
+import kotlinx.coroutines.flow.onEach
 import kotlinx.coroutines.flow.stateIn
 import kotlinx.coroutines.flow.update
 import kotlinx.coroutines.launch
@@ -41,6 +46,13 @@ class StatsViewModel(
     private val settingsStore: SettingsStore,
     private val firstDayOfWeek: DayOfWeek,
     private val zone: () -> ZoneId = ZoneId::systemDefault,
+    /** Current date; re-emits after midnight so an open stats screen moves to the new day. */
+    private val today: Flow<LocalDate> = flow {
+        while (true) {
+            emit(LocalDate.now(zone()))
+            delay(60_000)
+        }
+    }.distinctUntilChanged(),
 ) : ViewModel() {
 
     private val period = MutableStateFlow(Period.WEEK)
@@ -51,15 +63,23 @@ class StatsViewModel(
         list.map { SessionRecord(it.startTime, it.endTime, it.actualDurationSec, it.completed, it.subjectId) }
     }
 
+    private data class View(val period: Period, val anchor: LocalDate?, val today: LocalDate)
+
+    /** Last date seen by the UI state, used for period navigation. */
+    @Volatile private var latestToday: LocalDate = LocalDate.now(zone())
+
+    private val view = combine(period, anchor, today.onEach { latestToday = it }, ::View)
+
     val uiState: StateFlow<StatsUiState> = combine(
         records,
-        period,
-        anchor,
+        view,
         settingsStore.settings,
         subjectRepository.observeAllSubjects(),
-    ) { sessions, period, anchor, settings, subjects ->
+    ) { sessions, v, settings, subjects ->
         val zoneId = zone()
-        val today = LocalDate.now(zoneId)
+        val today = v.today
+        val period = v.period
+        val anchor = v.anchor
         val summary = StatsCalculator.compute(
             sessions = sessions,
             period = period,
@@ -97,7 +117,7 @@ class StatsViewModel(
     fun setTheme(key: String) = viewModelScope.launch { settingsStore.setThemeColor(key) }
 
     private fun shift(direction: Long) {
-        val today = LocalDate.now(zone())
+        val today = latestToday
         anchor.update { current ->
             val base = current ?: today
             val moved = when (period.value) {
