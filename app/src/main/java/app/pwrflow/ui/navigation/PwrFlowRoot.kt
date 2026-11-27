@@ -90,6 +90,15 @@ private fun MainScaffold(showBatteryPrompt: Boolean) {
     val currentDestination = backStack?.destination
     val showBottomBar = TopLevel.entries.any { it.route == currentDestination?.route }
 
+    val navRequest by appContainer().navigationRequests.collectAsState()
+    val requestsContainer = appContainer()
+    LaunchedEffect(navRequest) {
+        navRequest?.let { route ->
+            requestsContainer.navigationRequests.value = null
+            navController.navigate(route) { launchSingleTop = true }
+        }
+    }
+
     // A start request from the widget or tile always lands on the timer screen, which starts the session.
     val startRequested by appContainer().startRequests.collectAsState()
     LaunchedEffect(startRequested) {

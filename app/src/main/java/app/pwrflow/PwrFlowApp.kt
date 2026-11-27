@@ -12,5 +12,6 @@ class PwrFlowApp : Application() {
         container = AppContainer(this)
         container.notifications.createChannels()
         ReminderScheduler.createChannel(this)
+        AppShortcuts.publish(this)
     }
 }

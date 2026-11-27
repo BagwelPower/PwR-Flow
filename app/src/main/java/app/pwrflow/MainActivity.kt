@@ -7,6 +7,7 @@ import androidx.activity.compose.setContent
 import androidx.activity.enableEdgeToEdge
 import androidx.lifecycle.lifecycleScope
 import app.pwrflow.ui.navigation.PwrFlowRoot
+import app.pwrflow.ui.navigation.Routes
 import app.pwrflow.ui.theme.PwrFlowTheme
 import app.pwrflow.widget.ExternalSurfaces
 import kotlinx.coroutines.launch
@@ -32,10 +33,12 @@ class MainActivity : ComponentActivity() {
     }
 
     private fun handleStartRequest(intent: Intent?) {
-        if (intent?.action == ACTION_START_FOCUS) {
-            container.startRequests.value = true
-            intent.action = Intent.ACTION_MAIN
+        when (intent?.action) {
+            ACTION_START_FOCUS -> container.startRequests.value = true
+            ACTION_ADD_EXAM -> container.navigationRequests.value = Routes.examEdit(null)
+            else -> return
         }
+        intent.action = Intent.ACTION_MAIN
     }
 
     override fun onResume() {
@@ -52,5 +55,8 @@ class MainActivity : ComponentActivity() {
     companion object {
         /** Sent by the home screen widget and the Quick Settings tile. */
         const val ACTION_START_FOCUS = "app.pwrflow.action.START_FOCUS"
+
+        /** Launcher shortcut: open the practice exam editor. */
+        const val ACTION_ADD_EXAM = "app.pwrflow.action.ADD_EXAM"
     }
 }

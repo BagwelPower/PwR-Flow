@@ -28,6 +28,9 @@ class AppContainer(context: Context) {
     /** Set when the widget or Quick Settings tile asks to start a focus session. */
     val startRequests = MutableStateFlow(false)
 
+    /** A route to open, requested from outside the UI (launcher shortcuts). */
+    val navigationRequests = MutableStateFlow<String?>(null)
+
     val database: AppDatabase by lazy { AppDatabase.create(appContext) }
     val sessionRepository by lazy { SessionRepository(database.sessionDao()) }
     val taskRepository by lazy { TaskRepository(database.taskDao()) }

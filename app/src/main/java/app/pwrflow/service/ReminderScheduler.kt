@@ -72,16 +72,25 @@ class ReminderScheduler(private val context: Context) {
             val todaySec = StatsCalculator.totalForDay(records, LocalDate.now(zone), zone)
             val running = container.timerStore.current() != null
             val reminder = ReminderDecision.evaluate(todaySec, settings.dailyGoalMinutes, running)
-            if (reminder != null) post(context, reminder)
+            if (reminder != null) {
+                val daily = StatsCalculator.activeDays(records, zone)
+                val streak = StatsCalculator.currentStreak(daily, LocalDate.now(zone), container.streakStore.current().frozenDays)
+                post(context, reminder, streak)
+            }
             container.reminderScheduler.schedule(settings.reminderMinuteOfDay)
         }
 
-        private fun post(context: Context, reminder: Reminder) {
+        private fun post(context: Context, reminder: Reminder, streakDays: Int) {
             val canPost = Build.VERSION.SDK_INT < Build.VERSION_CODES.TIRAMISU ||
                 ContextCompat.checkSelfPermission(context, Manifest.permission.POST_NOTIFICATIONS) == PackageManager.PERMISSION_GRANTED
             if (!canPost) return
             val text = when (reminder) {
-                Reminder.NotStarted -> context.getString(R.string.reminder_not_started)
+                // Nothing studied today yet but a streak is running: it ends tonight unless protected.
+                Reminder.NotStarted -> if (streakDays > 0) {
+                    context.resources.getQuantityString(R.plurals.reminder_streak_at_risk, streakDays, streakDays)
+                } else {
+                    context.getString(R.string.reminder_not_started)
+                }
                 is Reminder.GoalRemaining -> context.getString(
                     R.string.reminder_goal_remaining,
                     formatDuration(context.resources, reminder.remainingSec),

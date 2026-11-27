@@ -5,7 +5,9 @@ import android.app.AlarmManager
 import android.app.NotificationManager
 import androidx.test.core.app.ApplicationProvider
 import androidx.test.ext.junit.runners.AndroidJUnit4
+import app.pwrflow.AppShortcuts
 import app.pwrflow.PwrFlowApp
+import app.pwrflow.data.db.FocusSessionEntity
 import kotlinx.coroutines.runBlocking
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertNotNull
@@ -43,6 +45,32 @@ class ReminderTest {
         ReminderScheduler.fire(app)
         assertTrue(shadowOf(app.getSystemService(NotificationManager::class.java)).allNotifications.isEmpty())
         assertNotNull(shadowOf(app.getSystemService(AlarmManager::class.java)).nextScheduledAlarm)
+    }
+
+    @Test
+    fun streakAtRiskMessageWhenAStreakIsRunning(): Unit = runBlocking {
+        shadowOf(app).grantPermissions(Manifest.permission.POST_NOTIFICATIONS)
+        container.timerStore.save(null)
+        container.settingsStore.setReminder(true, 19 * 60)
+        val zone = java.time.ZoneId.systemDefault()
+        val today = java.time.LocalDate.now(zone)
+        listOf(1L, 2L).forEach { daysAgo ->
+            val start = today.minusDays(daysAgo).atTime(10, 0).atZone(zone).toInstant().toEpochMilli()
+            container.sessionRepository.save(
+                FocusSessionEntity("r$daysAgo", start, start + 1_500_000, 1500, 1500, 0, true, null, 0, 0),
+            )
+        }
+        ReminderScheduler.fire(app)
+        val text = shadowOf(app.getSystemService(NotificationManager::class.java)).allNotifications.single()
+            .extras.getCharSequence("android.text").toString()
+        assertTrue(text, text.contains("2-day streak is at risk"))
+    }
+
+    @Test
+    fun publishesLauncherShortcuts() {
+        AppShortcuts.publish(app)
+        val shortcuts = androidx.core.content.pm.ShortcutManagerCompat.getDynamicShortcuts(app).associate { it.id to it.rank }
+        assertEquals(mapOf("focus" to 0, "exam" to 1), shortcuts)
     }
 
     @Test

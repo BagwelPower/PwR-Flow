@@ -401,4 +401,13 @@
     <string name="recap_best_month">Your strongest month</string>
     <string name="recap_outro">Keep it up! 💪</string>
     <string name="recap_outro_hint">Share your recap as a card with friends. Your task titles never appear on it.</string>
+
+    <!-- Shortcuts and streak reminder -->
+    <string name="shortcut_focus">Focus</string>
+    <string name="shortcut_focus_long">Start a focus session</string>
+    <string name="shortcut_exam">Add exam</string>
+    <plurals name="reminder_streak_at_risk">
+        <item quantity="one">🔥 Your %1$d-day streak is at risk! Keep it alive with a short session today.</item>
+        <item quantity="other">🔥 Your %1$d-day streak is at risk! Keep it alive with a short session today.</item>
+    </plurals>
 </resources>

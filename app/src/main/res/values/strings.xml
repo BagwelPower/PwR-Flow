@@ -404,4 +404,13 @@
     <string name="recap_best_month">En güçlü ayın</string>
     <string name="recap_outro">Böyle devam! 💪</string>
     <string name="recap_outro_hint">Özetini bir kart olarak arkadaşlarınla paylaşabilirsin. Görev adların kartta görünmez.</string>
+
+    <!-- Shortcuts and streak reminder -->
+    <string name="shortcut_focus">Odaklan</string>
+    <string name="shortcut_focus_long">Odaklanma seansı başlat</string>
+    <string name="shortcut_exam">Deneme ekle</string>
+    <plurals name="reminder_streak_at_risk">
+        <item quantity="one">🔥 %1$d günlük serin tehlikede! Bugün kısa bir seansla koru.</item>
+        <item quantity="other">🔥 %1$d günlük serin tehlikede! Bugün kısa bir seansla koru.</item>
+    </plurals>
 </resources>
