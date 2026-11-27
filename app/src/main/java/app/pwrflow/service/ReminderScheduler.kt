@@ -68,7 +68,7 @@ class ReminderScheduler(private val context: Context) {
             if (!settings.reminderEnabled) return
             val zone = ZoneId.systemDefault()
             val records = container.sessionRepository.observeSessions().first()
-                .map { SessionRecord(it.startTime, it.endTime, it.actualDurationSec, it.completed, it.subjectId) }
+                .map { SessionRecord(it.startTime, it.endTime, it.actualDurationSec, it.completed, it.subjectId, it.manual) }
             val todaySec = StatsCalculator.totalForDay(records, LocalDate.now(zone), zone)
             val running = container.timerStore.current() != null
             val reminder = ReminderDecision.evaluate(todaySec, settings.dailyGoalMinutes, running)

@@ -27,6 +27,8 @@ import kotlinx.coroutines.launch
 import java.time.DayOfWeek
 import java.time.LocalDate
 import java.time.LocalTime
+import app.pwrflow.domain.gamification.Gamification
+import app.pwrflow.domain.gamification.LevelInfo
 import app.pwrflow.domain.gamification.StreakState
 import kotlinx.coroutines.flow.flowOf
 import java.time.ZoneId
@@ -41,6 +43,7 @@ data class StatsUiState(
     val subjectNames: Map<String, String> = emptyMap(),
     val cardShowSubjects: Boolean = true,
     val dailyGoalMinutes: Int = 0,
+    val level: LevelInfo? = null,
 )
 
 class StatsViewModel(
@@ -65,7 +68,7 @@ class StatsViewModel(
     private val anchor = MutableStateFlow<LocalDate?>(null)
 
     private val records = sessionRepository.observeSessions().map { list ->
-        list.map { SessionRecord(it.startTime, it.endTime, it.actualDurationSec, it.completed, it.subjectId) }
+        list.map { SessionRecord(it.startTime, it.endTime, it.actualDurationSec, it.completed, it.subjectId, it.manual) }
     }
 
     private data class View(val period: Period, val anchor: LocalDate?, val today: LocalDate)
@@ -106,6 +109,7 @@ class StatsViewModel(
             subjectNames = subjects.associate { it.id to it.name },
             cardShowSubjects = settings.cardShowSubjects,
             dailyGoalMinutes = settings.dailyGoalMinutes,
+            level = Gamification.summarize(sessions, settings.dailyGoalMinutes * 60L, today, zoneId).level,
         )
     }.flowOn(Dispatchers.Default)
         .stateIn(viewModelScope, SharingStarted.WhileSubscribed(5_000), StatsUiState())

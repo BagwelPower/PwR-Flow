@@ -388,4 +388,20 @@
     <string name="level_title">Seviye %1$d</string>
     <string name="level_total_xp">Toplam %1$s XP</string>
     <string name="level_to_next">Seviye %2$d için %1$s XP kaldı</string>
+
+    <!-- Recap story -->
+    <string name="recap_open">Özetini izle</string>
+    <string name="recap_intro_day">Günün özeti</string>
+    <string name="recap_intro_week">Haftanın özeti</string>
+    <string name="recap_intro_month">Ayın özeti</string>
+    <string name="recap_intro_year">Yılın özeti</string>
+    <string name="recap_intro_hint">İleri gitmek için sağa, geri dönmek için sola dokun.</string>
+    <string name="recap_total_lead">Bu dönemde tam</string>
+    <string name="recap_total_tail">odaklandın.</string>
+    <string name="recap_subjects_lead">En çok çalıştığın dersler</string>
+    <string name="recap_clock_lead">En verimli saatin</string>
+    <string name="recap_best_day">En güçlü günün</string>
+    <string name="recap_best_month">En güçlü ayın</string>
+    <string name="recap_outro">Böyle devam! 💪</string>
+    <string name="recap_outro_hint">Özetini bir kart olarak arkadaşlarınla paylaşabilirsin. Görev adların kartta görünmez.</string>
 </resources>

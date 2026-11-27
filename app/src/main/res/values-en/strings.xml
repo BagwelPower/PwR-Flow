@@ -385,4 +385,20 @@
     <string name="level_title">Level %1$d</string>
     <string name="level_total_xp">%1$s XP in total</string>
     <string name="level_to_next">%1$s XP to level %2$d</string>
+
+    <!-- Recap story -->
+    <string name="recap_open">Watch your recap</string>
+    <string name="recap_intro_day">Your day in review</string>
+    <string name="recap_intro_week">Your week in review</string>
+    <string name="recap_intro_month">Your month in review</string>
+    <string name="recap_intro_year">Your year in review</string>
+    <string name="recap_intro_hint">Tap right to go on, left to go back.</string>
+    <string name="recap_total_lead">In this period you focused for</string>
+    <string name="recap_total_tail">in total.</string>
+    <string name="recap_subjects_lead">Your top subjects</string>
+    <string name="recap_clock_lead">Your most productive hour</string>
+    <string name="recap_best_day">Your strongest day</string>
+    <string name="recap_best_month">Your strongest month</string>
+    <string name="recap_outro">Keep it up! 💪</string>
+    <string name="recap_outro_hint">Share your recap as a card with friends. Your task titles never appear on it.</string>
 </resources>

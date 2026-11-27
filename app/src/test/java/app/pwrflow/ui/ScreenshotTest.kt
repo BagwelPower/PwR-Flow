@@ -251,6 +251,26 @@ class ScreenshotTest {
         )
     }
 
+    private fun recap(page: Int, name: String) {
+        val zone = ZoneId.systemDefault()
+        val today = LocalDate.now(zone)
+        val summary = StatsCalculator.compute(demoSessions(today, zone), Period.WEEK, today, today, zone, DayOfWeek.MONDAY)
+        val names = DEMO_SUBJECTS.toMap()
+        val rows = summary.subjectTotals.map { (id, sec) -> app.pwrflow.ui.components.BreakdownRow(names[id] ?: "-", sec) }
+        snap(name) {
+            app.pwrflow.ui.recap.RecapContent(
+                summary, rows, ChartPalettes.byKey("flow"), app.pwrflow.domain.gamification.Levels.of(12_340),
+                onShare = {}, onClose = {}, autoAdvance = false, initialPage = page,
+            )
+        }
+    }
+
+    @Test @Config(qualifiers = "tr-w400dp-h860dp-xhdpi") fun recapTotal() = recap(1, "recap_1_total_tr")
+    @Test @Config(qualifiers = "tr-w400dp-h860dp-xhdpi") fun recapSubjects() = recap(2, "recap_2_subjects_tr")
+    @Test @Config(qualifiers = "tr-w400dp-h860dp-xhdpi") fun recapClock() = recap(3, "recap_3_clock_tr")
+    @Test @Config(qualifiers = "tr-w400dp-h860dp-xhdpi") fun recapBest() = recap(4, "recap_4_best_tr")
+    @Test @Config(qualifiers = "tr-w400dp-h860dp-xhdpi") fun recapStreak() = recap(5, "recap_5_streak_tr")
+
     @Test
     fun timerIdleHardMode() = snap("timer_idle_hard_mode") {
         TimerScreen(

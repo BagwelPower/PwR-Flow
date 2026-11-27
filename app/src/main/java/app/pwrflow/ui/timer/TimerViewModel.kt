@@ -118,7 +118,7 @@ class TimerViewModel(
     ) { tasks, task, subjects, all, subject -> Selection(tasks, task, subjects, all, subject) }
 
     private val records = sessionRepository.observeSessions().map { list ->
-        list.map { SessionRecord(it.startTime, it.endTime, it.actualDurationSec, it.completed, it.subjectId) }
+        list.map { SessionRecord(it.startTime, it.endTime, it.actualDurationSec, it.completed, it.subjectId, it.manual) }
     }
 
     /** Emits the current local date, re-checked every minute so midnight is picked up. */

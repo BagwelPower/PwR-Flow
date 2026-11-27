@@ -26,6 +26,7 @@ import androidx.compose.material.icons.outlined.Check
 import androidx.compose.material.icons.outlined.EmojiEvents
 import androidx.compose.material.icons.outlined.History
 import androidx.compose.material.icons.outlined.Share
+import androidx.compose.material3.Button
 import androidx.compose.material3.Card
 import androidx.compose.material3.CardDefaults
 import androidx.compose.material3.FilledTonalIconButton
@@ -72,6 +73,7 @@ import app.pwrflow.ui.components.StudyClock
 import app.pwrflow.ui.components.SubjectBreakdown
 import app.pwrflow.ui.components.HeatLegend
 import app.pwrflow.ui.components.HeatmapGrid
+import app.pwrflow.ui.recap.RecapStory
 import app.pwrflow.ui.share.ShareCardDialog
 import app.pwrflow.ui.theme.ChartPalette
 import app.pwrflow.ui.theme.ChartPalettes
@@ -93,6 +95,7 @@ fun StatsRoute(onOpen: (String) -> Unit = {}) {
     )
     val state by vm.uiState.collectAsStateWithLifecycle()
     var showShare by rememberSaveable { mutableStateOf(false) }
+    var showRecap by rememberSaveable { mutableStateOf(false) }
     StatsScreen(
         state = state,
         onPeriod = vm::selectPeriod,
@@ -102,8 +105,22 @@ fun StatsRoute(onOpen: (String) -> Unit = {}) {
         onShare = { showShare = true },
         onHistory = { onOpen(Routes.HISTORY) },
         onBadges = { onOpen(Routes.BADGES) },
+        onRecap = { showRecap = true },
     )
     val summary = state.summary
+    if (showRecap && summary != null) {
+        RecapStory(
+            summary = summary,
+            subjects = subjectRows(summary, state.subjectNames),
+            palette = ChartPalettes.byKey(state.themeKey),
+            level = state.level,
+            onShare = {
+                showRecap = false
+                showShare = true
+            },
+            onClose = { showRecap = false },
+        )
+    }
     if (showShare && summary != null) {
         ShareCardDialog(
             summary = summary,
@@ -129,6 +146,7 @@ fun StatsScreen(
     onShare: () -> Unit,
     onHistory: () -> Unit = {},
     onBadges: () -> Unit = {},
+    onRecap: () -> Unit = {},
 ) {
     val summary = state.summary
     val palette = ChartPalettes.byKey(state.themeKey)
@@ -165,6 +183,11 @@ fun StatsScreen(
         PeriodNavigator(summary, state.canGoNext, onPrevious, onNext)
 
         HeroTotal(summary, state.hasAnyData)
+        if (summary.totalSec > 0) {
+            Button(onClick = onRecap, modifier = Modifier.fillMaxWidth()) {
+                Text("✨ " + stringResource(R.string.recap_open))
+            }
+        }
         StatTiles(summary, state.dailyGoalMinutes > 0)
 
         key(summary.period, summary.start) {
