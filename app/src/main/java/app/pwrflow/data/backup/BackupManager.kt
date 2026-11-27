@@ -6,6 +6,7 @@ import androidx.room.withTransaction
 import app.pwrflow.data.db.AppDatabase
 import app.pwrflow.data.repo.TaskRepository
 import app.pwrflow.data.settings.SettingsStore
+import app.pwrflow.data.settings.StreakStore
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.withContext
 
@@ -15,10 +16,11 @@ class BackupManager(
     private val context: Context,
     private val db: AppDatabase,
     private val settingsStore: SettingsStore,
+    private val streakStore: StreakStore? = null,
     private val clock: () -> Long = System::currentTimeMillis,
 ) {
     suspend fun exportTo(uri: Uri) = withContext(Dispatchers.IO) {
-        val file = BackupCodec.create(settingsStore.current(), localData(), clock())
+        val file = BackupCodec.create(settingsStore.current(), localData(), clock(), streakStore?.current())
         val stream = context.contentResolver.openOutputStream(uri, "wt") ?: error("Cannot open $uri")
         stream.bufferedWriter(Charsets.UTF_8).use { it.write(BackupCodec.encode(file)) }
     }
@@ -40,6 +42,10 @@ class BackupManager(
             ImportResult(plan.added, plan.updated, plan.unchanged)
         }
         settingsStore.replace(file.settings.applyTo(settingsStore.current()))
+        val incomingStreak = file.streak
+        if (streakStore != null && incomingStreak != null) {
+            streakStore.save(BackupStreak.merge(streakStore.current(), incomingStreak.toState()))
+        }
         result
     }
 

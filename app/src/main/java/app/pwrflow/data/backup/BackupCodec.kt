@@ -5,7 +5,10 @@ import app.pwrflow.data.db.FocusSessionEntity
 import app.pwrflow.data.db.SubjectEntity
 import app.pwrflow.data.db.TaskEntity
 import app.pwrflow.data.settings.AppSettings
+import app.pwrflow.domain.gamification.StreakKeeper
+import app.pwrflow.domain.gamification.StreakState
 import app.pwrflow.domain.profile.StudyLevel
+import java.time.LocalDate
 import kotlinx.serialization.Serializable
 import kotlinx.serialization.json.Json
 
@@ -24,6 +27,8 @@ data class BackupFile(
     val sessions: List<BackupSession>,
     val subjects: List<BackupSubject> = emptyList(),
     val exams: List<BackupExam> = emptyList(),
+    /** Streak freezes; added in 1.5, absent in older files. */
+    val streak: BackupStreak? = null,
 ) {
     companion object {
         const val FORMAT = "pwrflow-backup"
@@ -123,6 +128,30 @@ data class BackupExam(
     val deletedAt: Long? = null,
 )
 
+@Serializable
+data class BackupStreak(
+    val freezes: Int,
+    val frozenDays: List<Long>,
+    val reconciledThrough: Long? = null,
+) {
+    fun toState() = StreakState(
+        freezes = freezes.coerceIn(0, StreakKeeper.MAX_HELD),
+        frozenDays = frozenDays.map(LocalDate::ofEpochDay).toSet(),
+        reconciledThrough = reconciledThrough?.let(LocalDate::ofEpochDay),
+    )
+
+    companion object {
+        fun from(s: StreakState) = BackupStreak(s.freezes, s.frozenDays.map { it.toEpochDay() }.sorted(), s.reconciledThrough?.toEpochDay())
+
+        /** Never loses anything: union of frozen days, the higher freeze count and the later checkpoint. */
+        fun merge(local: StreakState, incoming: StreakState) = StreakState(
+            freezes = maxOf(local.freezes, incoming.freezes),
+            frozenDays = local.frozenDays + incoming.frozenDays,
+            reconciledThrough = listOfNotNull(local.reconciledThrough, incoming.reconciledThrough).maxOrNull(),
+        )
+    }
+}
+
 class InvalidBackupException(message: String) : Exception(message)
 
 /** Everything stored locally, including tombstones. */
@@ -175,7 +204,7 @@ object BackupCodec {
         return file
     }
 
-    fun create(settings: AppSettings, data: LocalData, now: Long) = BackupFile(
+    fun create(settings: AppSettings, data: LocalData, now: Long, streak: StreakState? = null) = BackupFile(
         exportedAt = now,
         settings = BackupSettings.from(settings),
         tasks = data.tasks.map { BackupTask(it.id, it.title, it.done, it.createdAt, it.updatedAt, it.deletedAt) },
@@ -192,6 +221,7 @@ object BackupCodec {
         exams = data.exams.map {
             BackupExam(it.id, it.examType, it.name, it.dateEpochDay, it.sectionsJson, it.createdAt, it.updatedAt, it.deletedAt)
         },
+        streak = streak?.let(BackupStreak::from),
     )
 
     /**

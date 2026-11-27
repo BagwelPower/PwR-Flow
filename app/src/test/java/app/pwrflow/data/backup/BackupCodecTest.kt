@@ -95,6 +95,20 @@ class BackupCodecTest {
         assertEquals(settings, decoded.settings.applyTo(AppSettings()))
     }
 
+    @Test
+    fun streakRoundTripsAndMergesWithoutLoss() {
+        val state = app.pwrflow.domain.gamification.StreakState(1, setOf(java.time.LocalDate.of(2026, 11, 8)), java.time.LocalDate.of(2026, 11, 26))
+        val decoded = BackupCodec.decode(BackupCodec.encode(BackupCodec.create(AppSettings(), LocalData(), 0, state)))
+        assertEquals(state, decoded.streak!!.toState())
+        val local = app.pwrflow.domain.gamification.StreakState(2, setOf(java.time.LocalDate.of(2026, 10, 1)), java.time.LocalDate.of(2026, 11, 20))
+        val merged = BackupStreak.merge(local, state)
+        assertEquals(2, merged.freezes)
+        assertEquals(2, merged.frozenDays.size)
+        assertEquals(java.time.LocalDate.of(2026, 11, 26), merged.reconciledThrough)
+        // Files from before 1.5 have no streak section.
+        assertEquals(null, BackupCodec.decode(BackupCodec.encode(BackupCodec.create(AppSettings(), LocalData(), 0))).streak)
+    }
+
     @Test(expected = InvalidBackupException::class)
     fun rejectsGarbage() {
         BackupCodec.decode("{ not json")

@@ -11,6 +11,7 @@ import app.pwrflow.data.repo.SubjectRepository
 import app.pwrflow.data.repo.TaskRepository
 import app.pwrflow.data.settings.ActiveTimerStore
 import app.pwrflow.data.settings.SettingsStore
+import app.pwrflow.data.settings.StreakStore
 import app.pwrflow.service.DndController
 import app.pwrflow.service.ReminderScheduler
 import app.pwrflow.service.TimerAlarmScheduler
@@ -35,7 +36,8 @@ class AppContainer(context: Context) {
     val profileManager by lazy { ProfileManager(settingsStore, subjectRepository, database.sessionDao(), database.taskDao()) }
     val settingsStore by lazy { SettingsStore(appContext) }
     val timerStore by lazy { ActiveTimerStore(appContext) }
-    val backupManager by lazy { BackupManager(appContext, database, settingsStore) }
+    val streakStore by lazy { StreakStore(appContext, sessionRepository) }
+    val backupManager by lazy { BackupManager(appContext, database, settingsStore, streakStore) }
 
     val dndController by lazy { DndController(appContext) }
     val notifications by lazy { TimerNotifications(appContext) }

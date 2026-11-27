@@ -43,6 +43,7 @@ class MainActivity : ComponentActivity() {
         // Finish an overdue session or re-attach the service to a running one.
         lifecycleScope.launch {
             container.timerController.restore()
+            container.streakStore.reconcile()
             container.reminderScheduler.sync()
             ExternalSurfaces.refresh(this@MainActivity)
         }
