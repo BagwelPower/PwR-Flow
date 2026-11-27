@@ -132,5 +132,8 @@ app/src/main/java/app/pwrflow/
 ### Roadmap (v2)
 - Optional server sync. The data model is already prepared for it, with UUIDs plus `updatedAt` / `deletedAt`.
 
+## Gizlilik / Privacy
+[PRIVACY.md](PRIVACY.md) · [CHANGELOG.md](CHANGELOG.md)
+
 ## License
 MIT — see [LICENSE](LICENSE).
