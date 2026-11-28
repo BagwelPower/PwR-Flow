@@ -496,4 +496,16 @@
     <string name="tasks_repeat_none">Tek sefer</string>
     <string name="tasks_repeat_daily">Her gün</string>
     <string name="tasks_repeat_weekly">Her hafta</string>
+    <string name="plan_title">Haftalık plan</string>
+    <string name="plan_desc">Gün gün hangi derse ne kadar çalışacağını planla</string>
+    <string name="plan_intro">Her gün için derslere süre ver. Sayaç ekranında bugünün planını ve ne kadarını bitirdiğini görürsün.</string>
+    <string name="plan_this_week">Bu hafta</string>
+    <string name="plan_done_of">%1$s / %2$s</string>
+    <string name="plan_day_total">%1$s: toplam %2$s</string>
+    <string name="plan_no_subjects">Önce Ayarlar\'dan ders ekle.</string>
+    <string name="plan_copy_weekdays">Hafta içine kopyala</string>
+    <string name="plan_copy_all">Her güne kopyala</string>
+    <string name="plan_today_title">Bugünün planı</string>
+    <string name="plan_edit">Düzenle</string>
+    <string name="plan_create">Haftalık çalışma planı yap</string>
 </resources>

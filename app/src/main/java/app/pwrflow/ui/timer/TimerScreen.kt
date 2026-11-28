@@ -19,6 +19,7 @@ import androidx.compose.foundation.layout.widthIn
 import androidx.compose.foundation.layout.ExperimentalLayoutApi
 import androidx.compose.foundation.layout.FlowRow
 import app.pwrflow.domain.sound.FocusSound
+import app.pwrflow.ui.plan.TodayPlanCard
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
@@ -98,11 +99,16 @@ import kotlinx.coroutines.delay
 import kotlinx.coroutines.launch
 
 @Composable
-fun TimerRoute() {
+fun TimerRoute(onOpenPlan: () -> Unit = {}) {
     val container = appContainer()
     val vm: TimerViewModel = viewModel(
         factory = viewModelFactory {
-            initializer { TimerViewModel(container.timerController, container.settingsStore, container.taskRepository, container.subjectRepository, container.sessionRepository, container.streakStore.state) }
+            initializer {
+                TimerViewModel(
+                    container.timerController, container.settingsStore, container.taskRepository, container.subjectRepository,
+                    container.sessionRepository, container.streakStore.state, studyPlan = container.studyPlanRepository.observePlan(),
+                )
+            }
         },
     )
     val state by vm.uiState.collectAsStateWithLifecycle()
@@ -182,6 +188,7 @@ fun TimerRoute() {
         onSelectSubject = vm::selectSubject,
         onPreset = vm::applyPreset,
         onSound = vm::setFocusSound,
+        onOpenPlan = onOpenPlan,
     )
 
     if (showHardStopDialog) {
@@ -248,6 +255,7 @@ fun TimerScreen(
     onSelectSubject: (String?) -> Unit = {},
     onPreset: (Int, Int) -> Unit = { _, _ -> },
     onSound: (FocusSound) -> Unit = {},
+    onOpenPlan: () -> Unit = {},
 ) {
     BoxWithConstraints(Modifier.fillMaxSize()) {
         // Wide landscape (tablet, phone on its side): ring on the left, controls on the right.
@@ -269,6 +277,7 @@ fun TimerScreen(
                 onSelectSubject = onSelectSubject,
                 onPreset = onPreset,
                 onSound = onSound,
+                onOpenPlan = onOpenPlan,
             )
         }
         if (twoPane) {
@@ -385,6 +394,7 @@ private fun ColumnScope.TimerControls(
     onSelectSubject: (String?) -> Unit,
     onPreset: (Int, Int) -> Unit,
     onSound: (FocusSound) -> Unit,
+    onOpenPlan: () -> Unit,
 ) {
     when (state.mode) {
         TimerMode.IDLE -> {
@@ -468,6 +478,20 @@ private fun ColumnScope.TimerControls(
     }
     if (state.mode == TimerMode.IDLE || state.mode == TimerMode.BREAK_READY) {
         Spacer(Modifier.height(24.dp))
+        if (state.todayPlan.isNotEmpty()) {
+            TodayPlanCard(
+                rows = state.todayPlan,
+                names = state.subjects.associate { it.id to it.name },
+                onSelectSubject = { onSelectSubject(it) },
+                onEdit = onOpenPlan,
+            )
+            Spacer(Modifier.height(16.dp))
+        } else if (!state.hasPlan && state.subjects.isNotEmpty()) {
+            OutlinedButton(onClick = onOpenPlan, modifier = Modifier.fillMaxWidth()) {
+                Text("📅  " + stringResource(R.string.plan_create))
+            }
+            Spacer(Modifier.height(16.dp))
+        }
         WeekStrip(state.game.week)
         Spacer(Modifier.height(16.dp))
         QuestsCard(state.game.quests, state.game.todayXp)

@@ -1,5 +1,8 @@
 package app.pwrflow.ui.timer
 
+import app.pwrflow.data.db.StudyPlanEntity
+import app.pwrflow.domain.goal.PlanRow
+import app.pwrflow.domain.goal.StudyPlanner
 import app.pwrflow.domain.goal.TaskSchedule
 import app.pwrflow.domain.sound.FocusSound
 import androidx.lifecycle.ViewModel
@@ -76,6 +79,10 @@ data class TimerUiState(
     val pausesLeft: Int? = null,
     /** Background sound played during focus. */
     val focusSound: FocusSound = FocusSound.NONE,
+    /** Today's part of the weekly plan (planned vs studied per subject). */
+    val todayPlan: List<PlanRow> = emptyList(),
+    /** Whether any weekly plan exists; used to suggest making one. */
+    val hasPlan: Boolean = false,
 ) {
     val progress: Float get() = if (totalMs <= 0) 0f else 1f - remainingMs.toFloat() / totalMs
 
@@ -95,6 +102,7 @@ class TimerViewModel(
     private val firstDayOfWeek: DayOfWeek = WeekFields.of(Locale.getDefault()).firstDayOfWeek,
     private val zone: () -> ZoneId = ZoneId::systemDefault,
     private val clock: () -> Long = System::currentTimeMillis,
+    studyPlan: Flow<List<StudyPlanEntity>> = flowOf(emptyList()),
 ) : ViewModel() {
 
     private val ticker = flow {
@@ -143,9 +151,16 @@ class TimerViewModel(
         GameUiBuilder.build(sessions, settings.dailyGoalMinutes * 60L, streak, day, zone(), firstDayOfWeek)
     }.flowOn(Dispatchers.Default)
 
-    private data class Context(val settings: AppSettings, val completedToday: Long, val cycle: Int, val game: GameUi)
+    private data class PlanToday(val rows: List<PlanRow>, val hasPlan: Boolean)
 
-    private val context = combine(settingsStore.settings, todayCompletedSec, controller.completedInCycle, game, ::Context)
+    /** Today's slice of the weekly plan, compared with what was studied today. */
+    private val planToday = combine(studyPlan, records, today, subjectRepository.observeSubjects()) { plan, r, day, subjects ->
+        PlanToday(StudyPlanner.forDay(plan, r, day, zone(), subjects.map { it.id }), plan.isNotEmpty())
+    }
+
+    private data class Context(val settings: AppSettings, val completedToday: Long, val cycle: Int, val game: GameUi, val plan: PlanToday)
+
+    private val context = combine(settingsStore.settings, todayCompletedSec, controller.completedInCycle, game, planToday, ::Context)
 
     val uiState: StateFlow<TimerUiState> = combine(
         controller.state,
@@ -176,6 +191,8 @@ class TimerViewModel(
             longBreakMinutes = settings.longBreakMinutes,
             completedInCycle = ctx.cycle,
             game = ctx.game,
+            todayPlan = ctx.plan.rows,
+            hasPlan = ctx.plan.hasPlan,
             tasks = pending,
             selectedTaskId = validSelection,
             subjects = sel.subjects,

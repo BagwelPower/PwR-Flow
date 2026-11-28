@@ -24,6 +24,7 @@ import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.outlined.Alarm
+import androidx.compose.material.icons.outlined.CalendarMonth
 import androidx.compose.material.icons.outlined.Backup
 import androidx.compose.material.icons.outlined.Badge
 import androidx.compose.material.icons.outlined.BatteryChargingFull
@@ -245,6 +246,12 @@ fun SettingsRoute(onOpen: (String) -> Unit = {}) {
                 supportingContent = { Text(stringResource(R.string.subjects_desc)) },
                 leadingContent = { Icon(Icons.Outlined.School, null) },
                 modifier = Modifier.clickableRow { onOpen(Routes.SUBJECTS) },
+            )
+            ListItem(
+                headlineContent = { Text(stringResource(R.string.plan_title)) },
+                supportingContent = { Text(stringResource(R.string.plan_desc)) },
+                leadingContent = { Icon(Icons.Outlined.CalendarMonth, null) },
+                modifier = Modifier.clickableRow { onOpen(Routes.PLAN) },
             )
 
             ListItem(

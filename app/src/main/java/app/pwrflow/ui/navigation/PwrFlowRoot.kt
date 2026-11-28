@@ -45,6 +45,7 @@ import androidx.navigation.compose.composable
 import androidx.navigation.compose.currentBackStackEntryAsState
 import androidx.navigation.compose.rememberNavController
 import app.pwrflow.R
+import app.pwrflow.ui.plan.PlanRoute
 import app.pwrflow.ui.appContainer
 import app.pwrflow.ui.components.BatteryOptimizationPrompt
 import app.pwrflow.ui.badges.BadgesRoute
@@ -72,6 +73,7 @@ object Routes {
     const val HISTORY = "history"
     const val BADGES = "badges"
     const val DEVICE_CHECK = "device_check"
+    const val PLAN = "plan"
     const val EXAM_EDIT = "exam_edit/{id}"
     const val NEW_ID = "new"
 
@@ -190,7 +192,8 @@ private fun MainScaffold(showBatteryPrompt: Boolean) {
                     startDestination = TopLevel.Timer.route,
                     modifier = if (onTimer) Modifier.fillMaxSize() else Modifier.widthIn(max = 840.dp).fillMaxSize(),
                 ) {
-                    composable(TopLevel.Timer.route) { TimerRoute() }
+                    composable(TopLevel.Timer.route) { TimerRoute(onOpenPlan = { navController.navigate(Routes.PLAN) }) }
+                    composable(Routes.PLAN) { PlanRoute(onBack = { navController.popBackStack() }) }
                     composable(TopLevel.Tasks.route) { TasksRoute() }
                     composable(TopLevel.Stats.route) { StatsRoute(onOpen = { route -> navController.navigate(route) }) }
                     composable(Routes.HISTORY) { HistoryRoute(onBack = { navController.popBackStack() }) }

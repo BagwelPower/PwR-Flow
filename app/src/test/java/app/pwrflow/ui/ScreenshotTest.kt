@@ -524,4 +524,46 @@ class ScreenshotTest {
             return result
         }
     }
+
+    private fun demoPlanSubjects() = app.pwrflow.data.db.DefaultSubjects.create(0).take(5)
+
+    @Test
+    @Config(qualifiers = "tr-w400dp-h1300dp-xhdpi")
+    fun planTurkish() = snap("plan_tr") {
+        val subjects = demoPlanSubjects()
+        val ids = subjects.map { it.id }
+        val plan = listOf(
+            app.pwrflow.data.db.StudyPlanEntity(app.pwrflow.data.db.StudyPlanEntity.idFor(ids[0], 1), ids[0], 1, 60, 0),
+            app.pwrflow.data.db.StudyPlanEntity(app.pwrflow.data.db.StudyPlanEntity.idFor(ids[1], 1), ids[1], 1, 90, 0),
+            app.pwrflow.data.db.StudyPlanEntity(app.pwrflow.data.db.StudyPlanEntity.idFor(ids[3], 1), ids[3], 1, 45, 0),
+        )
+        app.pwrflow.ui.plan.PlanScreen(
+            app.pwrflow.ui.plan.PlanUiState(
+                loading = false, subjects = subjects, plan = plan,
+                week = listOf(
+                    app.pwrflow.domain.goal.PlanRow(ids[0], 300, 240),
+                    app.pwrflow.domain.goal.PlanRow(ids[1], 450, 455),
+                    app.pwrflow.domain.goal.PlanRow(ids[3], 225, 60),
+                ),
+                today = LocalDate.of(2026, 11, 23),
+            ),
+            onBack = {}, onSet = { _, _, _ -> }, onCopy = { _, _ -> },
+        )
+    }
+
+    @Test
+    @Config(qualifiers = "tr-w400dp-h2000dp-xhdpi")
+    fun timerWithPlanTurkish() = snap("timer_plan_tr") {
+        val subjects = demoPlanSubjects()
+        TimerScreen(
+            TimerUiState(
+                remainingMs = 25 * 60_000L, totalMs = 25 * 60_000L, subjects = subjects, game = demoGame(), hasPlan = true,
+                todayPlan = listOf(
+                    app.pwrflow.domain.goal.PlanRow(subjects[0].id, 60, 60),
+                    app.pwrflow.domain.goal.PlanRow(subjects[1].id, 90, 35),
+                ),
+            ),
+            {}, {}, {}, {}, {}, {}, {}, {}, {},
+        )
+    }
 }

@@ -493,4 +493,16 @@
     <string name="tasks_repeat_none">Once</string>
     <string name="tasks_repeat_daily">Every day</string>
     <string name="tasks_repeat_weekly">Every week</string>
+    <string name="plan_title">Weekly plan</string>
+    <string name="plan_desc">Plan how long to study each subject, day by day</string>
+    <string name="plan_intro">Give subjects time for each day. The timer screen shows today\'s plan and how much of it you have done.</string>
+    <string name="plan_this_week">This week</string>
+    <string name="plan_done_of">%1$s / %2$s</string>
+    <string name="plan_day_total">%1$s: %2$s in total</string>
+    <string name="plan_no_subjects">Add subjects in Settings first.</string>
+    <string name="plan_copy_weekdays">Copy to weekdays</string>
+    <string name="plan_copy_all">Copy to every day</string>
+    <string name="plan_today_title">Today\'s plan</string>
+    <string name="plan_edit">Edit</string>
+    <string name="plan_create">Make a weekly study plan</string>
 </resources>
