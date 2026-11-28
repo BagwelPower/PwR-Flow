@@ -28,6 +28,7 @@ PwR Flow is a fully offline focus and statistics app for students preparing for 
 
 <b>Privacy</b>
 • No internet permission, no analytics, no account
+• Automatic backups into a folder you choose (e.g. Google Drive)
 • Export and restore your data as JSON
 
 Open source (MIT license).

@@ -20,6 +20,14 @@ All notable changes to PwR Flow are listed here. Versions follow [Semantic Versi
 - Change against the same stretch of the previous period
 - The current streak counts streak freezes everywhere (timer, stats, widget)
 
+### Reliability
+- Automatic backups (daily or weekly) into a folder you choose, keeping the newest 5; a failed run
+  is reported with a notification
+- Device check screen: permission status with fix buttons, a shortcut to manufacturer background
+  settings (Xiaomi, Huawei, Honor, Oppo, Realme, Vivo, Samsung) and a 1-minute test session that
+  is not recorded
+- TESTING.md checklist for real-device and closed testing
+
 ### Polish
 - Launcher shortcuts: start focusing, add a practice exam
 - Haptic feedback when a session starts

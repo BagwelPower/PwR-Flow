@@ -38,7 +38,8 @@ LGS, YKS, KPSS, ALES ve okul sınavlarına hazırlanan öğrenciler için **tama
 - **Görevler:** Görev ekleyip silebilir, tamamlandı olarak işaretleyebilirsin. Silmeyi geri alabilirsin. Bir seansı bir göreve bağlayabilirsin.
 - **İstatistik:** Günlük, haftalık, aylık ve yıllık görünüm. Toplam süre, GitHub tarzı ısı haritası, çubuk grafik, en uzun ve güncel seri, en verimli saat ve günlük ortalama. Beş renk teması var.
 - **Paylaşım kartı:** 9:16 boyutunda, 1080×1920 PNG kart oluşturur. Galeriye kaydedebilir veya Instagram dahil herhangi bir uygulamayla paylaşabilirsin. Kartta **sadece süre ve istatistik** bulunur, görev adları asla yer almaz.
-- **Yedekleme:** Tüm verini tek bir JSON dosyasına dışa aktarabilir, sonra geri yükleyebilirsin. İçe aktarma mevcut verini silmez; aynı kaydın daha yeni olan sürümü korunur.
+- **Yedekleme:** Tüm verini tek bir JSON dosyasına dışa aktarabilir, sonra geri yükleyebilirsin. İstersen seçtiğin bir klasöre (ör. Google Drive) günlük/haftalık otomatik yedek alınır.
+- **Cihaz kontrolü:** İzinleri tek ekranda gösterir, üretici pil ayarlarını açar ve istatistiğe yazılmayan 1 dakikalık test seansı yaptırır. Bkz. [TESTING.md](TESTING.md). İçe aktarma mevcut verini silmez; aynı kaydın daha yeni olan sürümü korunur.
 - Türkçe (varsayılan) ve İngilizce arayüz, koyu tema.
 
 ### Gizlilik
@@ -98,7 +99,8 @@ A **fully offline** Pomodoro + focus + statistics app for students preparing for
 - **Tasks:** add, delete (with undo) and complete tasks, and optionally link a session to a task.
 - **Statistics:** daily, weekly, monthly and yearly views. Total time, a GitHub-style heatmap, a bar chart, longest and current streak, most productive hour and daily average. Five color themes.
 - **Share card:** a 9:16, 1080×1920 PNG you can save to the gallery or send to any app (Instagram included). It contains **statistics only**; task titles never appear on it.
-- **Backup:** export everything to one JSON file and import it back. Import merges without deleting anything, keeping the newer version of each record.
+- **Backup:** export everything to one JSON file and import it back; optional daily/weekly automatic backups into a folder you choose (e.g. Google Drive).
+- **Device check:** permission status in one place, a shortcut to manufacturer battery settings and an unrecorded 1-minute test session. See [TESTING.md](TESTING.md). Import merges without deleting anything, keeping the newer version of each record.
 - Turkish (default) and English UI, dark theme.
 
 ### Privacy

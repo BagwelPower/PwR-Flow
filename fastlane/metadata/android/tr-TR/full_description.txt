@@ -28,6 +28,7 @@ PwR Flow, sınava hazırlanan öğrenciler için tamamen çevrimdışı çalış
 
 <b>Gizlilik</b>
 • İnternet izni yok, analitik yok, hesap yok
+• Seçtiğin bir klasöre (ör. Google Drive) otomatik yedek
 • Verilerini JSON olarak dışa aktarıp geri yükleyebilirsin
 
 Açık kaynaklıdır (MIT lisansı).
