@@ -34,13 +34,14 @@ LGS, YKS, KPSS, ALES ve okul sınavlarına hazırlanan öğrenciler için **tama
 - **Günlük hedef ve sınav geri sayımı:** "Günde 4 saat" gibi bir hedef ve senin seçtiğin sınav tarihine kalan gün sayısı sayaç ekranında görünür.
 - **Uzun mola:** Varsayılan olarak her 4 seanstan sonra 15 dakikalık uzun mola önerilir.
 - **Seans geçmişi ve elle ekleme:** Uygulama dışında (örn. okulda) çalıştığın süreyi sonradan ekleyebilir, düzenleyebilir, yanlış kayıtları silebilirsin.
-- **Deneme netleri:** LGS, TYT, AYT, YDT, KPSS, ALES ve yazılı/serbest denemeler için doğru/yanlış girersin; net hesaplanır (LGS'de 3 yanlış, diğerlerinde 4 yanlış 1 doğruyu götürür), gelişimin grafikte görünür.
+- **Deneme netleri:** LGS, TYT, AYT, YDT, KPSS, ALES ve yazılı/serbest denemeler için doğru/yanlış girersin; net hesaplanır (LGS'de 3 yanlış, diğerlerinde 4 yanlış 1 doğruyu götürür), gelişimin grafikte görünür. Ders analizi her bölümün son netini, değişimini, ortalamasını ve en iyisini gösterir; en çok gelişme alanı olan ders işaretlenir.
 - **Günlük hatırlatıcı:** Seçtiğin saatte, sadece o gün çalışmadıysan veya hedefin tamamlanmadıysa hatırlatır.
-- **Seri, XP ve günlük görevler:** 🔥 günlük seri (her 7 günde bir seri koruma), ⭐ XP ve seviye, her gün 3 küçük görev ve seans sonrası kutlama ekranı.
+- **Seri, XP, günlük ve haftalık görevler:** 🔥 günlük seri (her 7 günde bir seri koruma), ⭐ XP ve seviye, her gün 3 küçük görev, her hafta 2 büyük görev ve seans sonrası kutlama ekranı.
+- **Haftalık çalışma planı:** Her gün için derslere süre verirsin (ör. Pazartesi 1,5 sa matematik). Sayaç ekranında "Bugünün planı" ne kadarını bitirdiğini gösterir.
 - **Özet hikâyesi:** Haftanın, ayın veya yılın kaydırmalı özeti; en çok çalışılan dersler, 24 saatlik çalışma saati, en güçlü gün ve geçen döneme göre değişim. Sonunda paylaşım kartı.
 - **Rozetler:** Toplam saat, seri, erken kuş / gece kuşu gibi 15 rozet.
 - **Widget ve hızlı ayarlar kutucuğu:** Ana ekrandan veya bildirim panelinden tek dokunuşla odaklanma.
-- **Görevler:** Görev ekleyip düzenleyebilir, silebilir, tamamlandı olarak işaretleyebilirsin. Silmeyi geri alabilirsin. Görevi bir derse bağlayıp son tarih verebilirsin; tarihi geçenler öne çıkar. Bir seansı bir göreve bağlayabilirsin.
+- **Görevler:** Görev ekleyip düzenleyebilir, silebilir, tamamlandı olarak işaretleyebilirsin. Silmeyi geri alabilirsin. Görevi bir derse bağlayıp son tarih verebilirsin; tarihi geçenler öne çıkar. "Her gün" veya "Her hafta" tekrarlanan görevler kendiliğinden yenilenir. Bir seansı bir göreve bağlayabilirsin.
 - **İstatistik:** Günlük, haftalık, aylık ve yıllık görünüm. Toplam süre, GitHub tarzı ısı haritası, çubuk grafik, en uzun ve güncel seri, en verimli saat ve günlük ortalama. Beş renk teması var.
 - **Paylaşım kartı:** 9:16 boyutunda, 1080×1920 PNG kart oluşturur. Galeriye kaydedebilir veya Instagram dahil herhangi bir uygulamayla paylaşabilirsin. Kartta **sadece süre ve istatistik** bulunur, görev adları asla yer almaz.
 - **Yedekleme:** Tüm verini tek bir JSON dosyasına dışa aktarabilir, sonra geri yükleyebilirsin. İstersen seçtiğin bir klasöre (ör. Google Drive) günlük/haftalık otomatik yedek alınır.
@@ -97,13 +98,14 @@ A **fully offline** Pomodoro + focus + statistics app for students preparing for
 - **Daily goal and exam countdown:** e.g. "4 hours a day", plus days left until an exam date you choose.
 - **Long break:** a 15-minute long break after every 4 sessions by default.
 - **Session history and manual entries:** add time studied away from the app, edit it, and delete wrong entries.
-- **Practice exam nets:** LGS, TYT, AYT, YDT, KPSS, ALES and school/custom exams; nets use each exam's rule (LGS: 3 wrong cancel 1 correct, others: 4) with a progress chart.
+- **Practice exam nets:** LGS, TYT, AYT, YDT, KPSS, ALES and school/custom exams; nets use each exam's rule (LGS: 3 wrong cancel 1 correct, others: 4) with a progress chart. A subject analysis shows each section's last net, change, average and best, and highlights the weakest.
 - **Daily reminder:** only when you have not studied yet that day or your goal is not reached.
-- **Streaks, XP and daily quests:** 🔥 daily streak (a streak freeze every 7 days), ⭐ XP and levels, 3 small quests a day and a celebration after each session.
+- **Streaks, XP, daily and weekly quests:** 🔥 daily streak (a streak freeze every 7 days), ⭐ XP and levels, 3 small quests a day, 2 bigger quests a week and a celebration after each session.
+- **Weekly study plan:** give each subject time for each day (e.g. 1.5 h of maths on Monday); "Today's plan" on the timer shows how much is done.
 - **Story-style recap:** a swipeable review of your week, month or year: top subjects, a 24-hour study clock, your strongest day and the change vs the previous period, ending in the share card.
 - **Badges:** 15 badges such as total hours, streaks, early bird / night owl.
 - **Widget and Quick Settings tile:** start focusing with one tap.
-- **Tasks:** add, edit, delete (with undo) and complete tasks; link a task to a subject and give it a due date (overdue tasks stand out); optionally link a session to a task.
+- **Tasks:** add, edit, delete (with undo) and complete tasks; link a task to a subject and give it a due date (overdue tasks stand out); daily or weekly recurring tasks come back on their own; optionally link a session to a task.
 - **Statistics:** daily, weekly, monthly and yearly views. Total time, a GitHub-style heatmap, a bar chart, longest and current streak, most productive hour and daily average. Five color themes.
 - **Share card:** a 9:16, 1080×1920 PNG you can save to the gallery or send to any app (Instagram included). It contains **statistics only**; task titles never appear on it.
 - **Backup:** export everything to one JSON file and import it back; optional daily/weekly automatic backups into a folder you choose (e.g. Google Drive).

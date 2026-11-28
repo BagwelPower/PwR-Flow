@@ -2,6 +2,25 @@
 
 All notable changes to PwR Flow are listed here. Versions follow [Semantic Versioning](https://semver.org/).
 
+## [1.7.0] - 2026-11-28
+
+### Planning
+- Weekly study plan: minutes per subject for each day, copy a day to weekdays or to every day
+- "Today's plan" on the timer screen compares the plan with what you studied; tap a subject to
+  pick it for the next session
+- Recurring tasks: once, every day or every week; they come back on their own
+
+### Motivation
+- Weekly quests (Monday to Sunday, 50 XP each) next to the daily ones
+
+### Practice exams
+- Subject analysis: last net, change since the previous exam, average and best for each section,
+  with the weakest section highlighted
+- The net chart can show a single section
+
+### Data
+- Database schema 4 and backup schema 4 (plan and repeat rules); older backups still import
+
 ## [1.6.0] - 2026-11-28
 
 ### Focus

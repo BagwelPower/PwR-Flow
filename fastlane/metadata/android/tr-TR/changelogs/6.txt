@@ -1,0 +1,1 @@
+1.7: 📅 Haftalık çalışma planı ve sayaç ekranında "Bugünün planı", 🔁 her gün / her hafta tekrarlayan görevler, 🏆 haftalık görevler (50 XP), 📊 denemelerde ders bazlı analiz ve en zayıf dersin gösterilmesi. Hâlâ tamamen çevrimdışı.
