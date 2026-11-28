@@ -1,0 +1,1 @@
+1.6: ⏱️ Hazır süreler (25/5, 50/10, 90/15), 🎧 odaklanırken beyaz/pembe/kahverengi gürültü, görev düzenleme, derse bağlama ve son tarih, seans düzenleme, açık/koyu tema seçimi, tek ekranda izin kurulumu, zorlu modda en fazla 2 duraklatma ve tablet/yatay ekran desteği. Hâlâ tamamen çevrimdışı.

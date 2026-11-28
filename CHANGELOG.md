@@ -2,6 +2,25 @@
 
 All notable changes to PwR Flow are listed here. Versions follow [Semantic Versioning](https://semver.org/).
 
+## [1.6.0] - 2026-11-28
+
+### Focus
+- Duration presets (25/5, 50/10, 90/15) on the timer screen
+- Hard mode allows at most 2 pauses per session
+- Background sounds during focus: white, pink or brown noise, generated on the device; they stop
+  on pause, on breaks, and when a call or another app takes the audio
+
+### Tasks and history
+- Tasks can be edited and linked to a subject; picking a task also picks its subject
+- Optional due dates; tasks are sorted by due date and overdue ones are highlighted
+- Manual sessions can be edited; timed sessions can change their subject
+
+### App
+- Theme choice in settings: system, light or dark
+- First launch asks for all timer permissions on one screen
+- Tablets and landscape: side navigation rail, two-pane timer, readable width for lists
+- Backups include task subjects, due dates, theme and sound (schema 3); older backups still import
+
 ## [1.5.0] - 2026-11-27
 
 ### Motivation

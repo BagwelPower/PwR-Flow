@@ -1,0 +1,1 @@
+1.6: ⏱️ duration presets (25/5, 50/10, 90/15), 🎧 white/pink/brown noise while focusing, editable tasks with subjects and due dates, editable sessions, light/dark theme choice, one-screen permission setup, at most 2 pauses in hard mode, and tablet/landscape layouts. Still fully offline.
