@@ -5,6 +5,7 @@ import app.pwrflow.data.db.FocusSessionEntity
 import app.pwrflow.data.db.SubjectEntity
 import app.pwrflow.data.db.TaskEntity
 import app.pwrflow.data.settings.AppSettings
+import app.pwrflow.domain.sound.FocusSound
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertTrue
 import org.junit.Test

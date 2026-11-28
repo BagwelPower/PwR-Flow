@@ -1,5 +1,6 @@
 package app.pwrflow.ui.timer
 
+import app.pwrflow.domain.sound.FocusSound
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
 import app.pwrflow.data.db.TaskEntity
@@ -72,6 +73,8 @@ data class TimerUiState(
     val game: GameUi = GameUi(),
     /** Pauses left in the running session (hard mode); null = unlimited. */
     val pausesLeft: Int? = null,
+    /** Background sound played during focus. */
+    val focusSound: FocusSound = FocusSound.NONE,
 ) {
     val progress: Float get() = if (totalMs <= 0) 0f else 1f - remainingMs.toFloat() / totalMs
 
@@ -161,6 +164,7 @@ class TimerViewModel(
             focusMinutes = settings.pomodoroMinutes,
             breakMinutes = settings.breakMinutes,
             hardMode = settings.hardMode,
+            focusSound = settings.focusSound,
             todaySec = completedToday +
                 (state?.takeIf { it.phase == Phase.FOCUS }?.activeElapsedMs(now)?.div(1000) ?: 0),
             dailyGoalMinutes = settings.dailyGoalMinutes,
@@ -239,6 +243,8 @@ class TimerViewModel(
     }
 
     fun setHardMode(enabled: Boolean) = viewModelScope.launch { settingsStore.setHardMode(enabled) }
+
+    fun setFocusSound(sound: FocusSound) = viewModelScope.launch { settingsStore.setFocusSound(sound) }
 
     /** One-tap duration presets such as 25/5 or 50/10. */
     fun applyPreset(focus: Int, breakMinutes: Int) = viewModelScope.launch {

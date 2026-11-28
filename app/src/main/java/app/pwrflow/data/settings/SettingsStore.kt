@@ -11,6 +11,7 @@ import androidx.datastore.preferences.core.longPreferencesKey
 import androidx.datastore.preferences.core.stringPreferencesKey
 import androidx.datastore.preferences.preferencesDataStore
 import app.pwrflow.domain.goal.BackupFrequency
+import app.pwrflow.domain.sound.FocusSound
 import app.pwrflow.domain.profile.StudyLevel
 import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.first
@@ -48,6 +49,8 @@ data class AppSettings(
     /** The last automatic backup attempt failed (e.g. folder removed or access revoked). */
     val autoBackupFailed: Boolean = false,
     val themeMode: ThemeMode = ThemeMode.SYSTEM,
+    /** Generated background sound played during focus. */
+    val focusSound: FocusSound = FocusSound.NONE,
 ) {
     companion object {
         const val DEFAULT_POMODORO_MINUTES = 25
@@ -100,6 +103,8 @@ class SettingsStore(context: Context) {
 
     suspend fun setCardShowSubjects(show: Boolean) = edit { it[CARD_SUBJECTS] = show }
 
+    suspend fun setFocusSound(sound: FocusSound) = edit { it[FOCUS_SOUND] = sound.name }
+
     suspend fun setThemeMode(mode: ThemeMode) = edit { it[THEME_MODE] = mode.name }
 
     suspend fun setStudyLevel(level: StudyLevel) = edit { it[STUDY_LEVEL] = level.name }
@@ -130,6 +135,7 @@ class SettingsStore(context: Context) {
             it[DAILY_GOAL] = s.dailyGoalMinutes.coerceIn(AppSettings.DAILY_GOAL_RANGE)
             it[CARD_SUBJECTS] = s.cardShowSubjects
             it[THEME_MODE] = s.themeMode.name
+            it[FOCUS_SOUND] = s.focusSound.name
             s.studyLevel?.let { level -> it[STUDY_LEVEL] = level.name }
         }
         setExam(s.examName, s.examDateEpochDay)
@@ -162,6 +168,7 @@ class SettingsStore(context: Context) {
         lastAutoBackupAt = this[LAST_AUTO_BACKUP],
         autoBackupFailed = this[AUTO_BACKUP_FAILED] ?: false,
         themeMode = ThemeMode.entries.firstOrNull { m -> m.name == this[THEME_MODE] } ?: ThemeMode.SYSTEM,
+        focusSound = FocusSound.entries.firstOrNull { f -> f.name == this[FOCUS_SOUND] } ?: FocusSound.NONE,
     )
 
     private companion object {
@@ -185,5 +192,6 @@ class SettingsStore(context: Context) {
         val LAST_AUTO_BACKUP = longPreferencesKey("last_auto_backup_at")
         val AUTO_BACKUP_FAILED = booleanPreferencesKey("auto_backup_failed")
         val THEME_MODE = stringPreferencesKey("theme_mode")
+        val FOCUS_SOUND = stringPreferencesKey("focus_sound")
     }
 }

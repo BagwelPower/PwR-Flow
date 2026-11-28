@@ -16,6 +16,9 @@ import kotlinx.coroutines.SupervisorJob
 import kotlinx.coroutines.cancel
 import kotlinx.coroutines.delay
 import kotlinx.coroutines.flow.collectLatest
+import kotlinx.coroutines.flow.combine
+import kotlinx.coroutines.flow.distinctUntilChanged
+import kotlinx.coroutines.withContext
 import kotlinx.coroutines.launch
 
 /**
@@ -26,6 +29,8 @@ import kotlinx.coroutines.launch
 class FocusTimerService : Service() {
     private val scope = CoroutineScope(SupervisorJob() + Dispatchers.Main.immediate)
     private var loop: Job? = null
+    private var soundJob: Job? = null
+    private val sound by lazy { FocusSoundPlayer(this) }
     /** Last posted notification, reused when startForeground is called again (e.g. pause action). */
     private var lastNotification: android.app.Notification? = null
 
@@ -45,6 +50,7 @@ class FocusTimerService : Service() {
             ACTION_RESUME -> scope.launch { container.timerController.resume() }
         }
         if (loop?.isActive != true) loop = scope.launch { runLoop() }
+        if (soundJob?.isActive != true) soundJob = scope.launch { runSound() }
         return START_STICKY
     }
 
@@ -87,7 +93,17 @@ class FocusTimerService : Service() {
         }
     }
 
+    /** Background sound only while focusing (not paused, not on a break). */
+    private suspend fun runSound() {
+        combine(container.timerController.state, container.settingsStore.settings) { state, settings ->
+            FocusSoundPlayer.soundFor(state, settings.focusSound)
+        }.distinctUntilChanged().collect { wanted ->
+            withContext(Dispatchers.Default) { sound.play(wanted) }
+        }
+    }
+
     override fun onDestroy() {
+        runCatching { sound.stop() }
         scope.cancel()
         super.onDestroy()
     }

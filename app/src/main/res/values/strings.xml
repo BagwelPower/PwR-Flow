@@ -473,4 +473,9 @@
     <string name="setup_permissions_text">PwR Flow\'un seans boyunca dikkatini dağıtan bildirimleri susturabilmesi ve sayacın yarıda kesilmemesi için şu izinler gerekiyor:</string>
     <string name="setup_permissions_privacy">Bu izinler sadece sayaç için kullanılır. Uygulama internete bağlanmaz, hiçbir veri telefonundan çıkmaz. İzinleri daha sonra Ayarlar → Cihaz kontrolü\'nden de verebilirsin.</string>
     <string name="setup_permissions_continue_anyway">Bu haliyle devam et</string>
+    <string name="focus_sound_title">Arka plan sesi</string>
+    <string name="focus_sound_none">Yok</string>
+    <string name="focus_sound_white">Beyaz gürültü</string>
+    <string name="focus_sound_pink">Pembe gürültü</string>
+    <string name="focus_sound_brown">Kahverengi gürültü</string>
 </resources>

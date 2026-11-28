@@ -470,4 +470,9 @@
     <string name="setup_permissions_text">So PwR Flow can silence distracting notifications during a session and the timer is never cut short, it needs:</string>
     <string name="setup_permissions_privacy">These are only used for the timer. The app never connects to the internet and no data leaves your phone. You can also grant them later in Settings → Device check.</string>
     <string name="setup_permissions_continue_anyway">Continue as is</string>
+    <string name="focus_sound_title">Background sound</string>
+    <string name="focus_sound_none">None</string>
+    <string name="focus_sound_white">White noise</string>
+    <string name="focus_sound_pink">Pink noise</string>
+    <string name="focus_sound_brown">Brown noise</string>
 </resources>

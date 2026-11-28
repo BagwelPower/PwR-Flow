@@ -13,6 +13,9 @@ import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.lazy.LazyRow
 import androidx.compose.foundation.lazy.items
 import androidx.compose.foundation.layout.Box
+import androidx.compose.foundation.layout.ExperimentalLayoutApi
+import androidx.compose.foundation.layout.FlowRow
+import app.pwrflow.domain.sound.FocusSound
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
@@ -174,6 +177,7 @@ fun TimerRoute() {
         onHardMode = vm::setHardMode,
         onSelectSubject = vm::selectSubject,
         onPreset = vm::applyPreset,
+        onSound = vm::setFocusSound,
     )
 
     if (showHardStopDialog) {
@@ -239,6 +243,7 @@ fun TimerScreen(
     onHardMode: (Boolean) -> Unit = {},
     onSelectSubject: (String?) -> Unit = {},
     onPreset: (Int, Int) -> Unit = { _, _ -> },
+    onSound: (FocusSound) -> Unit = {},
 ) {
     Column(
         modifier = Modifier
@@ -324,6 +329,7 @@ fun TimerScreen(
                     onChange = onBreakMinutes,
                 )
                 HardModeRow(enabled = state.hardMode, onChange = onHardMode)
+                SoundPicker(state.focusSound, onSound)
                 if (state.subjects.isNotEmpty()) {
                     SubjectPicker(state.subjects.map { it.id to it.name }, state.selectedSubjectId, onSelectSubject)
                 }
@@ -382,6 +388,10 @@ fun TimerScreen(
                             ),
                         )
                     }
+                }
+                if (state.phase == Phase.FOCUS) {
+                    Spacer(Modifier.height(12.dp))
+                    SoundPicker(state.focusSound, onSound)
                 }
             }
         }
@@ -505,6 +515,35 @@ private fun SubjectPicker(subjects: List<Pair<String, String>>, selectedId: Stri
             }
         }
     }
+}
+
+/** Background sound choice; changes apply immediately, even mid-session. */
+@OptIn(ExperimentalLayoutApi::class)
+@Composable
+private fun SoundPicker(selected: FocusSound, onSelect: (FocusSound) -> Unit) {
+    Column(Modifier.fillMaxWidth().padding(vertical = 4.dp)) {
+        Text(
+            stringResource(R.string.focus_sound_title),
+            style = MaterialTheme.typography.labelLarge,
+            color = MaterialTheme.colorScheme.onSurfaceVariant,
+        )
+        FlowRow(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+            FocusSound.entries.forEach { sound ->
+                FilterChip(
+                    selected = sound == selected,
+                    onClick = { onSelect(sound) },
+                    label = { Text(stringResource(sound.labelRes()), maxLines = 1) },
+                )
+            }
+        }
+    }
+}
+
+private fun FocusSound.labelRes() = when (this) {
+    FocusSound.NONE -> R.string.focus_sound_none
+    FocusSound.WHITE -> R.string.focus_sound_white
+    FocusSound.PINK -> R.string.focus_sound_pink
+    FocusSound.BROWN -> R.string.focus_sound_brown
 }
 
 private val PRESETS = listOf(25 to 5, 50 to 10, 90 to 15)
