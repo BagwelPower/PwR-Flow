@@ -113,4 +113,62 @@ class GamificationTest {
         assertEquals(StreakKeeper.MAX_HELD, state.freezes)
         assertFalse(state.frozenDays.isNotEmpty())
     }
+
+    @Test
+    fun weeklyQuestsAreStablePerWeekAndStartOnMonday() {
+        val monday = LocalDate.of(2026, 11, 23)
+        assertEquals(monday, WeeklyQuests.weekStart(today))
+        assertEquals(monday, WeeklyQuests.weekStart(monday))
+        assertEquals(monday, WeeklyQuests.weekStart(monday.plusDays(6)))
+        assertEquals(WeeklyQuests.forWeek(monday), WeeklyQuests.forWeek(monday))
+        val q = WeeklyQuests.forWeek(monday)
+        assertEquals(WeeklyQuests.PER_WEEK, q.size)
+        assertEquals(q.size, q.map { it.kind }.distinct().size)
+    }
+
+    @Test
+    fun weeklyProgressCountsOnlyThatWeek() {
+        val monday = LocalDate.of(2026, 11, 23)
+        val sessions = listOf(
+            s(monday.minusDays(1), 9, 120, "a"), // previous week
+            s(monday, 9, 60, "a"),
+            s(monday.plusDays(1), 9, 50, "b"),
+            s(monday.plusDays(2), 9, 20, "c"),
+        )
+        val focus = app.pwrflow.domain.stats.StatsCalculator.activeDays(sessions, zone)
+        val all = WeeklyQuestKind.entries.map { WeeklyQuest(it, 100) }
+        val week = sessions.drop(1)
+        val p = WeeklyQuests.progress(all, monday, week, focus).associate { it.quest.kind to it.progress }
+        assertEquals(2, p[WeeklyQuestKind.FOCUS_HOURS]) // 130 min
+        assertEquals(2, p[WeeklyQuestKind.ACTIVE_DAYS]) // the 20-min day does not count
+        assertEquals(3, p[WeeklyQuestKind.SESSIONS])
+        assertEquals(3, p[WeeklyQuestKind.SUBJECTS])
+        assertEquals(2, p[WeeklyQuestKind.LONG_SESSIONS])
+    }
+
+    @Test
+    fun finishedWeeklyQuestsAddXp() {
+        val monday = LocalDate.of(2026, 11, 23)
+        // Enough to finish any weekly quest: 7 days, 2 long sessions a day across 4 subjects.
+        val sessions = (0L until 7L).flatMap { d ->
+            listOf(s(monday.plusDays(d), 9, 60, "s${d % 4}"), s(monday.plusDays(d), 14, 60, "t${d % 4}"))
+        }
+        val end = monday.plusDays(6)
+        val summary = Gamification.summarize(sessions, 0, end, zone)
+        assertTrue(summary.weekQuests.all { it.done })
+        assertEquals(1, summary.weekDaysLeft)
+        val withoutWeekly = summary.level.totalXp - WeeklyQuests.PER_WEEK * XpRules.WEEKLY_QUEST_XP
+        val dailyOnly = (0L until 7L).sumOf { d ->
+            val day = monday.plusDays(d)
+            val ds = sessions.filter { java.time.Instant.ofEpochMilli(it.startTime).atZone(zone).toLocalDate() == day }
+            ds.sumOf { XpRules.forSession(it).toLong() } +
+                Quests.progress(Quests.forDay(day), ds, 7200, zone).count { it.done } * XpRules.QUEST_XP
+        }
+        assertEquals(dailyOnly, withoutWeekly)
+        // Weekly quests finished earlier in the week are not counted again in today's XP.
+        val endSessions = sessions.filter { java.time.Instant.ofEpochMilli(it.startTime).atZone(zone).toLocalDate() == end }
+        val endDaily = endSessions.sumOf { XpRules.forSession(it).toLong() } +
+            Quests.progress(Quests.forDay(end), endSessions, 7200, zone).count { it.done } * XpRules.QUEST_XP
+        assertEquals(endDaily, summary.todayXp)
+    }
 }

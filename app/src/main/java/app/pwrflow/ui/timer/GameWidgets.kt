@@ -57,6 +57,9 @@ import androidx.compose.ui.window.DialogProperties
 import app.pwrflow.R
 import app.pwrflow.domain.gamification.QuestKind
 import app.pwrflow.domain.gamification.QuestProgress
+import app.pwrflow.domain.gamification.WeeklyQuests
+import app.pwrflow.domain.gamification.WeeklyQuestKind
+import app.pwrflow.domain.gamification.WeeklyQuestProgress
 import app.pwrflow.domain.gamification.Quests
 import app.pwrflow.domain.gamification.XpRules
 import app.pwrflow.ui.stats.currentLocale
@@ -169,6 +172,11 @@ private fun QuestRow(q: QuestProgress) {
         QuestKind.TWO_SUBJECTS -> "📚" to stringResource(R.string.quest_two_subjects, q.quest.target)
         QuestKind.LONG_SESSION -> "💪" to stringResource(R.string.quest_long_session, Quests.LONG_SESSION_MINUTES)
     }
+    QuestLine(emoji, text, q.progress, q.quest.target, q.done, XpRules.QUEST_XP)
+}
+
+@Composable
+private fun QuestLine(emoji: String, text: String, progress: Int, target: Int, done: Boolean, xp: Int) {
     Row(verticalAlignment = Alignment.CenterVertically) {
         Text(emoji, fontSize = 22.sp)
         Spacer(Modifier.width(12.dp))
@@ -176,7 +184,7 @@ private fun QuestRow(q: QuestProgress) {
             Text(text, style = MaterialTheme.typography.bodyMedium)
             Spacer(Modifier.height(4.dp))
             LinearProgressIndicator(
-                progress = { q.progress.toFloat() / q.quest.target },
+                progress = { progress.toFloat() / target },
                 modifier = Modifier.fillMaxWidth().height(6.dp),
                 strokeCap = StrokeCap.Round,
                 gapSize = 0.dp,
@@ -184,10 +192,38 @@ private fun QuestRow(q: QuestProgress) {
             )
         }
         Spacer(Modifier.width(12.dp))
-        if (q.done) {
+        if (done) {
             Icon(Icons.Outlined.Check, contentDescription = stringResource(R.string.quest_done), tint = MaterialTheme.colorScheme.primary)
         } else {
-            Text("+${XpRules.QUEST_XP} XP", style = MaterialTheme.typography.labelMedium, color = MaterialTheme.colorScheme.onSurfaceVariant)
+            Text("+$xp XP", style = MaterialTheme.typography.labelMedium, color = MaterialTheme.colorScheme.onSurfaceVariant)
+        }
+    }
+}
+
+/** Monday-to-Sunday quests with a bigger reward. */
+@Composable
+fun WeeklyQuestsCard(quests: List<WeeklyQuestProgress>, daysLeft: Int) {
+    if (quests.isEmpty()) return
+    Card(colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.surfaceContainer)) {
+        Column(Modifier.fillMaxWidth().padding(16.dp), verticalArrangement = Arrangement.spacedBy(12.dp)) {
+            Row(verticalAlignment = Alignment.CenterVertically) {
+                Text(stringResource(R.string.weekly_quests_title), style = MaterialTheme.typography.titleSmall, modifier = Modifier.weight(1f))
+                Text(
+                    pluralStringResource(R.plurals.weekly_quests_days_left, daysLeft, daysLeft),
+                    style = MaterialTheme.typography.labelLarge,
+                    color = MaterialTheme.colorScheme.onSurfaceVariant,
+                )
+            }
+            quests.forEach { q ->
+                val (emoji, text) = when (q.quest.kind) {
+                    WeeklyQuestKind.FOCUS_HOURS -> "🏔️" to stringResource(R.string.weekly_quest_hours, q.quest.target)
+                    WeeklyQuestKind.ACTIVE_DAYS -> "📅" to stringResource(R.string.weekly_quest_days, q.quest.target, WeeklyQuests.ACTIVE_DAY_MINUTES)
+                    WeeklyQuestKind.SESSIONS -> "🍅" to stringResource(R.string.weekly_quest_sessions, q.quest.target)
+                    WeeklyQuestKind.SUBJECTS -> "📚" to stringResource(R.string.weekly_quest_subjects, q.quest.target)
+                    WeeklyQuestKind.LONG_SESSIONS -> "💪" to stringResource(R.string.weekly_quest_long, q.quest.target, Quests.LONG_SESSION_MINUTES)
+                }
+                QuestLine(emoji, text, q.progress, q.quest.target, q.done, XpRules.WEEKLY_QUEST_XP)
+            }
         }
     }
 }

@@ -5,6 +5,7 @@ import app.pwrflow.domain.gamification.Gamification
 import app.pwrflow.domain.gamification.LevelInfo
 import app.pwrflow.domain.gamification.Levels
 import app.pwrflow.domain.gamification.QuestProgress
+import app.pwrflow.domain.gamification.WeeklyQuestProgress
 import app.pwrflow.domain.gamification.StreakState
 import app.pwrflow.domain.gamification.XpRules
 import app.pwrflow.domain.stats.SessionRecord
@@ -40,6 +41,8 @@ data class GameUi(
     val freezes: Int = 0,
     val week: List<Pair<LocalDate, DayMark>> = emptyList(),
     val celebration: CelebrationInfo? = null,
+    val weekQuests: List<WeeklyQuestProgress> = emptyList(),
+    val weekDaysLeft: Int = 7,
 )
 
 object GameUiBuilder {
@@ -86,6 +89,9 @@ object GameUiBuilder {
                 questsDoneToday = summary.todayQuests.count { it.done },
             )
         }
-        return GameUi(summary.level, summary.todayXp, summary.todayQuests, streakDays, streak.freezes, week, celebration)
+        return GameUi(
+            summary.level, summary.todayXp, summary.todayQuests, streakDays, streak.freezes, week, celebration,
+            summary.weekQuests, summary.weekDaysLeft,
+        )
     }
 }

@@ -475,4 +475,14 @@
     <string name="focus_sound_white">White</string>
     <string name="focus_sound_pink">Pink</string>
     <string name="focus_sound_brown">Brown</string>
+    <string name="weekly_quests_title">This week\'s quests</string>
+    <plurals name="weekly_quests_days_left">
+        <item quantity="one">Last day</item>
+        <item quantity="other">%1$d days left</item>
+    </plurals>
+    <string name="weekly_quest_hours">Focus for %1$d hours this week</string>
+    <string name="weekly_quest_days">Study at least %2$d min on %1$d days</string>
+    <string name="weekly_quest_sessions">Complete %1$d sessions this week</string>
+    <string name="weekly_quest_subjects">Study %1$d different subjects this week</string>
+    <string name="weekly_quest_long">Complete %1$d sessions of at least %2$d min</string>
 </resources>

@@ -471,6 +471,8 @@ private fun ColumnScope.TimerControls(
         WeekStrip(state.game.week)
         Spacer(Modifier.height(16.dp))
         QuestsCard(state.game.quests, state.game.todayXp)
+        Spacer(Modifier.height(16.dp))
+        WeeklyQuestsCard(state.game.weekQuests, state.game.weekDaysLeft)
     }
 }
 
