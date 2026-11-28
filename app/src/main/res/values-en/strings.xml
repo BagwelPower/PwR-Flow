@@ -485,4 +485,8 @@
     <string name="weekly_quest_sessions">Complete %1$d sessions this week</string>
     <string name="weekly_quest_subjects">Study %1$d different subjects this week</string>
     <string name="weekly_quest_long">Complete %1$d sessions of at least %2$d min</string>
+    <string name="exams_series_total">Total</string>
+    <string name="exams_analysis_title">Subject analysis</string>
+    <string name="exams_analysis_weakest">Most room to improve</string>
+    <string name="exams_analysis_line">Avg %1$s · Best %2$s · %3$d exams</string>
 </resources>

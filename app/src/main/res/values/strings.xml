@@ -488,4 +488,8 @@
     <string name="weekly_quest_sessions">Bu hafta %1$d seans tamamla</string>
     <string name="weekly_quest_subjects">Bu hafta %1$d farklı derse çalış</string>
     <string name="weekly_quest_long">En az %2$d dk\'lık %1$d seans tamamla</string>
+    <string name="exams_series_total">Toplam</string>
+    <string name="exams_analysis_title">Ders analizi</string>
+    <string name="exams_analysis_weakest">En çok gelişme alanı</string>
+    <string name="exams_analysis_line">Ort. %1$s · En iyi %2$s · %3$d deneme</string>
 </resources>

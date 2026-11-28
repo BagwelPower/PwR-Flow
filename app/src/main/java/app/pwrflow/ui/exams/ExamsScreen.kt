@@ -11,6 +11,13 @@ import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.items
+import androidx.compose.foundation.layout.height
+import androidx.compose.foundation.lazy.LazyRow
+import androidx.compose.material3.LinearProgressIndicator
+import androidx.compose.ui.graphics.StrokeCap
+import app.pwrflow.domain.exam.ExamAnalysis
+import app.pwrflow.domain.exam.ExamPoint
+import app.pwrflow.domain.exam.SectionStats
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.outlined.Add
 import androidx.compose.material3.Card
@@ -87,6 +94,10 @@ fun ExamsScreen(exams: List<ExamResult>?, onEdit: (String?) -> Unit) {
             }
             if (selected != null && shown.isNotEmpty()) {
                 item(key = "chart-${selected.name}") { NetChartCard(selected, shown) }
+                val stats = ExamAnalysis.sections(selected, shown.map { it.toPoint() })
+                if (selected.sections.size > 1 && stats.isNotEmpty()) {
+                    item(key = "analysis-${selected.name}") { SectionAnalysisCard(stats) }
+                }
             }
             items(shown, key = { it.id }) { exam -> ExamCard(exam, onClick = { onEdit(exam.id) }) }
         }
@@ -104,34 +115,115 @@ private fun NetChartCard(type: ExamType, exams: List<ExamResult>) {
     val locale = currentLocale()
     val chronological = exams.sortedWith(compareBy<ExamResult> { it.date }.thenBy { it.createdAt })
     var selected by rememberSaveable(type) { mutableStateOf<Int?>(null) }
+    // null = total net, otherwise a section key.
+    var seriesKey by rememberSaveable(type) { mutableStateOf<String?>(null) }
     val dateFormat = DateTimeFormatter.ofPattern("d MMM", locale)
+    val points: List<Pair<ExamResult, Double>> = seriesKey?.let { key ->
+        val byPoint = chronological.associateBy { it.toPoint() }
+        ExamAnalysis.series(type, key, chronological.map { it.toPoint() }).map { (p, net) -> byPoint.getValue(p) to net }
+    } ?: chronological.map { it to it.totalNet }
+    val keysWithData = type.sections.map { it.key }.filter { k -> exams.any { e -> e.sections.any { it.key == k } } }
     Card(colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.surfaceContainer)) {
         Column(Modifier.fillMaxWidth().padding(16.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
-            Text(stringResource(R.string.exams_net_over_time, typeLabel(type)), style = MaterialTheme.typography.titleSmall)
-            val sel = selected?.takeIf { it in chronological.indices }
+            Text(
+                stringResource(R.string.exams_net_over_time, seriesKey?.let { stringResource(sectionLabel(it)) } ?: typeLabel(type)),
+                style = MaterialTheme.typography.titleSmall,
+            )
+            if (keysWithData.size > 1) {
+                LazyRow(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+                    item {
+                        FilterChip(
+                            selected = seriesKey == null,
+                            onClick = { seriesKey = null; selected = null },
+                            label = { Text(stringResource(R.string.exams_series_total)) },
+                        )
+                    }
+                    items(keysWithData) { key ->
+                        FilterChip(
+                            selected = seriesKey == key,
+                            onClick = { seriesKey = key; selected = null },
+                            label = { Text(stringResource(sectionLabel(key)), maxLines = 1) },
+                        )
+                    }
+                }
+            }
+            val sel = selected?.takeIf { it in points.indices }
             Text(
                 sel?.let { i ->
-                    val e = chronological[i]
-                    "${e.name} · ${dateFormat.format(e.date)} · ${stringResource(R.string.exams_net_value, formatNet(e.totalNet))}"
+                    val (e, net) = points[i]
+                    "${e.name} · ${dateFormat.format(e.date)} · ${stringResource(R.string.exams_net_value, formatNet(net))}"
                 } ?: stringResource(R.string.stats_tap_hint),
                 style = MaterialTheme.typography.bodySmall,
                 color = MaterialTheme.colorScheme.onSurfaceVariant,
             )
-            val labelEvery = (chronological.size / 5).coerceAtLeast(1)
+            val labelEvery = (points.size / 5).coerceAtLeast(1)
             LineChart(
-                values = chronological.map { it.totalNet },
+                values = points.map { it.second },
                 lineColor = MaterialTheme.colorScheme.primary,
                 surfaceColor = MaterialTheme.colorScheme.surfaceContainer,
                 gridColor = MaterialTheme.colorScheme.outline.copy(alpha = 0.35f),
                 textColor = MaterialTheme.colorScheme.onSurfaceVariant,
                 maxLabel = { formatNet(it) },
-                axisLabel = { i -> if (i % labelEvery == 0 || i == chronological.lastIndex) dateFormat.format(chronological[i].date) else null },
+                axisLabel = { i -> if (i % labelEvery == 0 || i == points.lastIndex) dateFormat.format(points[i].first.date) else null },
                 selectedIndex = sel,
                 onSelect = { selected = it },
             )
         }
     }
 }
+
+/** Per-section summary: last net, change since the previous exam, average and best; flags the weakest. */
+@Composable
+private fun SectionAnalysisCard(stats: List<SectionStats>) {
+    val weakest = ExamAnalysis.weakest(stats)?.key
+    Card(colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.surfaceContainer)) {
+        Column(Modifier.fillMaxWidth().padding(16.dp), verticalArrangement = Arrangement.spacedBy(12.dp)) {
+            Text(stringResource(R.string.exams_analysis_title), style = MaterialTheme.typography.titleSmall)
+            stats.forEach { s ->
+                Column(verticalArrangement = Arrangement.spacedBy(4.dp)) {
+                    Row(verticalAlignment = Alignment.CenterVertically) {
+                        Column(Modifier.weight(1f)) {
+                            Text(stringResource(sectionLabel(s.key)), style = MaterialTheme.typography.bodyMedium, maxLines = 2)
+                            if (s.key == weakest) {
+                                Text(
+                                    stringResource(R.string.exams_analysis_weakest),
+                                    style = MaterialTheme.typography.labelMedium,
+                                    color = MaterialTheme.colorScheme.error,
+                                )
+                            }
+                        }
+                        s.change?.takeIf { kotlin.math.abs(it) >= 0.01 }?.let { change ->
+                            val up = change > 0
+                            Text(
+                                (if (up) "▲ +" else "▼ ") + formatNet(change),
+                                style = MaterialTheme.typography.labelLarge,
+                                color = if (up) MaterialTheme.colorScheme.primary else MaterialTheme.colorScheme.error,
+                                modifier = Modifier.padding(end = 12.dp),
+                            )
+                        }
+                        Text(formatNet(s.last), fontSize = 22.sp, fontWeight = FontWeight.Bold)
+                        Text("/${s.questionCount}", style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
+                    }
+                    LinearProgressIndicator(
+                        progress = { (s.last / s.questionCount).toFloat().coerceIn(0f, 1f) },
+                        modifier = Modifier.fillMaxWidth().height(6.dp),
+                        strokeCap = StrokeCap.Round,
+                        gapSize = 0.dp,
+                        drawStopIndicator = {},
+                        color = if (s.key == weakest) MaterialTheme.colorScheme.error else MaterialTheme.colorScheme.primary,
+                    )
+                    Text(
+                        stringResource(R.string.exams_analysis_line, formatNet(s.average), formatNet(s.best), s.count),
+                        style = MaterialTheme.typography.bodySmall,
+                        color = MaterialTheme.colorScheme.onSurfaceVariant,
+                    )
+                }
+            }
+        }
+    }
+}
+
+private fun ExamResult.toPoint() = ExamPoint(date, createdAt, sections)
 
 @Composable
 private fun ExamCard(exam: ExamResult, onClick: () -> Unit) {
