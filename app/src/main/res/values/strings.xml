@@ -492,4 +492,8 @@
     <string name="exams_analysis_title">Ders analizi</string>
     <string name="exams_analysis_weakest">En çok gelişme alanı</string>
     <string name="exams_analysis_line">Ort. %1$s · En iyi %2$s · %3$d deneme</string>
+    <string name="tasks_repeat">Tekrar</string>
+    <string name="tasks_repeat_none">Tek sefer</string>
+    <string name="tasks_repeat_daily">Her gün</string>
+    <string name="tasks_repeat_weekly">Her hafta</string>
 </resources>

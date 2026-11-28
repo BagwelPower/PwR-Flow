@@ -35,4 +35,18 @@ class TaskRepeatTest {
         assertTrue(TaskRepeat.parse("HOURLY") == TaskRepeat.NONE)
         assertTrue(TaskRepeat.parse(null) == TaskRepeat.NONE)
     }
+
+    @Test
+    fun forTodayReopensYesterdaysDailyTaskAndSortsDoneLast() {
+        val tasks = listOf(
+            app.pwrflow.data.db.TaskEntity("done", "A", true, 3, 3),
+            app.pwrflow.data.db.TaskEntity("daily-old", "B", false, 2, 2, repeat = "DAILY", lastDoneEpochDay = thursday.minusDays(1).toEpochDay()),
+            app.pwrflow.data.db.TaskEntity("daily-today", "C", false, 1, 1, repeat = "DAILY", lastDoneEpochDay = thursday.toEpochDay()),
+            app.pwrflow.data.db.TaskEntity("open", "D", false, 0, 0),
+        )
+        val shown = TaskSchedule.forToday(tasks, thursday)
+        assertTrue(shown.first { it.id == "daily-today" }.done)
+        assertFalse(shown.first { it.id == "daily-old" }.done)
+        assertTrue(shown.takeWhile { !it.done }.map { it.id }.toSet() == setOf("daily-old", "open"))
+    }
 }

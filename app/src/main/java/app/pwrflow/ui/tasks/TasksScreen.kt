@@ -50,6 +50,7 @@ import androidx.lifecycle.viewmodel.compose.viewModel
 import androidx.lifecycle.viewmodel.initializer
 import androidx.lifecycle.viewmodel.viewModelFactory
 import app.pwrflow.R
+import app.pwrflow.domain.goal.TaskRepeat
 import app.pwrflow.data.db.TaskEntity
 import app.pwrflow.data.repo.TaskRepository
 import app.pwrflow.ui.appContainer
@@ -94,8 +95,8 @@ fun TasksRoute() {
         TaskEditDialog(
             task = task,
             subjects = state.subjects,
-            onSave = { title, subject, due ->
-                vm.edit(task.id, title, subject, due)
+            onSave = { title, subject, due, repeat ->
+                vm.edit(task.id, title, subject, due, repeat)
                 editing = null
             },
             onDismiss = { editing = null },
@@ -105,14 +106,16 @@ fun TasksRoute() {
 
 /** "Matematik · Yarın" line under a task, or null when there is nothing to show. */
 private fun taskDetails(task: TaskEntity, names: Map<String, String>): (@Composable () -> Unit)? {
-    if (task.subjectId == null && task.dueDateEpochDay == null) return null
+    val repeat = TaskRepeat.parse(task.repeat)
+    if (task.subjectId == null && task.dueDateEpochDay == null && repeat == TaskRepeat.NONE) return null
     return {
         val today = LocalDate.now()
         val due = task.dueDateEpochDay?.let { dueStatus(LocalDate.ofEpochDay(it), today) }
         val dueText = due?.let { dueLabel(it) }
         val subject = task.subjectId?.let { names[it] }
+        val repeatText = if (repeat != TaskRepeat.NONE) "🔁 " + stringResource(repeatLabel(repeat)) else null
         Text(
-            listOfNotNull(subject, dueText).joinToString(" · "),
+            listOfNotNull(subject, repeatText, dueText).joinToString(" · "),
             color = if (due is DueStatus.Overdue && !task.done) MaterialTheme.colorScheme.error else MaterialTheme.colorScheme.onSurfaceVariant,
         )
     }

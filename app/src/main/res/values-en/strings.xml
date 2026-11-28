@@ -489,4 +489,8 @@
     <string name="exams_analysis_title">Subject analysis</string>
     <string name="exams_analysis_weakest">Most room to improve</string>
     <string name="exams_analysis_line">Avg %1$s · Best %2$s · %3$d exams</string>
+    <string name="tasks_repeat">Repeat</string>
+    <string name="tasks_repeat_none">Once</string>
+    <string name="tasks_repeat_daily">Every day</string>
+    <string name="tasks_repeat_weekly">Every week</string>
 </resources>

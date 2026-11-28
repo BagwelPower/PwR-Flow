@@ -1,13 +1,18 @@
 package app.pwrflow.ui.tasks
 
+import androidx.annotation.StringRes
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.ExperimentalLayoutApi
+import androidx.compose.foundation.layout.FlowRow
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.material3.AlertDialog
 import androidx.compose.material3.DatePicker
 import androidx.compose.material3.DatePickerDialog
 import androidx.compose.material3.ExperimentalMaterial3Api
+import androidx.compose.material3.FilterChip
+import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.OutlinedButton
 import androidx.compose.material3.OutlinedTextField
 import androidx.compose.material3.Text
@@ -25,6 +30,7 @@ import app.pwrflow.R
 import app.pwrflow.data.db.SubjectEntity
 import app.pwrflow.data.db.TaskEntity
 import app.pwrflow.data.repo.TaskRepository
+import app.pwrflow.domain.goal.TaskRepeat
 import app.pwrflow.ui.components.SubjectDropdown
 import app.pwrflow.ui.stats.currentLocale
 import java.time.LocalDate
@@ -32,17 +38,18 @@ import java.time.format.DateTimeFormatter
 
 private const val DAY_MS = 86_400_000L
 
-@OptIn(ExperimentalMaterial3Api::class)
+@OptIn(ExperimentalMaterial3Api::class, ExperimentalLayoutApi::class)
 @Composable
 fun TaskEditDialog(
     task: TaskEntity,
     subjects: List<SubjectEntity>,
-    onSave: (title: String, subjectId: String?, due: Long?) -> Unit,
+    onSave: (title: String, subjectId: String?, due: Long?, repeat: TaskRepeat) -> Unit,
     onDismiss: () -> Unit,
 ) {
     var title by rememberSaveable(task.id) { mutableStateOf(task.title) }
     var subjectId by rememberSaveable(task.id) { mutableStateOf(task.subjectId) }
     var due by rememberSaveable(task.id) { mutableStateOf(task.dueDateEpochDay) }
+    var repeat by rememberSaveable(task.id) { mutableStateOf(TaskRepeat.parse(task.repeat)) }
     var picking by rememberSaveable { mutableStateOf(false) }
     val locale = currentLocale()
 
@@ -74,7 +81,18 @@ fun TaskEditDialog(
                     modifier = Modifier.fillMaxWidth(),
                 )
                 if (subjects.isNotEmpty()) SubjectDropdown(subjects, subjectId) { subjectId = it }
-                Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+                Text(stringResource(R.string.tasks_repeat), style = MaterialTheme.typography.labelLarge)
+                FlowRow(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+                    TaskRepeat.entries.forEach { r ->
+                        FilterChip(
+                            selected = repeat == r,
+                            onClick = { repeat = r },
+                            label = { Text(stringResource(repeatLabel(r)), maxLines = 1) },
+                        )
+                    }
+                }
+                // Recurring tasks come back on their own, so they have no due date.
+                if (repeat == TaskRepeat.NONE) Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
                     OutlinedButton(onClick = { picking = true }, modifier = Modifier.weight(1f)) {
                         Text(
                             due?.let { stringResource(R.string.tasks_due_on, DateTimeFormatter.ofPattern("d MMM yyyy", locale).format(LocalDate.ofEpochDay(it))) }
@@ -87,8 +105,15 @@ fun TaskEditDialog(
             }
         },
         confirmButton = {
-            TextButton(onClick = { onSave(title, subjectId, due) }, enabled = title.isNotBlank()) { Text(stringResource(R.string.save)) }
+            TextButton(onClick = { onSave(title, subjectId, due.takeIf { repeat == TaskRepeat.NONE }, repeat) }, enabled = title.isNotBlank()) { Text(stringResource(R.string.save)) }
         },
         dismissButton = { TextButton(onClick = onDismiss) { Text(stringResource(R.string.cancel)) } },
     )
+}
+
+@StringRes
+fun repeatLabel(repeat: TaskRepeat): Int = when (repeat) {
+    TaskRepeat.NONE -> R.string.tasks_repeat_none
+    TaskRepeat.DAILY -> R.string.tasks_repeat_daily
+    TaskRepeat.WEEKLY -> R.string.tasks_repeat_weekly
 }

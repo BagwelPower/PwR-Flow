@@ -1,5 +1,6 @@
 package app.pwrflow.ui.timer
 
+import app.pwrflow.domain.goal.TaskSchedule
 import app.pwrflow.domain.sound.FocusSound
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
@@ -158,7 +159,7 @@ class TimerViewModel(
         val zoneId = zone()
         val today = Instant.ofEpochMilli(now).atZone(zoneId).toLocalDate()
         val tasks = sel.tasks
-        val pending = tasks.filter { !it.done }
+        val pending = TaskSchedule.forToday(tasks, today).filter { !it.done }
         val validSelection = sel.selectedTask?.takeIf { id -> pending.any { it.id == id } }
         val base = TimerUiState(
             focusMinutes = settings.pomodoroMinutes,
