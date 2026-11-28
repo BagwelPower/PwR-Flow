@@ -413,4 +413,19 @@
         <item quantity="one">🔥 %1$d günlük serin tehlikede! Bugün kısa bir seansla koru.</item>
         <item quantity="other">🔥 %1$d günlük serin tehlikede! Bugün kısa bir seansla koru.</item>
     </plurals>
+
+    <!-- Automatic backup -->
+    <string name="auto_backup_title">Otomatik yedek</string>
+    <string name="auto_backup_desc">Seçtiğin klasöre düzenli olarak yedek alınır ve son 5 yedek tutulur. Google Drive gibi bir bulut uygulamasının klasörünü seçersen yedeklerin telefon kaybolsa bile güvende olur. PwR Flow internete bağlanmaz; yükleme işini o uygulama yapar.</string>
+    <string name="auto_backup_pick_folder">Klasör seç</string>
+    <string name="auto_backup_folder">Klasör: %1$s</string>
+    <string name="auto_backup_daily">Her gün</string>
+    <string name="auto_backup_weekly">Her hafta</string>
+    <string name="auto_backup_status_last">%1$s · son yedek %2$s</string>
+    <string name="auto_backup_status_failed">Son yedek alınamadı. Klasörü yeniden seç.</string>
+    <string name="auto_backup_now">Şimdi yedekle</string>
+    <string name="auto_backup_turn_off">Kapat</string>
+    <string name="auto_backup_done">Yedek alındı</string>
+    <string name="auto_backup_failed_title">Otomatik yedek alınamadı</string>
+    <string name="auto_backup_failed_text">Yedek klasörüne erişilemiyor. Ayarlar → Otomatik yedek bölümünden klasörü yeniden seç.</string>
 </resources>

@@ -19,6 +19,7 @@ import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.outlined.Alarm
+import androidx.compose.material.icons.outlined.Backup
 import androidx.compose.material.icons.outlined.Badge
 import androidx.compose.material.icons.outlined.BatteryChargingFull
 import androidx.compose.material.icons.outlined.CheckCircle
@@ -101,6 +102,7 @@ fun SettingsRoute(onOpen: (String) -> Unit = {}) {
     val vm: SettingsViewModel = viewModel(
         factory = viewModelFactory { initializer { SettingsViewModel(container.backupManager) } },
     )
+    val autoBackupScope = rememberCoroutineScope()
     val busy by vm.busy.collectAsStateWithLifecycle()
     val message by vm.message.collectAsStateWithLifecycle()
     val snackbar = remember { SnackbarHostState() }
@@ -122,6 +124,22 @@ fun SettingsRoute(onOpen: (String) -> Unit = {}) {
         refresh++
     }
     var confirmImport by rememberSaveable { mutableStateOf(false) }
+    var autoBackupOpen by rememberSaveable { mutableStateOf(false) }
+    val autoBackupDone = stringResource(R.string.auto_backup_done)
+    val autoBackupFail = stringResource(R.string.auto_backup_status_failed)
+    val treeLauncher = rememberLauncherForActivityResult(ActivityResultContracts.OpenDocumentTree()) { uri ->
+        if (uri != null) {
+            val flags = Intent.FLAG_GRANT_READ_URI_PERMISSION or Intent.FLAG_GRANT_WRITE_URI_PERMISSION
+            runCatching { context.contentResolver.takePersistableUriPermission(uri, flags) }
+            autoBackupScope.launch {
+                container.settingsStore.setAutoBackup(uri.toString(), container.settingsStore.current().autoBackupFrequency)
+                container.autoBackup.schedule()
+                // First backup right away so the user sees it working.
+                val ok = container.autoBackup.runIfDue(force = true)
+                snackbar.showSnackbar(if (ok == true) autoBackupDone else autoBackupFail)
+            }
+        }
+    }
     val settings by container.settingsStore.settings.collectAsStateWithLifecycle(initialValue = null)
     var dialog by rememberSaveable { mutableStateOf<StudyDialog?>(null) }
     val scope = rememberCoroutineScope()
@@ -276,6 +294,17 @@ fun SettingsRoute(onOpen: (String) -> Unit = {}) {
                 modifier = Modifier.clickableRow(enabled = !busy) { exportLauncher.launch(vm.suggestedFileName()) },
             )
             ListItem(
+                headlineContent = { Text(stringResource(R.string.auto_backup_title)) },
+                supportingContent = {
+                    Text(
+                        settings?.let { autoBackupSummary(it) }.orEmpty(),
+                        color = if (settings?.autoBackupFailed == true) MaterialTheme.colorScheme.error else MaterialTheme.colorScheme.onSurfaceVariant,
+                    )
+                },
+                leadingContent = { Icon(Icons.Outlined.Backup, null) },
+                modifier = Modifier.clickableRow(enabled = !busy) { autoBackupOpen = true },
+            )
+            ListItem(
                 headlineContent = { Text(stringResource(R.string.backup_import)) },
                 supportingContent = { Text(stringResource(R.string.backup_import_desc)) },
                 leadingContent = { Icon(Icons.Outlined.FileDownload, null) },
@@ -335,6 +364,38 @@ fun SettingsRoute(onOpen: (String) -> Unit = {}) {
             }, onDismiss = { dialog = null })
         }
         null -> Unit
+    }
+
+    val currentSettings = settings
+    if (autoBackupOpen && currentSettings != null) {
+        AutoBackupDialog(
+            settings = currentSettings,
+            onPickFolder = { treeLauncher.launch(null) },
+            onFrequency = { f ->
+                autoBackupScope.launch { container.settingsStore.setAutoBackup(currentSettings.autoBackupUri, f) }
+            },
+            onBackupNow = {
+                autoBackupScope.launch {
+                    val ok = container.autoBackup.runIfDue(force = true)
+                    snackbar.showSnackbar(if (ok == true) autoBackupDone else autoBackupFail)
+                }
+            },
+            onTurnOff = {
+                autoBackupOpen = false
+                autoBackupScope.launch {
+                    currentSettings.autoBackupUri?.let { uri ->
+                        runCatching {
+                            context.contentResolver.releasePersistableUriPermission(
+                                Uri.parse(uri), Intent.FLAG_GRANT_READ_URI_PERMISSION or Intent.FLAG_GRANT_WRITE_URI_PERMISSION,
+                            )
+                        }
+                    }
+                    container.settingsStore.setAutoBackup(null, currentSettings.autoBackupFrequency)
+                    container.autoBackup.schedule()
+                }
+            },
+            onDismiss = { autoBackupOpen = false },
+        )
     }
 
     if (confirmImport) {

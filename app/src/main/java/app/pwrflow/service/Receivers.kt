@@ -39,6 +39,7 @@ class SystemEventReceiver : BroadcastReceiver() {
                 runAsync {
                     container.timerController.restore()
                     container.reminderScheduler.sync()
+                    container.autoBackup.schedule()
                 }
             }
         }

@@ -410,4 +410,19 @@
         <item quantity="one">🔥 Your %1$d-day streak is at risk! Keep it alive with a short session today.</item>
         <item quantity="other">🔥 Your %1$d-day streak is at risk! Keep it alive with a short session today.</item>
     </plurals>
+
+    <!-- Automatic backup -->
+    <string name="auto_backup_title">Automatic backup</string>
+    <string name="auto_backup_desc">A backup is saved regularly into the folder you choose, keeping the last 5. Pick a folder of a cloud app such as Google Drive and your backups stay safe even if you lose your phone. PwR Flow never connects to the internet; that app does the uploading.</string>
+    <string name="auto_backup_pick_folder">Choose folder</string>
+    <string name="auto_backup_folder">Folder: %1$s</string>
+    <string name="auto_backup_daily">Every day</string>
+    <string name="auto_backup_weekly">Every week</string>
+    <string name="auto_backup_status_last">%1$s · last backup %2$s</string>
+    <string name="auto_backup_status_failed">The last backup failed. Choose the folder again.</string>
+    <string name="auto_backup_now">Back up now</string>
+    <string name="auto_backup_turn_off">Turn off</string>
+    <string name="auto_backup_done">Backup saved</string>
+    <string name="auto_backup_failed_title">Automatic backup failed</string>
+    <string name="auto_backup_failed_text">The backup folder cannot be reached. Choose it again in Settings → Automatic backup.</string>
 </resources>

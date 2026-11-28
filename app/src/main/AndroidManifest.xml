@@ -92,6 +92,10 @@
         </service>
 
         <receiver
+            android:name=".service.AutoBackupReceiver"
+            android:exported="false" />
+
+        <receiver
             android:name=".service.ReminderReceiver"
             android:exported="false" />
 

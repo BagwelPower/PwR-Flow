@@ -48,6 +48,8 @@ class MainActivity : ComponentActivity() {
             container.timerController.restore()
             container.streakStore.reconcile()
             container.reminderScheduler.sync()
+            container.autoBackup.schedule()
+            container.autoBackup.runIfDue() // catch up if the nightly run was missed
             ExternalSurfaces.refresh(this@MainActivity)
         }
     }

@@ -10,6 +10,7 @@ import androidx.datastore.preferences.core.intPreferencesKey
 import androidx.datastore.preferences.core.longPreferencesKey
 import androidx.datastore.preferences.core.stringPreferencesKey
 import androidx.datastore.preferences.preferencesDataStore
+import app.pwrflow.domain.goal.BackupFrequency
 import app.pwrflow.domain.profile.StudyLevel
 import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.first
@@ -40,6 +41,12 @@ data class AppSettings(
     val cardShowSubjects: Boolean = true,
     /** Class level / target exam; null until the user picked one (first-launch question). */
     val studyLevel: StudyLevel? = null,
+    /** Automatic backup folder (SAF tree URI); device-local, never written into backups. */
+    val autoBackupUri: String? = null,
+    val autoBackupFrequency: BackupFrequency = BackupFrequency.WEEKLY,
+    val lastAutoBackupAt: Long? = null,
+    /** The last automatic backup attempt failed (e.g. folder removed or access revoked). */
+    val autoBackupFailed: Boolean = false,
 ) {
     companion object {
         const val DEFAULT_POMODORO_MINUTES = 25
@@ -92,6 +99,19 @@ class SettingsStore(context: Context) {
 
     suspend fun setStudyLevel(level: StudyLevel) = edit { it[STUDY_LEVEL] = level.name }
 
+    suspend fun setAutoBackup(uri: String?, frequency: BackupFrequency) = edit {
+        // A new (or no) folder starts fresh, so the first backup into it happens right away.
+        if (it[AUTO_BACKUP_URI] != uri) it.remove(LAST_AUTO_BACKUP)
+        if (uri == null) it.remove(AUTO_BACKUP_URI) else it[AUTO_BACKUP_URI] = uri
+        it[AUTO_BACKUP_FREQUENCY] = frequency.name
+        it[AUTO_BACKUP_FAILED] = false
+    }
+
+    suspend fun setAutoBackupResult(success: Boolean, at: Long) = edit {
+        if (success) it[LAST_AUTO_BACKUP] = at
+        it[AUTO_BACKUP_FAILED] = !success
+    }
+
     @VisibleForTesting
     suspend fun clearStudyLevel() = edit { it.remove(STUDY_LEVEL) }
 
@@ -131,6 +151,10 @@ class SettingsStore(context: Context) {
         reminderMinuteOfDay = this[REMINDER_MINUTE] ?: AppSettings.DEFAULT_REMINDER_MINUTE,
         cardShowSubjects = this[CARD_SUBJECTS] ?: true,
         studyLevel = StudyLevel.parse(this[STUDY_LEVEL]),
+        autoBackupUri = this[AUTO_BACKUP_URI],
+        autoBackupFrequency = BackupFrequency.entries.firstOrNull { f -> f.name == this[AUTO_BACKUP_FREQUENCY] } ?: BackupFrequency.WEEKLY,
+        lastAutoBackupAt = this[LAST_AUTO_BACKUP],
+        autoBackupFailed = this[AUTO_BACKUP_FAILED] ?: false,
     )
 
     private companion object {
@@ -149,5 +173,9 @@ class SettingsStore(context: Context) {
         val REMINDER_MINUTE = intPreferencesKey("reminder_minute_of_day")
         val CARD_SUBJECTS = booleanPreferencesKey("card_show_subjects")
         val STUDY_LEVEL = stringPreferencesKey("study_level")
+        val AUTO_BACKUP_URI = stringPreferencesKey("auto_backup_uri")
+        val AUTO_BACKUP_FREQUENCY = stringPreferencesKey("auto_backup_frequency")
+        val LAST_AUTO_BACKUP = longPreferencesKey("last_auto_backup_at")
+        val AUTO_BACKUP_FAILED = booleanPreferencesKey("auto_backup_failed")
     }
 }
