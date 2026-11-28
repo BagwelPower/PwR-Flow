@@ -464,4 +464,10 @@
     <string name="theme_system">Same as phone</string>
     <string name="theme_light">Light</string>
     <string name="theme_dark">Dark</string>
+
+    <!-- First-launch permissions -->
+    <string name="setup_permissions_title">A few permissions 🔔</string>
+    <string name="setup_permissions_text">So PwR Flow can silence distracting notifications during a session and the timer is never cut short, it needs:</string>
+    <string name="setup_permissions_privacy">These are only used for the timer. The app never connects to the internet and no data leaves your phone. You can also grant them later in Settings → Device check.</string>
+    <string name="setup_permissions_continue_anyway">Continue as is</string>
 </resources>

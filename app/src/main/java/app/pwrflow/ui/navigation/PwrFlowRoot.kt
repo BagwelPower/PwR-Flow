@@ -23,6 +23,7 @@ import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.runtime.setValue
 import kotlinx.coroutines.launch
 import app.pwrflow.ui.profile.OnboardingScreen
+import app.pwrflow.ui.profile.PermissionsSetupRoute
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.compose.ui.res.stringResource
@@ -71,19 +72,34 @@ fun PwrFlowRoot() {
     val container = appContainer()
     val scope = rememberCoroutineScope()
     // null = not decided yet (avoids flashing the onboarding for existing users).
-    var onboarding by remember { mutableStateOf<Boolean?>(null) }
-    LaunchedEffect(Unit) { onboarding = container.profileManager.needsOnboarding() }
-    if (onboarding == true) {
-        OnboardingScreen(onDone = { level ->
-            scope.launch {
-                container.profileManager.setLevel(level)
-                onboarding = false
-            }
-        })
-        return
+    var step by remember { mutableStateOf<SetupStep?>(null) }
+    LaunchedEffect(Unit) { step = if (container.profileManager.needsOnboarding()) SetupStep.LEVEL else SetupStep.DONE }
+    when (step) {
+        SetupStep.LEVEL -> {
+            OnboardingScreen(onDone = { level ->
+                scope.launch {
+                    container.profileManager.setLevel(level)
+                    step = SetupStep.PERMISSIONS
+                }
+            })
+            return
+        }
+        SetupStep.PERMISSIONS -> {
+            PermissionsSetupRoute(onDone = {
+                scope.launch {
+                    // Battery optimization was covered here; do not ask again with the separate dialog.
+                    container.settingsStore.setBatteryPromptShown()
+                    step = SetupStep.DONE
+                }
+            })
+            return
+        }
+        else -> Unit
     }
-    MainScaffold(showBatteryPrompt = onboarding == false)
+    MainScaffold(showBatteryPrompt = step == SetupStep.DONE)
 }
+
+private enum class SetupStep { LEVEL, PERMISSIONS, DONE }
 
 @Composable
 private fun MainScaffold(showBatteryPrompt: Boolean) {

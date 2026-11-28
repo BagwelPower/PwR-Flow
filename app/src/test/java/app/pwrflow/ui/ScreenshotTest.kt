@@ -370,6 +370,19 @@ class ScreenshotTest {
     }
 
     @Test
+    @Config(qualifiers = "tr-w400dp-h900dp-xhdpi")
+    fun permissionsSetupTurkish() = snap("setup_permissions_tr") {
+        app.pwrflow.ui.profile.PermissionsSetupScreen(
+            listOf(
+                app.pwrflow.ui.devicecheck.Check(app.pwrflow.R.string.settings_notifications, app.pwrflow.R.string.settings_notifications_desc, true, true, null),
+                app.pwrflow.ui.devicecheck.Check(app.pwrflow.R.string.settings_dnd, app.pwrflow.R.string.settings_dnd_desc, false, true) {},
+                app.pwrflow.ui.devicecheck.Check(app.pwrflow.R.string.settings_battery, app.pwrflow.R.string.settings_battery_desc, false, true) {},
+            ),
+            onDone = {},
+        )
+    }
+
+    @Test
     fun timerIdleHardMode() = snap("timer_idle_hard_mode") {
         TimerScreen(
             TimerUiState(remainingMs = 50 * 60_000L, totalMs = 50 * 60_000L, focusMinutes = 50, hardMode = true),

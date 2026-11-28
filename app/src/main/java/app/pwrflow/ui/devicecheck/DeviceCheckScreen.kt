@@ -62,24 +62,26 @@ private fun exactAlarms(context: Context) = Build.VERSION.SDK_INT < Build.VERSIO
  * One place to check that the phone lets PwR Flow do its job, plus a 1-minute test session that
  * runs the real flow (DND, notification countdown, end alarm) without being recorded.
  */
+/**
+ * Permission checks shared by the device check screen and first-launch setup. Re-evaluated whenever
+ * the screen resumes (e.g. after returning from a system settings page).
+ */
 @Composable
-fun DeviceCheckRoute(onBack: () -> Unit, onTestStarted: () -> Unit) {
+fun rememberDeviceChecks(): List<Check> {
     val context = LocalContext.current
     val container = appContainer()
-    val scope = rememberCoroutineScope()
     var refresh by remember { mutableIntStateOf(0) }
     LifecycleResumeEffect(Unit) {
         refresh++
         onPauseOrDispose {}
     }
-    val timerState by container.timerStore.state.collectAsStateWithLifecycle(initialValue = null)
     val notificationLauncher = rememberLauncherForActivityResult(ActivityResultContracts.RequestPermission()) { refresh++ }
 
     fun open(intent: Intent) {
         runCatching { context.startActivity(intent.addFlags(Intent.FLAG_ACTIVITY_NEW_TASK)) }
     }
 
-    val checks = remember(refresh) {
+    return remember(refresh) {
         listOf(
             Check(
                 R.string.settings_notifications, R.string.settings_notifications_desc, canNotify(context), true,
@@ -104,6 +106,19 @@ fun DeviceCheckRoute(onBack: () -> Unit, onTestStarted: () -> Unit) {
                 },
             ),
         )
+    }
+}
+
+@Composable
+fun DeviceCheckRoute(onBack: () -> Unit, onTestStarted: () -> Unit) {
+    val context = LocalContext.current
+    val container = appContainer()
+    val scope = rememberCoroutineScope()
+    val timerState by container.timerStore.state.collectAsStateWithLifecycle(initialValue = null)
+    val checks = rememberDeviceChecks()
+
+    fun open(intent: Intent) {
+        runCatching { context.startActivity(intent.addFlags(Intent.FLAG_ACTIVITY_NEW_TASK)) }
     }
 
     SubScreenScaffold(stringResource(R.string.device_check_title), onBack) { padding ->
