@@ -80,6 +80,7 @@ class FocusTileService : TileService() {
 object ExternalSurfaces {
     fun refresh(context: Context) {
         FocusWidget.refresh(context)
+        PlanWidget.refresh(context)
         FocusTileService.requestRefresh(context)
     }
 }

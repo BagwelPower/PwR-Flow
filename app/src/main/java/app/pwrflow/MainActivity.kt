@@ -58,6 +58,7 @@ class MainActivity : ComponentActivity() {
         when (intent?.action) {
             ACTION_START_FOCUS -> container.startRequests.value = true
             ACTION_ADD_EXAM -> container.navigationRequests.value = Routes.examEdit(null)
+            ACTION_OPEN_PLAN -> container.navigationRequests.value = Routes.PLAN
             else -> return
         }
         intent.action = Intent.ACTION_MAIN
@@ -76,11 +77,20 @@ class MainActivity : ComponentActivity() {
         }
     }
 
+    override fun onStop() {
+        super.onStop()
+        // Plan, task or session edits made in the app show up on the widgets right away.
+        ExternalSurfaces.refresh(this)
+    }
+
     companion object {
         /** Sent by the home screen widget and the Quick Settings tile. */
         const val ACTION_START_FOCUS = "app.pwrflow.action.START_FOCUS"
 
         /** Launcher shortcut: open the practice exam editor. */
         const val ACTION_ADD_EXAM = "app.pwrflow.action.ADD_EXAM"
+
+        /** From the plan widget: opens the weekly plan. */
+        const val ACTION_OPEN_PLAN = "app.pwrflow.action.OPEN_PLAN"
     }
 }

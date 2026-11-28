@@ -505,4 +505,7 @@
     <string name="plan_today_title">Today\'s plan</string>
     <string name="plan_edit">Edit</string>
     <string name="plan_create">Make a weekly study plan</string>
+    <string name="widget_plan_description">Today\'s study plan and how much of it is done</string>
+    <string name="widget_plan_empty">No plan for today. Tap to make one.</string>
+    <string name="widget_plan_more">+%1$d more subjects</string>
 </resources>

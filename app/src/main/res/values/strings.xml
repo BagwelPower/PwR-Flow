@@ -508,4 +508,7 @@
     <string name="plan_today_title">Bugünün planı</string>
     <string name="plan_edit">Düzenle</string>
     <string name="plan_create">Haftalık çalışma planı yap</string>
+    <string name="widget_plan_description">Bugünün çalışma planı ve ne kadarını bitirdiğin</string>
+    <string name="widget_plan_empty">Bugün için plan yok. Planlamak için dokun.</string>
+    <string name="widget_plan_more">+%1$d ders daha</string>
 </resources>
