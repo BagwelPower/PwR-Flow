@@ -223,4 +223,34 @@ class TimerControllerTest {
         org.robolectric.shadows.ShadowBuild.setManufacturer("Google")
         assertFalse(OemSettings.hasKnownScreen())
     }
+
+    @Test
+    fun hardModeAllowsTwoPauses() = runBlocking {
+        controller.startFocus(25, null, maxPauses = TimerController.HARD_MODE_MAX_PAUSES)
+        repeat(2) {
+            now += minute
+            controller.pause()
+            assertTrue(store.current()!!.isPaused)
+            now += minute
+            controller.resume()
+        }
+        assertEquals(0, store.current()!!.pausesLeft)
+        now += minute
+        controller.pause()
+        assertFalse("third pause is refused", store.current()!!.isPaused)
+        assertFalse(store.current()!!.canPause)
+    }
+
+    @Test
+    fun normalSessionsPauseFreely() = runBlocking {
+        controller.startFocus(25, null)
+        repeat(5) {
+            now += minute
+            controller.pause()
+            assertTrue(store.current()!!.isPaused)
+            now += minute
+            controller.resume()
+        }
+        assertNull(store.current()!!.pausesLeft)
+    }
 }

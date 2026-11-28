@@ -69,12 +69,11 @@ class TimerNotifications(private val context: Context) {
         if (state.phase == Phase.FOCUS && state.dndPreviousFilter != null) {
             builder.setContentText(context.getString(R.string.notif_dnd_on))
         }
-        val (actionLabel, action) = if (state.isPaused) {
-            R.string.action_resume to FocusTimerService.ACTION_RESUME
-        } else {
-            R.string.action_pause to FocusTimerService.ACTION_PAUSE
+        when {
+            state.isPaused -> builder.addAction(0, context.getString(R.string.action_resume), serviceIntent(FocusTimerService.ACTION_RESUME))
+            state.canPause -> builder.addAction(0, context.getString(R.string.action_pause), serviceIntent(FocusTimerService.ACTION_PAUSE))
+            else -> Unit // hard mode: no pauses left
         }
-        builder.addAction(0, context.getString(actionLabel), serviceIntent(action))
         return builder.build()
     }
 

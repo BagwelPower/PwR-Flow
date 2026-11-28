@@ -30,6 +30,8 @@ data class TimerState(
     val longBreak: Boolean = false,
     /** Short device-check session: runs the real flow (DND, notification, alarm) but is not recorded. */
     val test: Boolean = false,
+    /** Pauses still allowed in this session (hard mode); null means unlimited. */
+    val pausesLeft: Int? = null,
 ) {
     val isPaused: Boolean get() = pausedAt != null
 
@@ -49,7 +51,10 @@ data class TimerState(
     /** Total paused time at [now], including a pause that is still ongoing. */
     fun pausedMs(now: Long): Long = totalPausedMs + (pausedAt?.let { (now - it).coerceAtLeast(0) } ?: 0)
 
-    fun pause(now: Long): TimerState = if (isPaused) this else copy(pausedAt = now)
+    val canPause: Boolean get() = !isPaused && (pausesLeft == null || pausesLeft > 0)
+
+    fun pause(now: Long): TimerState =
+        if (!canPause) this else copy(pausedAt = now, pausesLeft = pausesLeft?.minus(1))
 
     fun resume(now: Long): TimerState {
         val pausedSince = pausedAt ?: return this

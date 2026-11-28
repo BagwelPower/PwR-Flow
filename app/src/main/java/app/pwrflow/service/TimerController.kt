@@ -31,7 +31,14 @@ class TimerController(
     val breakReady: Flow<Boolean> = store.breakReady
     val completedInCycle: Flow<Int> = store.completedInCycle
 
-    suspend fun startFocus(minutes: Int, taskId: String?, subjectId: String? = null, test: Boolean = false) = mutex.withLock {
+    suspend fun startFocus(
+        minutes: Int,
+        taskId: String?,
+        subjectId: String? = null,
+        test: Boolean = false,
+        /** Hard mode limits pauses per session; null = unlimited. */
+        maxPauses: Int? = null,
+    ) = mutex.withLock {
         if (store.current() != null) return@withLock
         val now = clock()
         val state = TimerState(
@@ -41,6 +48,7 @@ class TimerController(
             subjectId = subjectId,
             startedAt = now,
             test = test,
+            pausesLeft = maxPauses,
             plannedDurationMs = minutes * 60_000L,
             dndPreviousFilter = dnd.enterFocusMode(),
         )
@@ -71,7 +79,7 @@ class TimerController(
 
     suspend fun pause() = mutex.withLock {
         val state = store.current() ?: return@withLock
-        if (state.isPaused) return@withLock
+        if (!state.canPause) return@withLock
         alarms.cancel()
         store.save(state.pause(clock()))
         ExternalSurfaces.refresh(context)
@@ -176,5 +184,6 @@ class TimerController(
 
     companion object {
         const val MIN_RECORDED_MS = 60_000L
+        const val HARD_MODE_MAX_PAUSES = 2
     }
 }

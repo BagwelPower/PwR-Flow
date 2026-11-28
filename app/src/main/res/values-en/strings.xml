@@ -157,7 +157,7 @@
 
     <!-- Hard mode -->
     <string name="hard_mode">Hard mode</string>
-    <string name="hard_mode_desc">Ending a session early requires solving a multiplication</string>
+    <string name="hard_mode_desc">Ending a session early requires solving a multiplication; you can pause at most twice</string>
     <string name="hard_stop_title">Really giving up?</string>
     <string name="hard_stop_text">Hard mode is on. Solve this to end the session:</string>
     <string name="hard_stop_answer">Answer</string>
@@ -458,4 +458,6 @@
     </plurals>
     <string name="history_edit">Edit session</string>
     <string name="history_edit_timed_note">Sessions measured by the timer keep their duration; only the subject can be changed.</string>
+    <string name="preset_label">%1$d/%2$d</string>
+    <string name="action_pause_left">Pause (%1$d)</string>
 </resources>

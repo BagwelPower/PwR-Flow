@@ -70,6 +70,8 @@ data class TimerUiState(
     val isLongBreak: Boolean = false,
     /** Streak, XP, level, quests and the post-session celebration. */
     val game: GameUi = GameUi(),
+    /** Pauses left in the running session (hard mode); null = unlimited. */
+    val pausesLeft: Int? = null,
 ) {
     val progress: Float get() = if (totalMs <= 0) 0f else 1f - remainingMs.toFloat() / totalMs
 
@@ -182,6 +184,7 @@ class TimerViewModel(
                 totalMs = state.plannedDurationMs,
                 dndActive = state.phase == Phase.FOCUS && state.dndPreviousFilter != null,
                 isLongBreak = state.longBreak,
+                pausesLeft = state.pausesLeft,
                 activeTaskTitle = state.taskId?.let { id -> tasks.firstOrNull { it.id == id }?.title },
                 activeSubjectName = state.subjectId?.let { id -> sel.allSubjects.firstOrNull { it.id == id }?.name },
             )
@@ -197,7 +200,10 @@ class TimerViewModel(
 
     fun startFocus() = viewModelScope.launch {
         val state = uiState.value
-        controller.startFocus(state.focusMinutes, state.selectedTaskId, state.selectedSubjectId)
+        controller.startFocus(
+            state.focusMinutes, state.selectedTaskId, state.selectedSubjectId,
+            maxPauses = if (state.hardMode) TimerController.HARD_MODE_MAX_PAUSES else null,
+        )
     }
 
     fun startBreak() = viewModelScope.launch {
@@ -233,6 +239,12 @@ class TimerViewModel(
     }
 
     fun setHardMode(enabled: Boolean) = viewModelScope.launch { settingsStore.setHardMode(enabled) }
+
+    /** One-tap duration presets such as 25/5 or 50/10. */
+    fun applyPreset(focus: Int, breakMinutes: Int) = viewModelScope.launch {
+        settingsStore.setPomodoroMinutes(focus)
+        settingsStore.setBreakMinutes(breakMinutes)
+    }
 
     fun changeBreakMinutes(delta: Int) = viewModelScope.launch {
         settingsStore.setBreakMinutes(uiState.value.breakMinutes + delta)

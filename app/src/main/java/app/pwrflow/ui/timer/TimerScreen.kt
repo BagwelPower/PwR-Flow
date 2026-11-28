@@ -173,6 +173,7 @@ fun TimerRoute() {
         onSelectTask = vm::selectTask,
         onHardMode = vm::setHardMode,
         onSelectSubject = vm::selectSubject,
+        onPreset = vm::applyPreset,
     )
 
     if (showHardStopDialog) {
@@ -237,6 +238,7 @@ fun TimerScreen(
     onSelectTask: (String?) -> Unit,
     onHardMode: (Boolean) -> Unit = {},
     onSelectSubject: (String?) -> Unit = {},
+    onPreset: (Int, Int) -> Unit = { _, _ -> },
 ) {
     Column(
         modifier = Modifier
@@ -310,6 +312,7 @@ fun TimerScreen(
 
         when (state.mode) {
             TimerMode.IDLE -> {
+                PresetRow(state.focusMinutes, state.breakMinutes, onPreset)
                 DurationStepper(
                     label = stringResource(R.string.timer_focus_duration),
                     minutes = state.focusMinutes,
@@ -360,8 +363,12 @@ fun TimerScreen(
             TimerMode.RUNNING, TimerMode.PAUSED -> {
                 Row(horizontalArrangement = Arrangement.spacedBy(12.dp), modifier = Modifier.fillMaxWidth()) {
                     if (state.mode == TimerMode.RUNNING) {
-                        Button(onClick = onPause, modifier = Modifier.weight(1f).height(56.dp)) {
-                            Text(stringResource(R.string.action_pause))
+                        val left = state.pausesLeft
+                        Button(onClick = onPause, enabled = left == null || left > 0, modifier = Modifier.weight(1f).height(56.dp)) {
+                            Text(
+                                if (left == null) stringResource(R.string.action_pause) else stringResource(R.string.action_pause_left, left),
+                                maxLines = 1,
+                            )
                         }
                     } else {
                         Button(onClick = onResume, modifier = Modifier.weight(1f).height(56.dp)) {
@@ -496,6 +503,31 @@ private fun SubjectPicker(subjects: List<Pair<String, String>>, selectedId: Stri
                     label = { Text(name) },
                 )
             }
+        }
+    }
+}
+
+private val PRESETS = listOf(25 to 5, 50 to 10, 90 to 15)
+
+/** One-tap focus/break presets; the matching one is highlighted. */
+@Composable
+private fun PresetRow(focus: Int, breakMinutes: Int, onPreset: (Int, Int) -> Unit) {
+    Row(Modifier.fillMaxWidth().padding(bottom = 4.dp), horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+        PRESETS.forEach { (f, b) ->
+            FilterChip(
+                selected = f == focus && b == breakMinutes,
+                onClick = { onPreset(f, b) },
+                label = {
+                    Text(
+                        stringResource(R.string.preset_label, f, b),
+                        maxLines = 1,
+                        softWrap = false,
+                        textAlign = TextAlign.Center,
+                        modifier = Modifier.fillMaxWidth(),
+                    )
+                },
+                modifier = Modifier.weight(1f),
+            )
         }
     }
 }

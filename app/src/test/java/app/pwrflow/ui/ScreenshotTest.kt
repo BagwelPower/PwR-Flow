@@ -361,6 +361,15 @@ class ScreenshotTest {
     }
 
     @Test
+    @Config(qualifiers = "tr-w400dp-h900dp-xhdpi")
+    fun hardModeRunningTurkish() = snap("hard_running_tr") {
+        TimerScreen(
+            TimerUiState(mode = TimerMode.RUNNING, phase = Phase.FOCUS, remainingMs = 900_000, totalMs = 1_500_000, hardMode = true, pausesLeft = 1),
+            {}, {}, {}, {}, {}, {}, {}, {}, {},
+        )
+    }
+
+    @Test
     fun timerIdleHardMode() = snap("timer_idle_hard_mode") {
         TimerScreen(
             TimerUiState(remainingMs = 50 * 60_000L, totalMs = 50 * 60_000L, focusMinutes = 50, hardMode = true),
