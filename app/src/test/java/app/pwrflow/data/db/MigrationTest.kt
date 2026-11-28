@@ -36,9 +36,10 @@ class MigrationTest {
         // Validates each migrated schema against the exported JSON (throws on any mismatch).
         helper.runMigrationsAndValidate(dbName, 2, true, Migrations.MIGRATION_1_2).close()
         helper.runMigrationsAndValidate(dbName, 3, true, Migrations.MIGRATION_2_3).close()
+        helper.runMigrationsAndValidate(dbName, 4, true, Migrations.MIGRATION_3_4).close()
 
         val db = Room.databaseBuilder(ApplicationProvider.getApplicationContext(), AppDatabase::class.java, dbName)
-            .addMigrations(Migrations.MIGRATION_1_2, Migrations.MIGRATION_2_3)
+            .addMigrations(Migrations.MIGRATION_1_2, Migrations.MIGRATION_2_3, Migrations.MIGRATION_3_4)
             .allowMainThreadQueries()
             .build()
         val session = db.sessionDao().getAllIncludingDeleted().single()
@@ -50,6 +51,9 @@ class MigrationTest {
         assertEquals("Demo", task.title)
         assertNull(task.subjectId)
         assertNull(task.dueDateEpochDay)
+        assertEquals("NONE", task.repeat)
+        assertNull(task.lastDoneEpochDay)
+        assertEquals(emptyList<StudyPlanEntity>(), db.studyPlanDao().getAllIncludingDeleted())
         val subjects = db.subjectDao().observeActive().first()
         assertEquals(12, subjects.size)
         assertEquals("Türkçe", subjects.first().name)

@@ -48,7 +48,29 @@ data class TaskEntity(
     @ColumnInfo(defaultValue = "NULL") val subjectId: String? = null,
     /** Optional due date (local epoch day). Added in schema 3. */
     @ColumnInfo(defaultValue = "NULL") val dueDateEpochDay: Long? = null,
+    /** [app.pwrflow.domain.goal.TaskRepeat] name; recurring tasks use [lastDoneEpochDay] instead of [done]. Schema 4. */
+    @ColumnInfo(defaultValue = "NONE") val repeat: String = "NONE",
+    /** Day a recurring task was last checked off (local epoch day). Schema 4. */
+    @ColumnInfo(defaultValue = "NULL") val lastDoneEpochDay: Long? = null,
 )
+
+/**
+ * Weekly study plan: minutes planned for a subject on a day of the week (1 = Monday ... 7 = Sunday).
+ * The id is "subjectId@day", so there is at most one row per subject and day. Added in schema 4.
+ */
+@Entity(tableName = "study_plan", indices = [Index("subjectId")])
+data class StudyPlanEntity(
+    @PrimaryKey val id: String,
+    val subjectId: String,
+    val dayOfWeek: Int,
+    val minutes: Int,
+    val updatedAt: Long,
+    val deletedAt: Long? = null,
+) {
+    companion object {
+        fun idFor(subjectId: String, dayOfWeek: Int) = "$subjectId@$dayOfWeek"
+    }
+}
 
 /** A study subject (ders), e.g. "Matematik". Users can add, rename and remove subjects. */
 @Entity(tableName = "subjects")

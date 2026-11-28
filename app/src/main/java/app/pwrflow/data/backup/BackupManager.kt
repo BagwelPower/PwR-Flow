@@ -39,6 +39,7 @@ class BackupManager(
             db.sessionDao().upsertAll(plan.sessionsToWrite)
             db.subjectDao().upsertAll(plan.subjectsToWrite)
             db.examDao().upsertAll(plan.examsToWrite)
+            db.studyPlanDao().upsertAll(plan.planToWrite)
             ImportResult(plan.added, plan.updated, plan.unchanged)
         }
         settingsStore.replace(file.settings.applyTo(settingsStore.current()))
@@ -54,6 +55,7 @@ class BackupManager(
         sessions = db.sessionDao().getAllIncludingDeleted(),
         subjects = db.subjectDao().getAllIncludingDeleted(),
         exams = db.examDao().getAllIncludingDeleted(),
+        plan = db.studyPlanDao().getAllIncludingDeleted(),
     )
 
     fun suggestedFileName(): String =

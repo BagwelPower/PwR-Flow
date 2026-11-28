@@ -2,7 +2,9 @@ package app.pwrflow.data.repo
 
 import app.pwrflow.data.db.TaskDao
 import app.pwrflow.data.db.TaskEntity
+import app.pwrflow.domain.goal.TaskRepeat
 import kotlinx.coroutines.flow.Flow
+import java.time.LocalDate
 import java.util.UUID
 
 class TaskRepository(
@@ -28,13 +30,22 @@ class TaskRepository(
         )
     }
 
-    suspend fun edit(id: String, title: String, subjectId: String?, dueDateEpochDay: Long?) {
+    /** A recurring task has no due date; it comes back every day or week instead. */
+    suspend fun edit(id: String, title: String, subjectId: String?, dueDateEpochDay: Long?, repeat: TaskRepeat = TaskRepeat.NONE) {
         val trimmed = title.trim().take(MAX_TITLE_LENGTH)
         if (trimmed.isEmpty()) return
-        dao.edit(id, trimmed, subjectId, dueDateEpochDay, clock())
+        dao.edit(id, trimmed, subjectId, dueDateEpochDay.takeIf { repeat == TaskRepeat.NONE }, repeat.name, clock())
     }
 
-    suspend fun setDone(id: String, done: Boolean) = dao.setDone(id, done, clock())
+    /** For recurring tasks this checks off (or un-checks) the current day or week only. */
+    suspend fun setDone(id: String, done: Boolean, today: LocalDate = LocalDate.now()) {
+        val task = dao.getById(id) ?: return
+        if (TaskRepeat.parse(task.repeat) == TaskRepeat.NONE) {
+            dao.setDone(id, done, clock())
+        } else {
+            dao.setLastDone(id, if (done) today.toEpochDay() else null, clock())
+        }
+    }
 
     /** Soft delete so a future sync can propagate the deletion. */
     suspend fun delete(id: String) = dao.softDelete(id, clock())

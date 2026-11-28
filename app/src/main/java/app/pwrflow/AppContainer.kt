@@ -8,6 +8,7 @@ import app.pwrflow.data.repo.ExamRepository
 import app.pwrflow.data.repo.ProfileManager
 import app.pwrflow.data.repo.SessionRepository
 import app.pwrflow.data.repo.SubjectRepository
+import app.pwrflow.data.repo.StudyPlanRepository
 import app.pwrflow.data.repo.TaskRepository
 import app.pwrflow.data.settings.ActiveTimerStore
 import app.pwrflow.data.settings.SettingsStore
@@ -37,6 +38,7 @@ class AppContainer(context: Context) {
     val taskRepository by lazy { TaskRepository(database.taskDao()) }
     val subjectRepository by lazy { SubjectRepository(database.subjectDao()) }
     val examRepository by lazy { ExamRepository(database.examDao()) }
+    val studyPlanRepository by lazy { StudyPlanRepository(database.studyPlanDao()) }
     val profileManager by lazy { ProfileManager(settingsStore, subjectRepository, database.sessionDao(), database.taskDao()) }
     val settingsStore by lazy { SettingsStore(appContext) }
     val timerStore by lazy { ActiveTimerStore(appContext) }

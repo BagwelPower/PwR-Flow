@@ -130,7 +130,7 @@ class BackupCodecTest {
     @Test(expected = InvalidBackupException::class)
     fun rejectsNewerSchema() {
         val text = BackupCodec.encode(BackupCodec.create(AppSettings(), LocalData(emptyList(), emptyList()), 0))
-            .replace("\"schemaVersion\": 3", "\"schemaVersion\": 99")
+            .replace("\"schemaVersion\": ${BackupFile.SCHEMA_VERSION}", "\"schemaVersion\": 99")
         BackupCodec.decode(text)
     }
 

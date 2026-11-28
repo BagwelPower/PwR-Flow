@@ -37,6 +37,20 @@ object Migrations {
         }
     }
 
+    /** 3 -> 4: recurring tasks and the weekly study plan. Existing tasks become non-recurring. */
+    val MIGRATION_3_4 = object : Migration(3, 4) {
+        override fun migrate(db: SupportSQLiteDatabase) {
+            db.execSQL("ALTER TABLE `tasks` ADD COLUMN `repeat` TEXT NOT NULL DEFAULT 'NONE'")
+            db.execSQL("ALTER TABLE `tasks` ADD COLUMN `lastDoneEpochDay` INTEGER DEFAULT NULL")
+            db.execSQL(
+                "CREATE TABLE IF NOT EXISTS `study_plan` (`id` TEXT NOT NULL, `subjectId` TEXT NOT NULL, " +
+                    "`dayOfWeek` INTEGER NOT NULL, `minutes` INTEGER NOT NULL, `updatedAt` INTEGER NOT NULL, " +
+                    "`deletedAt` INTEGER, PRIMARY KEY(`id`))",
+            )
+            db.execSQL("CREATE INDEX IF NOT EXISTS `index_study_plan_subjectId` ON `study_plan` (`subjectId`)")
+        }
+    }
+
     fun insertDefaultSubjects(db: SupportSQLiteDatabase, now: Long) {
         DefaultSubjects.create(now).forEach { s ->
             db.execSQL(

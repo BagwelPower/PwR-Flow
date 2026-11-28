@@ -3,7 +3,9 @@ package app.pwrflow.data.backup
 import app.pwrflow.data.db.ExamResultEntity
 import app.pwrflow.data.db.FocusSessionEntity
 import app.pwrflow.data.db.SubjectEntity
+import app.pwrflow.data.db.StudyPlanEntity
 import app.pwrflow.data.db.TaskEntity
+import app.pwrflow.domain.goal.TaskRepeat
 import app.pwrflow.data.settings.AppSettings
 import app.pwrflow.data.settings.ThemeMode
 import app.pwrflow.domain.sound.FocusSound
@@ -29,12 +31,13 @@ data class BackupFile(
     val sessions: List<BackupSession>,
     val subjects: List<BackupSubject> = emptyList(),
     val exams: List<BackupExam> = emptyList(),
+    val plan: List<BackupPlanEntry> = emptyList(),
     /** Streak freezes; added in 1.5, absent in older files. */
     val streak: BackupStreak? = null,
 ) {
     companion object {
         const val FORMAT = "pwrflow-backup"
-        const val SCHEMA_VERSION = 3
+        const val SCHEMA_VERSION = 4
     }
 }
 
@@ -96,6 +99,18 @@ data class BackupTask(
     val deletedAt: Long? = null,
     val subjectId: String? = null,
     val dueDateEpochDay: Long? = null,
+    val repeat: String = "NONE",
+    val lastDoneEpochDay: Long? = null,
+)
+
+@Serializable
+data class BackupPlanEntry(
+    val id: String,
+    val subjectId: String,
+    val dayOfWeek: Int,
+    val minutes: Int,
+    val updatedAt: Long,
+    val deletedAt: Long? = null,
 )
 
 @Serializable
@@ -169,6 +184,7 @@ data class LocalData(
     val sessions: List<FocusSessionEntity> = emptyList(),
     val subjects: List<SubjectEntity> = emptyList(),
     val exams: List<ExamResultEntity> = emptyList(),
+    val plan: List<StudyPlanEntity> = emptyList(),
 )
 
 data class MergePlan(
@@ -176,6 +192,7 @@ data class MergePlan(
     val sessionsToWrite: List<FocusSessionEntity>,
     val subjectsToWrite: List<SubjectEntity>,
     val examsToWrite: List<ExamResultEntity>,
+    val planToWrite: List<StudyPlanEntity> = emptyList(),
     val added: Int,
     val updated: Int,
     val unchanged: Int,
@@ -204,6 +221,9 @@ object BackupCodec {
         if (file.tasks.any { it.id.isBlank() }) throw InvalidBackupException("Task without id")
         if (file.subjects.any { it.id.isBlank() }) throw InvalidBackupException("Subject without id")
         if (file.exams.any { it.id.isBlank() }) throw InvalidBackupException("Exam without id")
+        file.plan.forEach {
+            if (it.subjectId.isBlank() || it.dayOfWeek !in 1..7 || it.minutes < 0) throw InvalidBackupException("Invalid plan entry")
+        }
         file.sessions.forEach {
             if (it.id.isBlank()) throw InvalidBackupException("Session without id")
             if (it.actualDurationSec < 0 || it.endTime < it.startTime) {
@@ -217,7 +237,10 @@ object BackupCodec {
         exportedAt = now,
         settings = BackupSettings.from(settings),
         tasks = data.tasks.map {
-            BackupTask(it.id, it.title, it.done, it.createdAt, it.updatedAt, it.deletedAt, it.subjectId, it.dueDateEpochDay)
+            BackupTask(
+                it.id, it.title, it.done, it.createdAt, it.updatedAt, it.deletedAt, it.subjectId, it.dueDateEpochDay,
+                it.repeat, it.lastDoneEpochDay,
+            )
         },
         sessions = data.sessions.map {
             BackupSession(
@@ -233,6 +256,7 @@ object BackupCodec {
             BackupExam(it.id, it.examType, it.name, it.dateEpochDay, it.sectionsJson, it.createdAt, it.updatedAt, it.deletedAt)
         },
         streak = streak?.let(BackupStreak::from),
+        plan = data.plan.map { BackupPlanEntry(it.id, it.subjectId, it.dayOfWeek, it.minutes, it.updatedAt, it.deletedAt) },
     )
 
     /**
@@ -266,7 +290,10 @@ object BackupCodec {
         }
 
         val tasks = merge(file.tasks, local.tasks, { it.id }, { it.updatedAt }, { it.id }, { it.updatedAt }) { t ->
-            TaskEntity(t.id, t.title.take(maxTitleLength), t.done, t.createdAt, t.updatedAt, t.deletedAt, t.subjectId, t.dueDateEpochDay)
+            TaskEntity(
+                t.id, t.title.take(maxTitleLength), t.done, t.createdAt, t.updatedAt, t.deletedAt, t.subjectId, t.dueDateEpochDay,
+                TaskRepeat.parse(t.repeat).name, t.lastDoneEpochDay,
+            )
         }
         val sessions = merge(file.sessions, local.sessions, { it.id }, { it.updatedAt }, { it.id }, { it.updatedAt }) { s ->
             FocusSessionEntity(
@@ -280,6 +307,10 @@ object BackupCodec {
         val exams = merge(file.exams, local.exams, { it.id }, { it.updatedAt }, { it.id }, { it.updatedAt }) { e ->
             ExamResultEntity(e.id, e.examType, e.name.take(maxTitleLength), e.dateEpochDay, e.sectionsJson, e.createdAt, e.updatedAt, e.deletedAt)
         }
-        return MergePlan(tasks, sessions, subjects, exams, added, updated, unchanged)
+        val plan = merge(file.plan, local.plan, { StudyPlanEntity.idFor(it.subjectId, it.dayOfWeek) }, { it.updatedAt }, { it.id }, { it.updatedAt }) { p ->
+            // The id is derived, never trusted from the file, so one row per subject and day holds.
+            StudyPlanEntity(StudyPlanEntity.idFor(p.subjectId, p.dayOfWeek), p.subjectId, p.dayOfWeek, p.minutes.coerceAtMost(12 * 60), p.updatedAt, p.deletedAt)
+        }
+        return MergePlan(tasks, sessions, subjects, exams, plan, added, updated, unchanged)
     }
 }

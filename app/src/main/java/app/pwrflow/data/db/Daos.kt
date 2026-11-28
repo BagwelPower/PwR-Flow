@@ -103,8 +103,14 @@ interface TaskDao {
     @Query("UPDATE tasks SET deletedAt = NULL, updatedAt = :now WHERE id = :id")
     suspend fun restore(id: String, now: Long)
 
-    @Query("UPDATE tasks SET title = :title, subjectId = :subjectId, dueDateEpochDay = :due, updatedAt = :now WHERE id = :id")
-    suspend fun edit(id: String, title: String, subjectId: String?, due: Long?, now: Long)
+    @Query(
+        "UPDATE tasks SET title = :title, subjectId = :subjectId, dueDateEpochDay = :due, repeat = :repeat, " +
+            "updatedAt = :now WHERE id = :id",
+    )
+    suspend fun edit(id: String, title: String, subjectId: String?, due: Long?, repeat: String, now: Long)
+
+    @Query("UPDATE tasks SET lastDoneEpochDay = :day, updatedAt = :now WHERE id = :id")
+    suspend fun setLastDone(id: String, day: Long?, now: Long)
 
     @Query("UPDATE tasks SET done = :done, updatedAt = :now WHERE id = :id")
     suspend fun setDone(id: String, done: Boolean, now: Long)
@@ -112,4 +118,20 @@ interface TaskDao {
     /** Includes tombstones; used by backup. */
     @Query("SELECT * FROM tasks")
     suspend fun getAllIncludingDeleted(): List<TaskEntity>
+}
+
+@Dao
+interface StudyPlanDao {
+    @Upsert
+    suspend fun upsert(entry: StudyPlanEntity)
+
+    @Upsert
+    suspend fun upsertAll(entries: List<StudyPlanEntity>)
+
+    @Query("SELECT * FROM study_plan WHERE deletedAt IS NULL AND minutes > 0")
+    fun observeActive(): Flow<List<StudyPlanEntity>>
+
+    /** Includes tombstones; used by backup. */
+    @Query("SELECT * FROM study_plan")
+    suspend fun getAllIncludingDeleted(): List<StudyPlanEntity>
 }
