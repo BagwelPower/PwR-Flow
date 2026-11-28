@@ -2,6 +2,15 @@
 
 All notable changes to PwR Flow are listed here. Versions follow [Semantic Versioning](https://semver.org/).
 
+## [1.7.2] - 2026-11-28
+
+### Added
+- "Today's plan" home screen widget: up to three subjects with studied vs planned time; tap to
+  open the weekly plan
+- Export to Excel (CSV): daily summary with minutes per subject, all sessions, or practice exam
+  sections; opens in Excel, Google Sheets and Numbers with Turkish characters intact
+- One-time tips on the timer, tasks, stats, exams and plan screens; "Show tips again" in settings
+
 ## [1.7.0] - 2026-11-28
 
 ### Planning

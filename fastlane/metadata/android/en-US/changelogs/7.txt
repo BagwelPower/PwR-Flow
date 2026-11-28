@@ -1,0 +1,1 @@
+1.7.2: 📅 a "Today's plan" home screen widget, 📊 export to Excel (daily summary, sessions, practice exams) and one-time 💡 tips on each screen. Still fully offline.

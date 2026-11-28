@@ -40,7 +40,8 @@ LGS, YKS, KPSS, ALES ve okul sınavlarına hazırlanan öğrenciler için **tama
 - **Haftalık çalışma planı:** Her gün için derslere süre verirsin (ör. Pazartesi 1,5 sa matematik). Sayaç ekranında "Bugünün planı" ne kadarını bitirdiğini gösterir.
 - **Özet hikâyesi:** Haftanın, ayın veya yılın kaydırmalı özeti; en çok çalışılan dersler, 24 saatlik çalışma saati, en güçlü gün ve geçen döneme göre değişim. Sonunda paylaşım kartı.
 - **Rozetler:** Toplam saat, seri, erken kuş / gece kuşu gibi 15 rozet.
-- **Widget ve hızlı ayarlar kutucuğu:** Ana ekrandan veya bildirim panelinden tek dokunuşla odaklanma.
+- **Widget'lar ve hızlı ayarlar kutucuğu:** Ana ekrandan veya bildirim panelinden tek dokunuşla odaklanma; ayrıca "Bugünün planı" widget'ı.
+- **Excel'e aktarma (CSV):** Günlük özet (ders ders dakikalar), tüm seanslar veya deneme netleri; öğretmenine ya da ailene göstermek için.
 - **Görevler:** Görev ekleyip düzenleyebilir, silebilir, tamamlandı olarak işaretleyebilirsin. Silmeyi geri alabilirsin. Görevi bir derse bağlayıp son tarih verebilirsin; tarihi geçenler öne çıkar. "Her gün" veya "Her hafta" tekrarlanan görevler kendiliğinden yenilenir. Bir seansı bir göreve bağlayabilirsin.
 - **İstatistik:** Günlük, haftalık, aylık ve yıllık görünüm. Toplam süre, GitHub tarzı ısı haritası, çubuk grafik, en uzun ve güncel seri, en verimli saat ve günlük ortalama. Beş renk teması var.
 - **Paylaşım kartı:** 9:16 boyutunda, 1080×1920 PNG kart oluşturur. Galeriye kaydedebilir veya Instagram dahil herhangi bir uygulamayla paylaşabilirsin. Kartta **sadece süre ve istatistik** bulunur, görev adları asla yer almaz.
@@ -104,7 +105,8 @@ A **fully offline** Pomodoro + focus + statistics app for students preparing for
 - **Weekly study plan:** give each subject time for each day (e.g. 1.5 h of maths on Monday); "Today's plan" on the timer shows how much is done.
 - **Story-style recap:** a swipeable review of your week, month or year: top subjects, a 24-hour study clock, your strongest day and the change vs the previous period, ending in the share card.
 - **Badges:** 15 badges such as total hours, streaks, early bird / night owl.
-- **Widget and Quick Settings tile:** start focusing with one tap.
+- **Widgets and Quick Settings tile:** start focusing with one tap, plus a "Today's plan" widget.
+- **Export to Excel (CSV):** a daily summary with minutes per subject, all sessions, or practice exam nets, e.g. to show a teacher or parent.
 - **Tasks:** add, edit, delete (with undo) and complete tasks; link a task to a subject and give it a due date (overdue tasks stand out); daily or weekly recurring tasks come back on their own; optionally link a session to a task.
 - **Statistics:** daily, weekly, monthly and yearly views. Total time, a GitHub-style heatmap, a bar chart, longest and current streak, most productive hour and daily average. Five color themes.
 - **Share card:** a 9:16, 1080×1920 PNG you can save to the gallery or send to any app (Instagram included). It contains **statistics only**; task titles never appear on it.

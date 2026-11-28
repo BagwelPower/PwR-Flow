@@ -1,0 +1,1 @@
+1.7.2: 📅 "Bugünün planı" ana ekran widget'ı, 📊 Excel'e aktarma (günlük özet, seanslar, denemeler) ve ekranlarda bir kerelik 💡 ipuçları. Hâlâ tamamen çevrimdışı.
