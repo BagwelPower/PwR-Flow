@@ -11,6 +11,7 @@ import androidx.compose.foundation.isSystemInDarkTheme
 import androidx.compose.runtime.DisposableEffect
 import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.getValue
+import androidx.compose.runtime.remember
 import app.pwrflow.data.settings.ThemeMode
 import kotlinx.coroutines.flow.map
 import androidx.lifecycle.lifecycleScope
@@ -29,7 +30,8 @@ class MainActivity : ComponentActivity() {
         // Only handle the widget/tile start request once, not again after a configuration change.
         if (savedInstanceState == null) handleStartRequest(intent)
         setContent {
-            val mode by container.settingsStore.settings.map { it.themeMode }.collectAsState(initial = ThemeMode.SYSTEM)
+            val modeFlow = remember { container.settingsStore.settings.map { it.themeMode } }
+            val mode by modeFlow.collectAsState(initial = ThemeMode.SYSTEM)
             val dark = when (mode) {
                 ThemeMode.SYSTEM -> isSystemInDarkTheme()
                 ThemeMode.LIGHT -> false

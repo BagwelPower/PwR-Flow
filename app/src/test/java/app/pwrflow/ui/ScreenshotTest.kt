@@ -33,6 +33,7 @@ import app.pwrflow.ui.share.ShareCard
 import app.pwrflow.ui.theme.ChartPalettes
 import org.junit.Rule
 import org.junit.Test
+import app.pwrflow.domain.sound.FocusSound
 import org.junit.runner.RunWith
 import org.robolectric.RuntimeEnvironment
 import org.robolectric.annotation.Config
@@ -396,6 +397,26 @@ class ScreenshotTest {
             TimerUiState(mode = TimerMode.RUNNING, phase = Phase.FOCUS, remainingMs = 872_000, totalMs = 1_500_000,
                 dndActive = true, activeTaskTitle = "Demo görev", activeSubjectName = "Matematik",
                 todaySec = 4 * 3600 + 20 * 60, dailyGoalMinutes = 240),
+            {}, {}, {}, {}, {}, {}, {}, {}, {},
+        )
+    }
+
+    @Test
+    @Config(qualifiers = "tr-w900dp-h560dp-land-xhdpi")
+    fun timerTabletLandscape() = snap("timer_tablet_landscape") {
+        TimerScreen(
+            TimerUiState(remainingMs = 25 * 60_000L, totalMs = 25 * 60_000L, focusSound = FocusSound.BROWN,
+                tasks = listOf(TaskEntity("1", "Demo görev", false, 0, 0)), game = demoGame()),
+            {}, {}, {}, {}, {}, {}, {}, {}, {},
+        )
+    }
+
+    @Test
+    @Config(qualifiers = "tr-w800dp-h380dp-land-xhdpi")
+    fun timerPhoneLandscapeRunning() = snap("timer_phone_landscape_running") {
+        TimerScreen(
+            TimerUiState(mode = TimerMode.RUNNING, phase = Phase.FOCUS, remainingMs = 872_000, totalMs = 1_500_000,
+                dndActive = true, activeSubjectName = "Matematik", focusSound = FocusSound.PINK, pausesLeft = 1),
             {}, {}, {}, {}, {}, {}, {}, {}, {},
         )
     }

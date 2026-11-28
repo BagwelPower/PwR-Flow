@@ -13,6 +13,9 @@ import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.lazy.LazyRow
 import androidx.compose.foundation.lazy.items
 import androidx.compose.foundation.layout.Box
+import androidx.compose.foundation.layout.BoxWithConstraints
+import androidx.compose.foundation.layout.ColumnScope
+import androidx.compose.foundation.layout.widthIn
 import androidx.compose.foundation.layout.ExperimentalLayoutApi
 import androidx.compose.foundation.layout.FlowRow
 import app.pwrflow.domain.sound.FocusSound
@@ -77,6 +80,7 @@ import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextAlign
+import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import androidx.core.content.ContextCompat
@@ -245,170 +249,236 @@ fun TimerScreen(
     onPreset: (Int, Int) -> Unit = { _, _ -> },
     onSound: (FocusSound) -> Unit = {},
 ) {
-    Column(
-        modifier = Modifier
-            .fillMaxSize()
-            .verticalScroll(rememberScrollState())
-            .padding(horizontal = 24.dp, vertical = 16.dp),
-        horizontalAlignment = Alignment.CenterHorizontally,
-    ) {
-        val label = when {
-            state.mode == TimerMode.BREAK_READY -> stringResource(R.string.timer_label_break_ready)
-            state.mode == TimerMode.PAUSED -> stringResource(R.string.timer_label_paused)
-            state.phase == Phase.FOCUS -> stringResource(R.string.timer_label_focus)
-            state.phase == Phase.BREAK && state.isLongBreak -> stringResource(R.string.timer_label_long_break)
-            state.phase == Phase.BREAK -> stringResource(R.string.timer_label_break)
-            else -> stringResource(R.string.timer_label_ready)
+    BoxWithConstraints(Modifier.fillMaxSize()) {
+        // Wide landscape (tablet, phone on its side): ring on the left, controls on the right.
+        val twoPane = maxWidth >= 600.dp && maxWidth > maxHeight
+        val wideRing = (maxHeight - 200.dp).coerceIn(160.dp, 280.dp)
+        val controls: @Composable ColumnScope.() -> Unit = {
+            TimerControls(
+                state = state,
+                onStart = onStart,
+                onPause = onPause,
+                onResume = onResume,
+                onStop = onStop,
+                onStartBreak = onStartBreak,
+                onSkipBreak = onSkipBreak,
+                onFocusMinutes = onFocusMinutes,
+                onBreakMinutes = onBreakMinutes,
+                onSelectTask = onSelectTask,
+                onHardMode = onHardMode,
+                onSelectSubject = onSelectSubject,
+                onPreset = onPreset,
+                onSound = onSound,
+            )
         }
-        if (state.mode == TimerMode.IDLE || state.mode == TimerMode.BREAK_READY) {
-            StreakLevelBar(state.game)
-            Spacer(Modifier.height(10.dp))
-        }
-        state.examDaysLeft?.let { days ->
-            ExamCountdownChip(state.examName, days)
-            Spacer(Modifier.height(12.dp))
-        }
-        Text(label, style = MaterialTheme.typography.titleLarge, textAlign = TextAlign.Center)
-        Spacer(Modifier.height(8.dp))
-        Box(Modifier.height(36.dp), contentAlignment = Alignment.Center) {
-            if (state.dndActive) {
-                AssistChip(
-                    onClick = {},
-                    label = { Text(stringResource(R.string.timer_dnd_active)) },
-                    leadingIcon = {
-                        Icon(Icons.Outlined.DoNotDisturbOn, null, Modifier.size(AssistChipDefaults.IconSize))
-                    },
-                )
+        if (twoPane) {
+            Row(
+                Modifier.fillMaxSize().padding(horizontal = 24.dp, vertical = 16.dp),
+                horizontalArrangement = Arrangement.spacedBy(32.dp),
+            ) {
+                Column(
+                    Modifier.weight(1f).verticalScroll(rememberScrollState()),
+                    horizontalAlignment = Alignment.CenterHorizontally,
+                ) { TimerHeader(state, ringSize = wideRing) }
+                Column(
+                    Modifier.weight(1f).widthIn(max = 480.dp).verticalScroll(rememberScrollState()),
+                    horizontalAlignment = Alignment.CenterHorizontally,
+                ) { controls() }
             }
-        }
-        Spacer(Modifier.height(12.dp))
-
-        TimerRing(
-            progress = if (state.mode == TimerMode.IDLE || state.mode == TimerMode.BREAK_READY) 0f else state.progress,
-            isBreak = state.phase == Phase.BREAK || state.mode == TimerMode.BREAK_READY,
-        ) {
-            Column(horizontalAlignment = Alignment.CenterHorizontally) {
-                Text(
-                    formatClock(state.remainingMs),
-                    fontSize = 64.sp,
-                    fontWeight = FontWeight.Light,
-                    style = MaterialTheme.typography.displayLarge.copy(fontFeatureSettings = "tnum"),
-                )
-                listOfNotNull(state.activeSubjectName, state.activeTaskTitle).joinToString(" · ").ifEmpty { null }?.let {
-                    Text(
-                        it,
-                        style = MaterialTheme.typography.bodyMedium,
-                        color = MaterialTheme.colorScheme.onSurfaceVariant,
-                        maxLines = 1,
-                        modifier = Modifier.width(200.dp),
-                        textAlign = TextAlign.Center,
-                    )
-                }
-            }
-        }
-
-        Spacer(Modifier.height(16.dp))
-        TodayProgress(state.todaySec, state.dailyGoalMinutes)
-        if (state.longBreakEnabled && state.mode == TimerMode.IDLE) {
-            Spacer(Modifier.height(10.dp))
-            CycleDots(done = state.completedInCycle.coerceAtMost(state.longBreakEvery), total = state.longBreakEvery)
-        }
-        Spacer(Modifier.height(20.dp))
-
-        when (state.mode) {
-            TimerMode.IDLE -> {
-                PresetRow(state.focusMinutes, state.breakMinutes, onPreset)
-                DurationStepper(
-                    label = stringResource(R.string.timer_focus_duration),
-                    minutes = state.focusMinutes,
-                    onChange = onFocusMinutes,
-                )
-                DurationStepper(
-                    label = stringResource(R.string.timer_break_duration),
-                    minutes = state.breakMinutes,
-                    onChange = onBreakMinutes,
-                )
-                HardModeRow(enabled = state.hardMode, onChange = onHardMode)
-                SoundPicker(state.focusSound, onSound)
-                if (state.subjects.isNotEmpty()) {
-                    SubjectPicker(state.subjects.map { it.id to it.name }, state.selectedSubjectId, onSelectSubject)
-                }
-                if (state.tasks.isNotEmpty()) {
-                    Spacer(Modifier.height(8.dp))
-                    TaskPicker(state.tasks.map { it.id to it.title }, state.selectedTaskId, onSelectTask)
-                }
+        } else {
+            Column(
+                modifier = Modifier
+                    .fillMaxSize()
+                    .verticalScroll(rememberScrollState())
+                    .padding(horizontal = 24.dp, vertical = 16.dp),
+                horizontalAlignment = Alignment.CenterHorizontally,
+            ) {
+                TimerHeader(state)
                 Spacer(Modifier.height(20.dp))
-                Button(onClick = onStart, modifier = Modifier.fillMaxWidth().height(56.dp)) {
-                    Text(stringResource(R.string.timer_start), style = MaterialTheme.typography.titleMedium)
-                }
+                controls()
             }
-            TimerMode.BREAK_READY -> {
-                Text(
-                    if (state.longBreakDue) {
-                        stringResource(R.string.timer_long_break_due, state.completedInCycle)
-                    } else {
-                        stringResource(R.string.timer_session_done)
-                    },
-                    style = MaterialTheme.typography.bodyLarge,
-                    textAlign = TextAlign.Center,
-                )
-                Spacer(Modifier.height(20.dp))
-                Button(onClick = onStartBreak, modifier = Modifier.fillMaxWidth().height(56.dp)) {
-                    Text(
-                        stringResource(
-                            if (state.longBreakDue) R.string.timer_start_long_break else R.string.timer_start_break,
-                            state.offeredBreakMinutes,
-                        ),
-                    )
-                }
-                Spacer(Modifier.height(8.dp))
-                OutlinedButton(onClick = onSkipBreak, modifier = Modifier.fillMaxWidth()) {
-                    Text(stringResource(R.string.timer_skip_break))
-                }
-            }
-            TimerMode.RUNNING, TimerMode.PAUSED -> {
-                Row(horizontalArrangement = Arrangement.spacedBy(12.dp), modifier = Modifier.fillMaxWidth()) {
-                    if (state.mode == TimerMode.RUNNING) {
-                        val left = state.pausesLeft
-                        Button(onClick = onPause, enabled = left == null || left > 0, modifier = Modifier.weight(1f).height(56.dp)) {
-                            Text(
-                                if (left == null) stringResource(R.string.action_pause) else stringResource(R.string.action_pause_left, left),
-                                maxLines = 1,
-                            )
-                        }
-                    } else {
-                        Button(onClick = onResume, modifier = Modifier.weight(1f).height(56.dp)) {
-                            Text(stringResource(R.string.action_resume))
-                        }
-                    }
-                    OutlinedButton(onClick = onStop, modifier = Modifier.weight(1f).height(56.dp)) {
-                        Text(
-                            stringResource(
-                                if (state.phase == Phase.BREAK) R.string.timer_end_break else R.string.timer_stop,
-                            ),
-                        )
-                    }
-                }
-                if (state.phase == Phase.FOCUS) {
-                    Spacer(Modifier.height(12.dp))
-                    SoundPicker(state.focusSound, onSound)
-                }
-            }
-        }
-        if (state.mode == TimerMode.IDLE || state.mode == TimerMode.BREAK_READY) {
-            Spacer(Modifier.height(24.dp))
-            WeekStrip(state.game.week)
-            Spacer(Modifier.height(16.dp))
-            QuestsCard(state.game.quests, state.game.todayXp)
         }
     }
 }
 
+/** Status, exam countdown, the ring and today's progress. */
 @Composable
-private fun TimerRing(progress: Float, isBreak: Boolean, content: @Composable () -> Unit) {
+private fun ColumnScope.TimerHeader(state: TimerUiState, ringSize: Dp = 280.dp) {
+    val label = when {
+        state.mode == TimerMode.BREAK_READY -> stringResource(R.string.timer_label_break_ready)
+        state.mode == TimerMode.PAUSED -> stringResource(R.string.timer_label_paused)
+        state.phase == Phase.FOCUS -> stringResource(R.string.timer_label_focus)
+        state.phase == Phase.BREAK && state.isLongBreak -> stringResource(R.string.timer_label_long_break)
+        state.phase == Phase.BREAK -> stringResource(R.string.timer_label_break)
+        else -> stringResource(R.string.timer_label_ready)
+    }
+    if (state.mode == TimerMode.IDLE || state.mode == TimerMode.BREAK_READY) {
+        StreakLevelBar(state.game)
+        Spacer(Modifier.height(10.dp))
+    }
+    state.examDaysLeft?.let { days ->
+        ExamCountdownChip(state.examName, days)
+        Spacer(Modifier.height(12.dp))
+    }
+    Text(label, style = MaterialTheme.typography.titleLarge, textAlign = TextAlign.Center)
+    Spacer(Modifier.height(8.dp))
+    Box(Modifier.height(36.dp), contentAlignment = Alignment.Center) {
+        if (state.dndActive) {
+            AssistChip(
+                onClick = {},
+                label = { Text(stringResource(R.string.timer_dnd_active)) },
+                leadingIcon = {
+                    Icon(Icons.Outlined.DoNotDisturbOn, null, Modifier.size(AssistChipDefaults.IconSize))
+                },
+            )
+        }
+    }
+    Spacer(Modifier.height(12.dp))
+
+    TimerRing(
+        ringSize = ringSize,
+        progress = if (state.mode == TimerMode.IDLE || state.mode == TimerMode.BREAK_READY) 0f else state.progress,
+        isBreak = state.phase == Phase.BREAK || state.mode == TimerMode.BREAK_READY,
+    ) {
+        Column(horizontalAlignment = Alignment.CenterHorizontally) {
+            Text(
+                formatClock(state.remainingMs),
+                fontSize = (64 * ringSize.value / 280).sp,
+                fontWeight = FontWeight.Light,
+                style = MaterialTheme.typography.displayLarge.copy(fontFeatureSettings = "tnum"),
+            )
+            listOfNotNull(state.activeSubjectName, state.activeTaskTitle).joinToString(" · ").ifEmpty { null }?.let {
+                Text(
+                    it,
+                    style = MaterialTheme.typography.bodyMedium,
+                    color = MaterialTheme.colorScheme.onSurfaceVariant,
+                    maxLines = 1,
+                    modifier = Modifier.width(200.dp),
+                    textAlign = TextAlign.Center,
+                )
+            }
+        }
+    }
+
+    Spacer(Modifier.height(16.dp))
+    TodayProgress(state.todaySec, state.dailyGoalMinutes)
+    if (state.longBreakEnabled && state.mode == TimerMode.IDLE) {
+        Spacer(Modifier.height(10.dp))
+        CycleDots(done = state.completedInCycle.coerceAtMost(state.longBreakEvery), total = state.longBreakEvery)
+    }
+}
+
+/** Everything the user taps: presets, pickers and the start/pause/stop buttons. */
+@Composable
+private fun ColumnScope.TimerControls(
+    state: TimerUiState,
+    onStart: () -> Unit,
+    onPause: () -> Unit,
+    onResume: () -> Unit,
+    onStop: () -> Unit,
+    onStartBreak: () -> Unit,
+    onSkipBreak: () -> Unit,
+    onFocusMinutes: (Int) -> Unit,
+    onBreakMinutes: (Int) -> Unit,
+    onSelectTask: (String?) -> Unit,
+    onHardMode: (Boolean) -> Unit,
+    onSelectSubject: (String?) -> Unit,
+    onPreset: (Int, Int) -> Unit,
+    onSound: (FocusSound) -> Unit,
+) {
+    when (state.mode) {
+        TimerMode.IDLE -> {
+            PresetRow(state.focusMinutes, state.breakMinutes, onPreset)
+            DurationStepper(
+                label = stringResource(R.string.timer_focus_duration),
+                minutes = state.focusMinutes,
+                onChange = onFocusMinutes,
+            )
+            DurationStepper(
+                label = stringResource(R.string.timer_break_duration),
+                minutes = state.breakMinutes,
+                onChange = onBreakMinutes,
+            )
+            HardModeRow(enabled = state.hardMode, onChange = onHardMode)
+            SoundPicker(state.focusSound, onSound)
+            if (state.subjects.isNotEmpty()) {
+                SubjectPicker(state.subjects.map { it.id to it.name }, state.selectedSubjectId, onSelectSubject)
+            }
+            if (state.tasks.isNotEmpty()) {
+                Spacer(Modifier.height(8.dp))
+                TaskPicker(state.tasks.map { it.id to it.title }, state.selectedTaskId, onSelectTask)
+            }
+            Spacer(Modifier.height(20.dp))
+            Button(onClick = onStart, modifier = Modifier.fillMaxWidth().height(56.dp)) {
+                Text(stringResource(R.string.timer_start), style = MaterialTheme.typography.titleMedium)
+            }
+        }
+        TimerMode.BREAK_READY -> {
+            Text(
+                if (state.longBreakDue) {
+                    stringResource(R.string.timer_long_break_due, state.completedInCycle)
+                } else {
+                    stringResource(R.string.timer_session_done)
+                },
+                style = MaterialTheme.typography.bodyLarge,
+                textAlign = TextAlign.Center,
+            )
+            Spacer(Modifier.height(20.dp))
+            Button(onClick = onStartBreak, modifier = Modifier.fillMaxWidth().height(56.dp)) {
+                Text(
+                    stringResource(
+                        if (state.longBreakDue) R.string.timer_start_long_break else R.string.timer_start_break,
+                        state.offeredBreakMinutes,
+                    ),
+                )
+            }
+            Spacer(Modifier.height(8.dp))
+            OutlinedButton(onClick = onSkipBreak, modifier = Modifier.fillMaxWidth()) {
+                Text(stringResource(R.string.timer_skip_break))
+            }
+        }
+        TimerMode.RUNNING, TimerMode.PAUSED -> {
+            Row(horizontalArrangement = Arrangement.spacedBy(12.dp), modifier = Modifier.fillMaxWidth()) {
+                if (state.mode == TimerMode.RUNNING) {
+                    val left = state.pausesLeft
+                    Button(onClick = onPause, enabled = left == null || left > 0, modifier = Modifier.weight(1f).height(56.dp)) {
+                        Text(
+                            if (left == null) stringResource(R.string.action_pause) else stringResource(R.string.action_pause_left, left),
+                            maxLines = 1,
+                        )
+                    }
+                } else {
+                    Button(onClick = onResume, modifier = Modifier.weight(1f).height(56.dp)) {
+                        Text(stringResource(R.string.action_resume))
+                    }
+                }
+                OutlinedButton(onClick = onStop, modifier = Modifier.weight(1f).height(56.dp)) {
+                    Text(
+                        stringResource(
+                            if (state.phase == Phase.BREAK) R.string.timer_end_break else R.string.timer_stop,
+                        ),
+                    )
+                }
+            }
+            if (state.phase == Phase.FOCUS) {
+                Spacer(Modifier.height(12.dp))
+                SoundPicker(state.focusSound, onSound)
+            }
+        }
+    }
+    if (state.mode == TimerMode.IDLE || state.mode == TimerMode.BREAK_READY) {
+        Spacer(Modifier.height(24.dp))
+        WeekStrip(state.game.week)
+        Spacer(Modifier.height(16.dp))
+        QuestsCard(state.game.quests, state.game.todayXp)
+    }
+}
+
+@Composable
+private fun TimerRing(progress: Float, isBreak: Boolean, ringSize: Dp = 280.dp, content: @Composable () -> Unit) {
     val track = MaterialTheme.colorScheme.surfaceContainerHigh
     val color = if (isBreak) MaterialTheme.colorScheme.tertiary else MaterialTheme.colorScheme.primary
-    Box(Modifier.size(280.dp), contentAlignment = Alignment.Center) {
+    Box(Modifier.size(ringSize), contentAlignment = Alignment.Center) {
         Canvas(Modifier.fillMaxSize()) {
             val strokeWidth = 14.dp.toPx()
             val inset = strokeWidth / 2

@@ -2,6 +2,17 @@ package app.pwrflow.ui.navigation
 
 import androidx.annotation.StringRes
 import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.layout.Box
+import androidx.compose.foundation.layout.Row
+import androidx.compose.foundation.layout.Spacer
+import androidx.compose.foundation.layout.fillMaxHeight
+import androidx.compose.foundation.layout.fillMaxSize
+import androidx.compose.foundation.layout.widthIn
+import androidx.compose.material3.NavigationRail
+import androidx.compose.material3.NavigationRailItem
+import androidx.compose.ui.Alignment
+import androidx.compose.ui.platform.LocalConfiguration
+import androidx.compose.ui.unit.dp
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.automirrored.outlined.Assignment
 import androidx.compose.material.icons.outlined.BarChart
@@ -129,21 +140,25 @@ private fun MainScaffold(showBatteryPrompt: Boolean) {
         }
     }
 
+    // Tablets and phones on their side get a side rail instead of a bottom bar.
+    val wide = LocalConfiguration.current.screenWidthDp >= 600
+    val navigateTop: (TopLevel) -> Unit = { item ->
+        navController.navigate(item.route) {
+            popUpTo(navController.graph.findStartDestination().id) { saveState = true }
+            launchSingleTop = true
+            restoreState = true
+        }
+    }
+    val isSelected: (TopLevel) -> Boolean = { item -> currentDestination?.hierarchy?.any { it.route == item.route } == true }
+
     Scaffold(
         bottomBar = {
-            if (showBottomBar) {
+            if (showBottomBar && !wide) {
                 NavigationBar {
                     TopLevel.entries.forEach { item ->
-                        val selected = currentDestination?.hierarchy?.any { it.route == item.route } == true
                         NavigationBarItem(
-                            selected = selected,
-                            onClick = {
-                                navController.navigate(item.route) {
-                                    popUpTo(navController.graph.findStartDestination().id) { saveState = true }
-                                    launchSingleTop = true
-                                    restoreState = true
-                                }
-                            },
+                            selected = isSelected(item),
+                            onClick = { navigateTop(item) },
                             icon = { Icon(item.icon, contentDescription = null) },
                             label = { Text(stringResource(item.label), maxLines = 1) },
                         )
@@ -152,37 +167,57 @@ private fun MainScaffold(showBatteryPrompt: Boolean) {
             }
         },
     ) { padding ->
-        NavHost(
-            navController = navController,
-            startDestination = TopLevel.Timer.route,
-            modifier = Modifier.padding(padding),
-        ) {
-            composable(TopLevel.Timer.route) { TimerRoute() }
-            composable(TopLevel.Tasks.route) { TasksRoute() }
-            composable(TopLevel.Stats.route) { StatsRoute(onOpen = { route -> navController.navigate(route) }) }
-            composable(Routes.HISTORY) { HistoryRoute(onBack = { navController.popBackStack() }) }
-            composable(Routes.BADGES) { BadgesRoute(onBack = { navController.popBackStack() }) }
-            composable(Routes.DEVICE_CHECK) {
-                DeviceCheckRoute(
-                    onBack = { navController.popBackStack() },
-                    onTestStarted = {
-                        navController.navigate(TopLevel.Timer.route) {
-                            popUpTo(navController.graph.findStartDestination().id) { saveState = true }
-                            launchSingleTop = true
-                            restoreState = true
-                        }
-                    },
-                )
+        Row(Modifier.fillMaxSize().padding(padding)) {
+            if (showBottomBar && wide) {
+                NavigationRail(Modifier.fillMaxHeight()) {
+                    Spacer(Modifier.weight(1f))
+                    TopLevel.entries.forEach { item ->
+                        NavigationRailItem(
+                            selected = isSelected(item),
+                            onClick = { navigateTop(item) },
+                            icon = { Icon(item.icon, contentDescription = null) },
+                            label = { Text(stringResource(item.label), maxLines = 1) },
+                        )
+                    }
+                    Spacer(Modifier.weight(1f))
+                }
             }
-            composable(TopLevel.Exams.route) { ExamsRoute(onEdit = { navController.navigate(Routes.examEdit(it)) }) }
-            composable(Routes.EXAM_EDIT) { entry ->
-                val id = entry.arguments?.getString("id")?.takeIf { it != Routes.NEW_ID }
-                ExamEditorRoute(examId = id, onDone = { navController.popBackStack() })
+            // Lists and forms stay readable on big screens; the timer manages its own two-pane layout.
+            val onTimer = currentDestination?.route == TopLevel.Timer.route
+            Box(Modifier.weight(1f).fillMaxHeight(), contentAlignment = Alignment.TopCenter) {
+                NavHost(
+                    navController = navController,
+                    startDestination = TopLevel.Timer.route,
+                    modifier = if (onTimer) Modifier.fillMaxSize() else Modifier.widthIn(max = 840.dp).fillMaxSize(),
+                ) {
+                    composable(TopLevel.Timer.route) { TimerRoute() }
+                    composable(TopLevel.Tasks.route) { TasksRoute() }
+                    composable(TopLevel.Stats.route) { StatsRoute(onOpen = { route -> navController.navigate(route) }) }
+                    composable(Routes.HISTORY) { HistoryRoute(onBack = { navController.popBackStack() }) }
+                    composable(Routes.BADGES) { BadgesRoute(onBack = { navController.popBackStack() }) }
+                    composable(Routes.DEVICE_CHECK) {
+                        DeviceCheckRoute(
+                            onBack = { navController.popBackStack() },
+                            onTestStarted = {
+                                navController.navigate(TopLevel.Timer.route) {
+                                    popUpTo(navController.graph.findStartDestination().id) { saveState = true }
+                                    launchSingleTop = true
+                                    restoreState = true
+                                }
+                            },
+                        )
+                    }
+                    composable(TopLevel.Exams.route) { ExamsRoute(onEdit = { navController.navigate(Routes.examEdit(it)) }) }
+                    composable(Routes.EXAM_EDIT) { entry ->
+                        val id = entry.arguments?.getString("id")?.takeIf { it != Routes.NEW_ID }
+                        ExamEditorRoute(examId = id, onDone = { navController.popBackStack() })
+                    }
+                    composable(TopLevel.Settings.route) {
+                        SettingsRoute(onOpen = { route -> navController.navigate(route) })
+                    }
+                    composable(Routes.SUBJECTS) { SubjectsRoute(onBack = { navController.popBackStack() }) }
+                }
             }
-            composable(TopLevel.Settings.route) {
-                SettingsRoute(onOpen = { route -> navController.navigate(route) })
-            }
-            composable(Routes.SUBJECTS) { SubjectsRoute(onBack = { navController.popBackStack() }) }
         }
     }
     if (showBatteryPrompt) BatteryOptimizationPrompt()

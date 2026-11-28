@@ -475,7 +475,7 @@
     <string name="setup_permissions_continue_anyway">Bu haliyle devam et</string>
     <string name="focus_sound_title">Arka plan sesi</string>
     <string name="focus_sound_none">Yok</string>
-    <string name="focus_sound_white">Beyaz gürültü</string>
-    <string name="focus_sound_pink">Pembe gürültü</string>
-    <string name="focus_sound_brown">Kahverengi gürültü</string>
+    <string name="focus_sound_white">Beyaz</string>
+    <string name="focus_sound_pink">Pembe</string>
+    <string name="focus_sound_brown">Kahverengi</string>
 </resources>

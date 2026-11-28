@@ -472,7 +472,7 @@
     <string name="setup_permissions_continue_anyway">Continue as is</string>
     <string name="focus_sound_title">Background sound</string>
     <string name="focus_sound_none">None</string>
-    <string name="focus_sound_white">White noise</string>
-    <string name="focus_sound_pink">Pink noise</string>
-    <string name="focus_sound_brown">Brown noise</string>
+    <string name="focus_sound_white">White</string>
+    <string name="focus_sound_pink">Pink</string>
+    <string name="focus_sound_brown">Brown</string>
 </resources>
