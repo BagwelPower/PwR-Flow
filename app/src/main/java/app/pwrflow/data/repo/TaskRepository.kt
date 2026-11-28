@@ -11,7 +11,7 @@ class TaskRepository(
 ) {
     fun observeTasks(): Flow<List<TaskEntity>> = dao.observeActive()
 
-    suspend fun add(title: String) {
+    suspend fun add(title: String, subjectId: String? = null, dueDateEpochDay: Long? = null) {
         val trimmed = title.trim()
         if (trimmed.isEmpty()) return
         val now = clock()
@@ -22,8 +22,16 @@ class TaskRepository(
                 done = false,
                 createdAt = now,
                 updatedAt = now,
+                subjectId = subjectId,
+                dueDateEpochDay = dueDateEpochDay,
             ),
         )
+    }
+
+    suspend fun edit(id: String, title: String, subjectId: String?, dueDateEpochDay: Long?) {
+        val trimmed = title.trim().take(MAX_TITLE_LENGTH)
+        if (trimmed.isEmpty()) return
+        dao.edit(id, trimmed, subjectId, dueDateEpochDay, clock())
     }
 
     suspend fun setDone(id: String, done: Boolean) = dao.setDone(id, done, clock())

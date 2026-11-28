@@ -109,6 +109,13 @@ class BackupCodecTest {
         assertEquals(null, BackupCodec.decode(BackupCodec.encode(BackupCodec.create(AppSettings(), LocalData(), 0))).streak)
     }
 
+    @Test
+    fun taskSubjectAndDueDateRoundTrip() {
+        val t = task.copy(subjectId = "sub1", dueDateEpochDay = 20_800)
+        val decoded = BackupCodec.decode(BackupCodec.encode(BackupCodec.create(AppSettings(), LocalData(tasks = listOf(t)), 0)))
+        assertEquals(t, BackupCodec.plan(decoded, LocalData(), 200).tasksToWrite.single())
+    }
+
     @Test(expected = InvalidBackupException::class)
     fun rejectsGarbage() {
         BackupCodec.decode("{ not json")
@@ -122,7 +129,7 @@ class BackupCodecTest {
     @Test(expected = InvalidBackupException::class)
     fun rejectsNewerSchema() {
         val text = BackupCodec.encode(BackupCodec.create(AppSettings(), LocalData(emptyList(), emptyList()), 0))
-            .replace("\"schemaVersion\": 2", "\"schemaVersion\": 99")
+            .replace("\"schemaVersion\": 3", "\"schemaVersion\": 99")
         BackupCodec.decode(text)
     }
 

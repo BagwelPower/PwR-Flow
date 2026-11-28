@@ -44,6 +44,10 @@ data class TaskEntity(
     val createdAt: Long,
     val updatedAt: Long,
     val deletedAt: Long? = null,
+    /** Subject this task belongs to. Added in schema 3. */
+    @ColumnInfo(defaultValue = "NULL") val subjectId: String? = null,
+    /** Optional due date (local epoch day). Added in schema 3. */
+    @ColumnInfo(defaultValue = "NULL") val dueDateEpochDay: Long? = null,
 )
 
 /** A study subject (ders), e.g. "Matematik". Users can add, rename and remove subjects. */

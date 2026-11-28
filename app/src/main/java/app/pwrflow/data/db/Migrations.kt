@@ -29,6 +29,14 @@ object Migrations {
         }
     }
 
+    /** 2 -> 3: tasks get an optional subject and due date. Existing rows keep NULL for both. */
+    val MIGRATION_2_3 = object : Migration(2, 3) {
+        override fun migrate(db: SupportSQLiteDatabase) {
+            db.execSQL("ALTER TABLE `tasks` ADD COLUMN `subjectId` TEXT DEFAULT NULL")
+            db.execSQL("ALTER TABLE `tasks` ADD COLUMN `dueDateEpochDay` INTEGER DEFAULT NULL")
+        }
+    }
+
     fun insertDefaultSubjects(db: SupportSQLiteDatabase, now: Long) {
         DefaultSubjects.create(now).forEach { s ->
             db.execSQL(

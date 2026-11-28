@@ -23,6 +23,9 @@ interface SessionDao {
     @Query("UPDATE focus_sessions SET deletedAt = :now, updatedAt = :now WHERE id = :id")
     suspend fun softDelete(id: String, now: Long)
 
+    @Query("SELECT * FROM focus_sessions WHERE id = :id")
+    suspend fun getById(id: String): FocusSessionEntity?
+
     @Query("UPDATE focus_sessions SET deletedAt = NULL, updatedAt = :now WHERE id = :id")
     suspend fun restore(id: String, now: Long)
 }
@@ -84,7 +87,11 @@ interface TaskDao {
     @Upsert
     suspend fun upsertAll(tasks: List<TaskEntity>)
 
-    @Query("SELECT * FROM tasks WHERE deletedAt IS NULL ORDER BY done ASC, createdAt DESC")
+    /** Open tasks first; among them the ones with the nearest due date, then the newest. */
+    @Query(
+        "SELECT * FROM tasks WHERE deletedAt IS NULL " +
+            "ORDER BY done ASC, CASE WHEN dueDateEpochDay IS NULL THEN 1 ELSE 0 END, dueDateEpochDay ASC, createdAt DESC",
+    )
     fun observeActive(): Flow<List<TaskEntity>>
 
     @Query("SELECT * FROM tasks WHERE id = :id")
@@ -95,6 +102,9 @@ interface TaskDao {
 
     @Query("UPDATE tasks SET deletedAt = NULL, updatedAt = :now WHERE id = :id")
     suspend fun restore(id: String, now: Long)
+
+    @Query("UPDATE tasks SET title = :title, subjectId = :subjectId, dueDateEpochDay = :due, updatedAt = :now WHERE id = :id")
+    suspend fun edit(id: String, title: String, subjectId: String?, due: Long?, now: Long)
 
     @Query("UPDATE tasks SET done = :done, updatedAt = :now WHERE id = :id")
     suspend fun setDone(id: String, done: Boolean, now: Long)

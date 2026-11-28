@@ -32,7 +32,7 @@ data class BackupFile(
 ) {
     companion object {
         const val FORMAT = "pwrflow-backup"
-        const val SCHEMA_VERSION = 2
+        const val SCHEMA_VERSION = 3
     }
 }
 
@@ -87,6 +87,8 @@ data class BackupTask(
     val createdAt: Long,
     val updatedAt: Long,
     val deletedAt: Long? = null,
+    val subjectId: String? = null,
+    val dueDateEpochDay: Long? = null,
 )
 
 @Serializable
@@ -207,7 +209,9 @@ object BackupCodec {
     fun create(settings: AppSettings, data: LocalData, now: Long, streak: StreakState? = null) = BackupFile(
         exportedAt = now,
         settings = BackupSettings.from(settings),
-        tasks = data.tasks.map { BackupTask(it.id, it.title, it.done, it.createdAt, it.updatedAt, it.deletedAt) },
+        tasks = data.tasks.map {
+            BackupTask(it.id, it.title, it.done, it.createdAt, it.updatedAt, it.deletedAt, it.subjectId, it.dueDateEpochDay)
+        },
         sessions = data.sessions.map {
             BackupSession(
                 it.id, it.startTime, it.endTime, it.plannedDurationSec, it.actualDurationSec,
@@ -255,7 +259,7 @@ object BackupCodec {
         }
 
         val tasks = merge(file.tasks, local.tasks, { it.id }, { it.updatedAt }, { it.id }, { it.updatedAt }) { t ->
-            TaskEntity(t.id, t.title.take(maxTitleLength), t.done, t.createdAt, t.updatedAt, t.deletedAt)
+            TaskEntity(t.id, t.title.take(maxTitleLength), t.done, t.createdAt, t.updatedAt, t.deletedAt, t.subjectId, t.dueDateEpochDay)
         }
         val sessions = merge(file.sessions, local.sessions, { it.id }, { it.updatedAt }, { it.id }, { it.updatedAt }) { s ->
             FocusSessionEntity(

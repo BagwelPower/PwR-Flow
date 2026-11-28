@@ -20,6 +20,36 @@ class SessionRepository(
 
     suspend fun undoDelete(id: String) = dao.restore(id, clock())
 
+    /** Any session can be moved to another subject. */
+    suspend fun setSubject(id: String, subjectId: String?) {
+        val s = dao.getById(id) ?: return
+        dao.upsert(s.copy(subjectId = subjectId, updatedAt = clock()))
+    }
+
+    /**
+     * Only manual entries can change time and duration; timed sessions keep what the timer measured.
+     * Returns false for invalid input or a timed session.
+     */
+    suspend fun editManual(
+        id: String,
+        date: LocalDate,
+        startMinuteOfDay: Int,
+        durationMinutes: Int,
+        subjectId: String?,
+        zone: ZoneId = ZoneId.systemDefault(),
+    ): Boolean {
+        val s = dao.getById(id)?.takeIf { it.manual } ?: return false
+        val (start, end) = validateManual(date, startMinuteOfDay, durationMinutes, zone, clock()) ?: return false
+        dao.upsert(
+            s.copy(
+                startTime = start, endTime = end,
+                plannedDurationSec = durationMinutes * 60L, actualDurationSec = durationMinutes * 60L,
+                subjectId = subjectId, updatedAt = clock(),
+            ),
+        )
+        return true
+    }
+
     /**
      * Records study time done away from the app (e.g. at school). Counts in all statistics, marked
      * as manual. Returns false when the entry is invalid (bad duration or ending in the future).
