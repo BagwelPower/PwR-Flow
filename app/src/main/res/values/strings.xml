@@ -511,4 +511,40 @@
     <string name="widget_plan_description">Bugünün çalışma planı ve ne kadarını bitirdiğin</string>
     <string name="widget_plan_empty">Bugün için plan yok. Planlamak için dokun.</string>
     <string name="widget_plan_more">+%1$d ders daha</string>
+    <string name="csv_title">Excel\'e aktar (CSV)</string>
+    <string name="csv_desc">Çalışmalarını tablo olarak kaydet; öğretmenine veya ailene gösterebilirsin</string>
+    <string name="csv_dialog_hint">Dosya Excel, Google E-Tablolar veya Numbers ile açılır.</string>
+    <string name="csv_daily">Günlük özet</string>
+    <string name="csv_daily_desc">Her gün için toplam süre ve ders ders dakikalar</string>
+    <string name="csv_sessions">Tüm seanslar</string>
+    <string name="csv_sessions_desc">Her seans: tarih, saat, süre, ders ve görev</string>
+    <string name="csv_exams">Denemeler</string>
+    <string name="csv_exams_desc">Her denemenin ders ders doğru, yanlış ve netleri</string>
+    <string name="csv_exported">Tablo kaydedildi</string>
+    <string name="csv_completed">Tamamlandı</string>
+    <string name="csv_not_completed">Yarım kaldı</string>
+    <string name="csv_timer">Sayaç</string>
+    <string name="csv_manual">Elle eklendi</string>
+    <string name="csv_date">Tarih</string>
+    <string name="csv_total_minutes">Toplam (dk)</string>
+    <string name="csv_no_subject">Derssiz</string>
+    <string-array name="csv_session_header">
+        <item>Tarih</item>
+        <item>Başlangıç</item>
+        <item>Bitiş</item>
+        <item>Süre (dk)</item>
+        <item>Ders</item>
+        <item>Görev</item>
+        <item>Durum</item>
+        <item>Kaynak</item>
+    </string-array>
+    <string-array name="csv_exam_header">
+        <item>Tarih</item>
+        <item>Tür</item>
+        <item>Deneme</item>
+        <item>Bölüm</item>
+        <item>Doğru</item>
+        <item>Yanlış</item>
+        <item>Net</item>
+    </string-array>
 </resources>

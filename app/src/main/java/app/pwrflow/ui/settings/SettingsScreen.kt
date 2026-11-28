@@ -24,6 +24,8 @@ import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.outlined.Alarm
+import androidx.compose.material.icons.outlined.TableChart
+import app.pwrflow.data.export.CsvKind
 import androidx.compose.material.icons.outlined.CalendarMonth
 import androidx.compose.material.icons.outlined.Backup
 import androidx.compose.material.icons.outlined.Badge
@@ -111,7 +113,7 @@ fun SettingsRoute(onOpen: (String) -> Unit = {}) {
     val container = appContainer()
     val context = LocalContext.current
     val vm: SettingsViewModel = viewModel(
-        factory = viewModelFactory { initializer { SettingsViewModel(container.backupManager) } },
+        factory = viewModelFactory { initializer { SettingsViewModel(container.backupManager, container.csvExporter) } },
     )
     val autoBackupScope = rememberCoroutineScope()
     val busy by vm.busy.collectAsStateWithLifecycle()
@@ -127,6 +129,14 @@ fun SettingsRoute(onOpen: (String) -> Unit = {}) {
 
     val exportLauncher = rememberLauncherForActivityResult(ActivityResultContracts.CreateDocument("application/json")) { uri ->
         uri?.let(vm::export)
+    }
+    // The kind survives the trip to the system file picker.
+    var csvKind by rememberSaveable { mutableStateOf<CsvKind?>(null) }
+    var csvMenuOpen by rememberSaveable { mutableStateOf(false) }
+    val csvLauncher = rememberLauncherForActivityResult(ActivityResultContracts.CreateDocument("text/csv")) { uri ->
+        val kind = csvKind
+        if (uri != null && kind != null) vm.exportCsv(uri, kind)
+        csvKind = null
     }
     val importLauncher = rememberLauncherForActivityResult(ActivityResultContracts.OpenDocument()) { uri ->
         uri?.let(vm::import)
@@ -160,12 +170,24 @@ fun SettingsRoute(onOpen: (String) -> Unit = {}) {
         val text = when (val m = message) {
             null -> return@LaunchedEffect
             BackupMessage.Exported -> res.getString(R.string.backup_exported)
+            BackupMessage.CsvExported -> res.getString(R.string.csv_exported)
             BackupMessage.ExportFailed -> res.getString(R.string.backup_export_failed)
             BackupMessage.ImportFailed -> res.getString(R.string.backup_import_failed)
             is BackupMessage.Imported -> res.getString(R.string.backup_imported, m.result.added, m.result.updated)
         }
         snackbar.showSnackbar(text)
         vm.messageShown()
+    }
+
+    if (csvMenuOpen) {
+        CsvExportDialog(
+            onPick = { kind ->
+                csvMenuOpen = false
+                csvKind = kind
+                csvLauncher.launch(vm.csvFileName(kind))
+            },
+            onDismiss = { csvMenuOpen = false },
+        )
     }
 
     fun open(intent: Intent) {
@@ -322,6 +344,12 @@ fun SettingsRoute(onOpen: (String) -> Unit = {}) {
                 supportingContent = { Text(stringResource(R.string.backup_export_desc)) },
                 leadingContent = { Icon(Icons.Outlined.FileUpload, null) },
                 modifier = Modifier.clickableRow(enabled = !busy) { exportLauncher.launch(vm.suggestedFileName()) },
+            )
+            ListItem(
+                headlineContent = { Text(stringResource(R.string.csv_title)) },
+                supportingContent = { Text(stringResource(R.string.csv_desc)) },
+                leadingContent = { Icon(Icons.Outlined.TableChart, null) },
+                modifier = Modifier.clickableRow(enabled = !busy) { csvMenuOpen = true },
             )
             ListItem(
                 headlineContent = { Text(stringResource(R.string.auto_backup_title)) },
@@ -515,3 +543,35 @@ private fun PermissionRow(icon: ImageVector, title: String, description: String,
 
 private fun Modifier.clickableRow(enabled: Boolean = true, onClick: () -> Unit) =
     clickable(enabled = enabled, onClick = onClick)
+
+/** Which spreadsheet to save; each option opens the system "save as" picker. */
+@Composable
+private fun CsvExportDialog(onPick: (CsvKind) -> Unit, onDismiss: () -> Unit) {
+    AlertDialog(
+        onDismissRequest = onDismiss,
+        title = { Text(stringResource(R.string.csv_title)) },
+        text = {
+            Column {
+                Text(
+                    stringResource(R.string.csv_dialog_hint),
+                    style = MaterialTheme.typography.bodyMedium,
+                    color = MaterialTheme.colorScheme.onSurfaceVariant,
+                    modifier = Modifier.padding(bottom = 8.dp),
+                )
+                listOf(
+                    Triple(CsvKind.DAILY, R.string.csv_daily, R.string.csv_daily_desc),
+                    Triple(CsvKind.SESSIONS, R.string.csv_sessions, R.string.csv_sessions_desc),
+                    Triple(CsvKind.EXAMS, R.string.csv_exams, R.string.csv_exams_desc),
+                ).forEach { (kind, title, desc) ->
+                    ListItem(
+                        headlineContent = { Text(stringResource(title)) },
+                        supportingContent = { Text(stringResource(desc)) },
+                        modifier = Modifier.clickableRow { onPick(kind) },
+                    )
+                }
+            }
+        },
+        confirmButton = {},
+        dismissButton = { TextButton(onClick = onDismiss) { Text(stringResource(R.string.cancel)) } },
+    )
+}

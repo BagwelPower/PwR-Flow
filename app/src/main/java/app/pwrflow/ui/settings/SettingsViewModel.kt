@@ -1,6 +1,8 @@
 package app.pwrflow.ui.settings
 
 import android.net.Uri
+import app.pwrflow.data.export.CsvExporter
+import app.pwrflow.data.export.CsvKind
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
 import app.pwrflow.data.backup.BackupManager
@@ -12,12 +14,16 @@ import kotlinx.coroutines.launch
 
 sealed interface BackupMessage {
     data object Exported : BackupMessage
+    data object CsvExported : BackupMessage
     data class Imported(val result: ImportResult) : BackupMessage
     data object ExportFailed : BackupMessage
     data object ImportFailed : BackupMessage
 }
 
-class SettingsViewModel(private val backup: BackupManager) : ViewModel() {
+class SettingsViewModel(
+    private val backup: BackupManager,
+    private val csv: CsvExporter? = null,
+) : ViewModel() {
     private val _busy = MutableStateFlow(false)
     val busy: StateFlow<Boolean> = _busy.asStateFlow()
 
@@ -29,6 +35,13 @@ class SettingsViewModel(private val backup: BackupManager) : ViewModel() {
     fun export(uri: Uri) = run(onError = BackupMessage.ExportFailed) {
         backup.exportTo(uri)
         BackupMessage.Exported
+    }
+
+    fun csvFileName(kind: CsvKind) = csv?.suggestedFileName(kind) ?: "pwrflow.csv"
+
+    fun exportCsv(uri: Uri, kind: CsvKind) = run(onError = BackupMessage.ExportFailed) {
+        checkNotNull(csv).exportTo(uri, kind)
+        BackupMessage.CsvExported
     }
 
     fun import(uri: Uri) = run(onError = BackupMessage.ImportFailed) {

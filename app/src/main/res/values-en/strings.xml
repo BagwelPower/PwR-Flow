@@ -508,4 +508,40 @@
     <string name="widget_plan_description">Today\'s study plan and how much of it is done</string>
     <string name="widget_plan_empty">No plan for today. Tap to make one.</string>
     <string name="widget_plan_more">+%1$d more subjects</string>
+    <string name="csv_title">Export to Excel (CSV)</string>
+    <string name="csv_desc">Save your study time as a table to show a teacher or parent</string>
+    <string name="csv_dialog_hint">Opens in Excel, Google Sheets or Numbers.</string>
+    <string name="csv_daily">Daily summary</string>
+    <string name="csv_daily_desc">Total time per day and minutes per subject</string>
+    <string name="csv_sessions">All sessions</string>
+    <string name="csv_sessions_desc">Each session: date, time, length, subject and task</string>
+    <string name="csv_exams">Practice exams</string>
+    <string name="csv_exams_desc">Correct, wrong and net per section of each exam</string>
+    <string name="csv_exported">Table saved</string>
+    <string name="csv_completed">Completed</string>
+    <string name="csv_not_completed">Stopped early</string>
+    <string name="csv_timer">Timer</string>
+    <string name="csv_manual">Added by hand</string>
+    <string name="csv_date">Date</string>
+    <string name="csv_total_minutes">Total (min)</string>
+    <string name="csv_no_subject">No subject</string>
+    <string-array name="csv_session_header">
+        <item>Date</item>
+        <item>Start</item>
+        <item>End</item>
+        <item>Length (min)</item>
+        <item>Subject</item>
+        <item>Task</item>
+        <item>Status</item>
+        <item>Source</item>
+    </string-array>
+    <string-array name="csv_exam_header">
+        <item>Date</item>
+        <item>Type</item>
+        <item>Exam</item>
+        <item>Section</item>
+        <item>Correct</item>
+        <item>Wrong</item>
+        <item>Net</item>
+    </string-array>
 </resources>

@@ -4,6 +4,7 @@ import android.content.Context
 import kotlinx.coroutines.flow.MutableStateFlow
 import app.pwrflow.data.backup.BackupManager
 import app.pwrflow.data.db.AppDatabase
+import app.pwrflow.data.export.CsvExporter
 import app.pwrflow.data.repo.ExamRepository
 import app.pwrflow.data.repo.ProfileManager
 import app.pwrflow.data.repo.SessionRepository
@@ -38,6 +39,7 @@ class AppContainer(context: Context) {
     val taskRepository by lazy { TaskRepository(database.taskDao()) }
     val subjectRepository by lazy { SubjectRepository(database.subjectDao()) }
     val examRepository by lazy { ExamRepository(database.examDao()) }
+    val csvExporter by lazy { CsvExporter(appContext, database, examRepository) }
     val studyPlanRepository by lazy { StudyPlanRepository(database.studyPlanDao()) }
     val profileManager by lazy { ProfileManager(settingsStore, subjectRepository, database.sessionDao(), database.taskDao()) }
     val settingsStore by lazy { SettingsStore(appContext) }
