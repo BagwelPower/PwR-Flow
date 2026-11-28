@@ -1,7 +1,6 @@
 package app.pwrflow.ui.theme
 
 import androidx.annotation.StringRes
-import androidx.compose.foundation.isSystemInDarkTheme
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.graphics.Color
 import app.pwrflow.R
@@ -74,4 +73,4 @@ object ChartPalettes {
 }
 
 @Composable
-fun isDark(): Boolean = isSystemInDarkTheme()
+fun isDark(): Boolean = LocalDarkTheme.current

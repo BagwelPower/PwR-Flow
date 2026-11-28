@@ -47,6 +47,7 @@ data class AppSettings(
     val lastAutoBackupAt: Long? = null,
     /** The last automatic backup attempt failed (e.g. folder removed or access revoked). */
     val autoBackupFailed: Boolean = false,
+    val themeMode: ThemeMode = ThemeMode.SYSTEM,
 ) {
     companion object {
         const val DEFAULT_POMODORO_MINUTES = 25
@@ -64,6 +65,8 @@ data class AppSettings(
         const val EXAM_NAME_MAX = 24
     }
 }
+
+enum class ThemeMode { SYSTEM, LIGHT, DARK }
 
 class SettingsStore(context: Context) {
     private val dataStore = context.applicationContext.settingsDataStore
@@ -97,6 +100,8 @@ class SettingsStore(context: Context) {
 
     suspend fun setCardShowSubjects(show: Boolean) = edit { it[CARD_SUBJECTS] = show }
 
+    suspend fun setThemeMode(mode: ThemeMode) = edit { it[THEME_MODE] = mode.name }
+
     suspend fun setStudyLevel(level: StudyLevel) = edit { it[STUDY_LEVEL] = level.name }
 
     suspend fun setAutoBackup(uri: String?, frequency: BackupFrequency) = edit {
@@ -124,6 +129,7 @@ class SettingsStore(context: Context) {
             it[HARD_MODE] = s.hardMode
             it[DAILY_GOAL] = s.dailyGoalMinutes.coerceIn(AppSettings.DAILY_GOAL_RANGE)
             it[CARD_SUBJECTS] = s.cardShowSubjects
+            it[THEME_MODE] = s.themeMode.name
             s.studyLevel?.let { level -> it[STUDY_LEVEL] = level.name }
         }
         setExam(s.examName, s.examDateEpochDay)
@@ -155,6 +161,7 @@ class SettingsStore(context: Context) {
         autoBackupFrequency = BackupFrequency.entries.firstOrNull { f -> f.name == this[AUTO_BACKUP_FREQUENCY] } ?: BackupFrequency.WEEKLY,
         lastAutoBackupAt = this[LAST_AUTO_BACKUP],
         autoBackupFailed = this[AUTO_BACKUP_FAILED] ?: false,
+        themeMode = ThemeMode.entries.firstOrNull { m -> m.name == this[THEME_MODE] } ?: ThemeMode.SYSTEM,
     )
 
     private companion object {
@@ -177,5 +184,6 @@ class SettingsStore(context: Context) {
         val AUTO_BACKUP_FREQUENCY = stringPreferencesKey("auto_backup_frequency")
         val LAST_AUTO_BACKUP = longPreferencesKey("last_auto_backup_at")
         val AUTO_BACKUP_FAILED = booleanPreferencesKey("auto_backup_failed")
+        val THEME_MODE = stringPreferencesKey("theme_mode")
     }
 }

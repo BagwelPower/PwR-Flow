@@ -5,6 +5,7 @@ import app.pwrflow.data.db.FocusSessionEntity
 import app.pwrflow.data.db.SubjectEntity
 import app.pwrflow.data.db.TaskEntity
 import app.pwrflow.data.settings.AppSettings
+import app.pwrflow.data.settings.ThemeMode
 import app.pwrflow.domain.gamification.StreakKeeper
 import app.pwrflow.domain.gamification.StreakState
 import app.pwrflow.domain.profile.StudyLevel
@@ -52,6 +53,7 @@ data class BackupSettings(
     val reminderMinuteOfDay: Int = AppSettings.DEFAULT_REMINDER_MINUTE,
     val cardShowSubjects: Boolean = true,
     val studyLevel: String? = null,
+    val themeMode: String? = null,
 ) {
     fun applyTo(base: AppSettings) = base.copy(
         pomodoroMinutes = pomodoroMinutes,
@@ -68,13 +70,14 @@ data class BackupSettings(
         reminderMinuteOfDay = reminderMinuteOfDay,
         cardShowSubjects = cardShowSubjects,
         studyLevel = StudyLevel.parse(studyLevel) ?: base.studyLevel,
+        themeMode = ThemeMode.entries.firstOrNull { it.name == themeMode } ?: base.themeMode,
     )
 
     companion object {
         fun from(s: AppSettings) = BackupSettings(
             s.pomodoroMinutes, s.breakMinutes, s.selectedThemeColor, s.hardMode, s.dailyGoalMinutes,
             s.examName, s.examDateEpochDay, s.longBreakEnabled, s.longBreakMinutes, s.longBreakEvery,
-            s.reminderEnabled, s.reminderMinuteOfDay, s.cardShowSubjects, s.studyLevel?.name,
+            s.reminderEnabled, s.reminderMinuteOfDay, s.cardShowSubjects, s.studyLevel?.name, s.themeMode.name,
         )
     }
 }

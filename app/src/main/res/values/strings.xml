@@ -463,4 +463,8 @@
     <string name="history_edit_timed_note">Sayaçla ölçülen seansların süresi değiştirilemez, sadece dersi değiştirilebilir.</string>
     <string name="preset_label">%1$d/%2$d</string>
     <string name="action_pause_left">Duraklat (%1$d)</string>
+    <string name="settings_theme">Tema</string>
+    <string name="theme_system">Telefonla aynı</string>
+    <string name="theme_light">Açık</string>
+    <string name="theme_dark">Koyu</string>
 </resources>

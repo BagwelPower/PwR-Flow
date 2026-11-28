@@ -12,6 +12,11 @@ import androidx.activity.compose.rememberLauncherForActivityResult
 import androidx.activity.result.contract.ActivityResultContracts
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Box
+import androidx.compose.foundation.layout.Row
+import androidx.compose.foundation.layout.Spacer
+import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.layout.width
+import androidx.compose.foundation.selection.selectable
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.padding
@@ -29,6 +34,7 @@ import androidx.compose.material.icons.outlined.FileUpload
 import androidx.compose.material.icons.outlined.Info
 import androidx.compose.material.icons.outlined.Lock
 import androidx.compose.material.icons.outlined.Coffee
+import androidx.compose.material.icons.outlined.DarkMode
 import androidx.compose.material.icons.outlined.Event
 import androidx.compose.material.icons.outlined.Flag
 import androidx.compose.material.icons.outlined.Notifications
@@ -36,6 +42,7 @@ import androidx.compose.material.icons.outlined.PhoneAndroid
 import androidx.compose.material.icons.outlined.NotificationsActive
 import androidx.compose.material.icons.outlined.School
 import androidx.compose.material3.AlertDialog
+import androidx.compose.material3.RadioButton
 import androidx.compose.material3.HorizontalDivider
 import androidx.compose.material3.Icon
 import androidx.compose.material3.LinearProgressIndicator
@@ -70,6 +77,8 @@ import app.pwrflow.BuildConfig
 import app.pwrflow.R
 import app.pwrflow.ui.appContainer
 import app.pwrflow.ui.navigation.Routes
+import app.pwrflow.data.settings.ThemeMode
+import androidx.compose.ui.semantics.Role
 import app.pwrflow.ui.profile.LevelDialog
 import app.pwrflow.ui.profile.levelLabel
 import app.pwrflow.ui.stats.currentLocale
@@ -238,6 +247,13 @@ fun SettingsRoute(onOpen: (String) -> Unit = {}) {
                 modifier = Modifier.clickableRow { onOpen(Routes.SUBJECTS) },
             )
 
+            ListItem(
+                headlineContent = { Text(stringResource(R.string.settings_theme)) },
+                supportingContent = { Text(settings?.themeMode?.let { stringResource(themeLabel(it)) }.orEmpty()) },
+                leadingContent = { Icon(Icons.Outlined.DarkMode, null) },
+                modifier = Modifier.clickableRow { dialog = StudyDialog.THEME },
+            )
+
             HorizontalDivider(Modifier.padding(vertical = 8.dp))
             SectionHeader(stringResource(R.string.settings_section_permissions))
             ListItem(
@@ -370,6 +386,34 @@ fun SettingsRoute(onOpen: (String) -> Unit = {}) {
                 scope.launch { container.profileManager.setLevel(level) }
             }, onDismiss = { dialog = null })
         }
+        StudyDialog.THEME -> if (current != null) {
+            AlertDialog(
+                onDismissRequest = { dialog = null },
+                title = { Text(stringResource(R.string.settings_theme)) },
+                text = {
+                    Column {
+                        ThemeMode.entries.forEach { mode ->
+                            Row(
+                                Modifier.fillMaxWidth().selectable(
+                                    selected = mode == current.themeMode,
+                                    role = Role.RadioButton,
+                                    onClick = {
+                                        dialog = null
+                                        scope.launch { container.settingsStore.setThemeMode(mode) }
+                                    },
+                                ).padding(vertical = 8.dp),
+                                verticalAlignment = Alignment.CenterVertically,
+                            ) {
+                                RadioButton(selected = mode == current.themeMode, onClick = null)
+                                Spacer(Modifier.width(12.dp))
+                                Text(stringResource(themeLabel(mode)))
+                            }
+                        }
+                    }
+                },
+                confirmButton = { TextButton(onClick = { dialog = null }) { Text(stringResource(R.string.share_close)) } },
+            )
+        }
         null -> Unit
     }
 
@@ -423,7 +467,13 @@ fun SettingsRoute(onOpen: (String) -> Unit = {}) {
     }
 }
 
-private enum class StudyDialog { LEVEL, GOAL, EXAM, LONG_BREAK, REMINDER }
+private enum class StudyDialog { LEVEL, GOAL, EXAM, LONG_BREAK, REMINDER, THEME }
+
+private fun themeLabel(mode: ThemeMode) = when (mode) {
+    ThemeMode.SYSTEM -> R.string.theme_system
+    ThemeMode.LIGHT -> R.string.theme_light
+    ThemeMode.DARK -> R.string.theme_dark
+}
 
 @Composable
 private fun SectionHeader(text: String) {

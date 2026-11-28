@@ -4,7 +4,15 @@ import android.content.Intent
 import android.os.Bundle
 import androidx.activity.ComponentActivity
 import androidx.activity.compose.setContent
+import androidx.activity.SystemBarStyle
 import androidx.activity.enableEdgeToEdge
+import android.graphics.Color
+import androidx.compose.foundation.isSystemInDarkTheme
+import androidx.compose.runtime.DisposableEffect
+import androidx.compose.runtime.collectAsState
+import androidx.compose.runtime.getValue
+import app.pwrflow.data.settings.ThemeMode
+import kotlinx.coroutines.flow.map
 import androidx.lifecycle.lifecycleScope
 import app.pwrflow.ui.navigation.PwrFlowRoot
 import app.pwrflow.ui.navigation.Routes
@@ -21,7 +29,19 @@ class MainActivity : ComponentActivity() {
         // Only handle the widget/tile start request once, not again after a configuration change.
         if (savedInstanceState == null) handleStartRequest(intent)
         setContent {
-            PwrFlowTheme {
+            val mode by container.settingsStore.settings.map { it.themeMode }.collectAsState(initial = ThemeMode.SYSTEM)
+            val dark = when (mode) {
+                ThemeMode.SYSTEM -> isSystemInDarkTheme()
+                ThemeMode.LIGHT -> false
+                ThemeMode.DARK -> true
+            }
+            // Status and navigation bar icons follow the in-app theme too.
+            DisposableEffect(dark) {
+                val style = if (dark) SystemBarStyle.dark(Color.TRANSPARENT) else SystemBarStyle.light(Color.TRANSPARENT, Color.TRANSPARENT)
+                enableEdgeToEdge(statusBarStyle = style, navigationBarStyle = style)
+                onDispose {}
+            }
+            PwrFlowTheme(darkTheme = dark) {
                 PwrFlowRoot()
             }
         }

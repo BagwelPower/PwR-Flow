@@ -460,4 +460,8 @@
     <string name="history_edit_timed_note">Sessions measured by the timer keep their duration; only the subject can be changed.</string>
     <string name="preset_label">%1$d/%2$d</string>
     <string name="action_pause_left">Pause (%1$d)</string>
+    <string name="settings_theme">Theme</string>
+    <string name="theme_system">Same as phone</string>
+    <string name="theme_light">Light</string>
+    <string name="theme_dark">Dark</string>
 </resources>
