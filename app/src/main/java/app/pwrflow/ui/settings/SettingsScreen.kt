@@ -32,6 +32,7 @@ import androidx.compose.material.icons.outlined.Coffee
 import androidx.compose.material.icons.outlined.Event
 import androidx.compose.material.icons.outlined.Flag
 import androidx.compose.material.icons.outlined.Notifications
+import androidx.compose.material.icons.outlined.PhoneAndroid
 import androidx.compose.material.icons.outlined.NotificationsActive
 import androidx.compose.material.icons.outlined.School
 import androidx.compose.material3.AlertDialog
@@ -239,6 +240,12 @@ fun SettingsRoute(onOpen: (String) -> Unit = {}) {
 
             HorizontalDivider(Modifier.padding(vertical = 8.dp))
             SectionHeader(stringResource(R.string.settings_section_permissions))
+            ListItem(
+                headlineContent = { Text(stringResource(R.string.device_check_title)) },
+                supportingContent = { Text(stringResource(R.string.device_check_desc)) },
+                leadingContent = { Icon(Icons.Outlined.PhoneAndroid, null) },
+                modifier = Modifier.clickableRow { onOpen(Routes.DEVICE_CHECK) },
+            )
             PermissionRow(
                 icon = Icons.Outlined.DoNotDisturbOn,
                 title = stringResource(R.string.settings_dnd),

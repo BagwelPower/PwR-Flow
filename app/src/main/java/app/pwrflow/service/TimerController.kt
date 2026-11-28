@@ -31,7 +31,7 @@ class TimerController(
     val breakReady: Flow<Boolean> = store.breakReady
     val completedInCycle: Flow<Int> = store.completedInCycle
 
-    suspend fun startFocus(minutes: Int, taskId: String?, subjectId: String? = null) = mutex.withLock {
+    suspend fun startFocus(minutes: Int, taskId: String?, subjectId: String? = null, test: Boolean = false) = mutex.withLock {
         if (store.current() != null) return@withLock
         val now = clock()
         val state = TimerState(
@@ -40,6 +40,7 @@ class TimerController(
             taskId = taskId,
             subjectId = subjectId,
             startedAt = now,
+            test = test,
             plannedDurationMs = minutes * 60_000L,
             dndPreviousFilter = dnd.enterFocusMode(),
         )
@@ -132,7 +133,12 @@ class TimerController(
         alarms.cancel()
         val endTime = state.pausedAt ?: if (completed) minOf(now, state.plannedEndAt()) else now
         when (state.phase) {
-            Phase.FOCUS -> {
+            Phase.FOCUS -> if (state.test) {
+                // Device check: everything a real session does except recording it.
+                dnd.restore(state.dndPreviousFilter)
+                store.save(null)
+                if (completed) notifications.showTestCompleted()
+            } else {
                 dnd.restore(state.dndPreviousFilter)
                 val activeMs = if (completed) state.plannedDurationMs else state.activeElapsedMs(now)
                 // Very short aborted sessions (accidental taps) are not recorded.

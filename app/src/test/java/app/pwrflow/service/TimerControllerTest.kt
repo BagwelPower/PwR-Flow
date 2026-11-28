@@ -199,4 +199,28 @@ class TimerControllerTest {
         controller.skipBreak(long = false)
         assertEquals(0, store.completedInCycle())
     }
+
+    @Test
+    fun testSessionRunsTheRealFlowButIsNotRecorded() = runBlocking {
+        controller.startFocus(1, null, test = true)
+        assertEquals(NotificationManager.INTERRUPTION_FILTER_PRIORITY, nm.currentInterruptionFilter)
+        assertTrue(store.current()!!.test)
+        now += 61_000
+        controller.completeIfDue()
+        assertNull(store.current())
+        assertEquals(NotificationManager.INTERRUPTION_FILTER_ALL, nm.currentInterruptionFilter)
+        assertTrue(sessions().isEmpty())
+        assertFalse(store.breakReady.first())
+        assertEquals(0, store.completedInCycle())
+    }
+
+    @Test
+    fun oemSettingsFallBackToAppInfo() {
+        org.robolectric.shadows.ShadowBuild.setManufacturer("Xiaomi")
+        assertTrue(OemSettings.hasKnownScreen())
+        // The MIUI screen does not exist on the test device, so the app info page is used.
+        assertEquals(android.provider.Settings.ACTION_APPLICATION_DETAILS_SETTINGS, OemSettings.intent(context).action)
+        org.robolectric.shadows.ShadowBuild.setManufacturer("Google")
+        assertFalse(OemSettings.hasKnownScreen())
+    }
 }

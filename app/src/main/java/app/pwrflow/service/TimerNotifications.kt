@@ -84,6 +84,12 @@ class TimerNotifications(private val context: Context) {
         context.resources.getQuantityString(R.plurals.notif_focus_done_text, minutes.toInt(), minutes.toInt()),
     )
 
+    fun showTestCompleted() = notifyAlert(
+        NOTIF_ID_ALERT,
+        context.getString(R.string.notif_test_done_title),
+        context.getString(R.string.notif_test_done_text),
+    )
+
     fun showBreakCompleted() = notifyAlert(
         NOTIF_ID_ALERT,
         context.getString(R.string.notif_break_done_title),

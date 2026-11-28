@@ -428,4 +428,19 @@
     <string name="auto_backup_done">Yedek alındı</string>
     <string name="auto_backup_failed_title">Otomatik yedek alınamadı</string>
     <string name="auto_backup_failed_text">Yedek klasörüne erişilemiyor. Ayarlar → Otomatik yedek bölümünden klasörü yeniden seç.</string>
+
+    <!-- Device check -->
+    <string name="device_check_title">Cihaz kontrolü</string>
+    <string name="device_check_desc">İzinleri kontrol et ve 1 dakikalık test seansı yap</string>
+    <string name="device_check_all_good">Her şey hazır ✅ Seansların düzgün çalışmalı.</string>
+    <string name="device_check_needs_fix">Bazı ayarlar eksik. Seanslar yarıda kesilebilir veya bildirimler susturulamayabilir.</string>
+    <string name="device_check_fix">Düzelt</string>
+    <string name="device_check_oem_text">Telefonunun üreticisi arka plandaki uygulamaları ek olarak kısıtlayabiliyor. Açılacak sayfada PwR Flow için otomatik başlatmaya veya arka planda çalışmaya izin ver.</string>
+    <string name="device_check_oem_button">Üretici ayarlarını aç</string>
+    <string name="device_check_test_title">1 dakikalık test seansı</string>
+    <string name="device_check_test_text">Gerçek bir seans gibi çalışır ama istatistiklerine yazılmaz. Başlattıktan sonra uygulamayı kapat veya telefonu kilitle; 1 dakika sonra bildirim gelmeli ve Rahatsız Etmeyin kapanmalı.</string>
+    <string name="device_check_test_button">Test seansını başlat</string>
+    <string name="device_check_test_busy">Şu an bir seans çalışıyor</string>
+    <string name="notif_test_done_title">Test başarılı ✅</string>
+    <string name="notif_test_done_text">Seans zamanında bitti ve Rahatsız Etmeyin kapandı. PwR Flow bu telefonda düzgün çalışıyor.</string>
 </resources>

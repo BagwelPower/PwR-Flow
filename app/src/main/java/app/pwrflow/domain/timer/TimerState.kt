@@ -28,6 +28,8 @@ data class TimerState(
     val dndPreviousFilter: Int? = null,
     /** True for the long break of the Pomodoro cycle. */
     val longBreak: Boolean = false,
+    /** Short device-check session: runs the real flow (DND, notification, alarm) but is not recorded. */
+    val test: Boolean = false,
 ) {
     val isPaused: Boolean get() = pausedAt != null
 

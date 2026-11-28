@@ -36,6 +36,7 @@ import app.pwrflow.R
 import app.pwrflow.ui.appContainer
 import app.pwrflow.ui.components.BatteryOptimizationPrompt
 import app.pwrflow.ui.badges.BadgesRoute
+import app.pwrflow.ui.devicecheck.DeviceCheckRoute
 import app.pwrflow.ui.exams.ExamEditorRoute
 import app.pwrflow.ui.exams.ExamsRoute
 import app.pwrflow.ui.history.HistoryRoute
@@ -58,6 +59,7 @@ object Routes {
     const val SUBJECTS = "subjects"
     const val HISTORY = "history"
     const val BADGES = "badges"
+    const val DEVICE_CHECK = "device_check"
     const val EXAM_EDIT = "exam_edit/{id}"
     const val NEW_ID = "new"
 
@@ -144,6 +146,18 @@ private fun MainScaffold(showBatteryPrompt: Boolean) {
             composable(TopLevel.Stats.route) { StatsRoute(onOpen = { route -> navController.navigate(route) }) }
             composable(Routes.HISTORY) { HistoryRoute(onBack = { navController.popBackStack() }) }
             composable(Routes.BADGES) { BadgesRoute(onBack = { navController.popBackStack() }) }
+            composable(Routes.DEVICE_CHECK) {
+                DeviceCheckRoute(
+                    onBack = { navController.popBackStack() },
+                    onTestStarted = {
+                        navController.navigate(TopLevel.Timer.route) {
+                            popUpTo(navController.graph.findStartDestination().id) { saveState = true }
+                            launchSingleTop = true
+                            restoreState = true
+                        }
+                    },
+                )
+            }
             composable(TopLevel.Exams.route) { ExamsRoute(onEdit = { navController.navigate(Routes.examEdit(it)) }) }
             composable(Routes.EXAM_EDIT) { entry ->
                 val id = entry.arguments?.getString("id")?.takeIf { it != Routes.NEW_ID }

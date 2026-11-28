@@ -425,4 +425,19 @@
     <string name="auto_backup_done">Backup saved</string>
     <string name="auto_backup_failed_title">Automatic backup failed</string>
     <string name="auto_backup_failed_text">The backup folder cannot be reached. Choose it again in Settings → Automatic backup.</string>
+
+    <!-- Device check -->
+    <string name="device_check_title">Device check</string>
+    <string name="device_check_desc">Check permissions and run a 1-minute test session</string>
+    <string name="device_check_all_good">All set ✅ Your sessions should work properly.</string>
+    <string name="device_check_needs_fix">Some settings are missing. Sessions may be cut short or notifications may not be silenced.</string>
+    <string name="device_check_fix">Fix</string>
+    <string name="device_check_oem_text">Your phone\'s manufacturer may restrict background apps further. On the page that opens, allow PwR Flow to auto-start or run in the background.</string>
+    <string name="device_check_oem_button">Open manufacturer settings</string>
+    <string name="device_check_test_title">1-minute test session</string>
+    <string name="device_check_test_text">Works like a real session but is not added to your stats. After starting it, close the app or lock the phone; after 1 minute a notification should arrive and Do Not Disturb should turn off.</string>
+    <string name="device_check_test_button">Start test session</string>
+    <string name="device_check_test_busy">A session is running right now</string>
+    <string name="notif_test_done_title">Test passed ✅</string>
+    <string name="notif_test_done_text">The session ended on time and Do Not Disturb turned off. PwR Flow works properly on this phone.</string>
 </resources>
