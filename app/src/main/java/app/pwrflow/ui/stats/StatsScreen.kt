@@ -62,6 +62,8 @@ import androidx.lifecycle.viewmodel.compose.viewModel
 import androidx.lifecycle.viewmodel.initializer
 import androidx.lifecycle.viewmodel.viewModelFactory
 import app.pwrflow.R
+import app.pwrflow.ui.components.Tip
+import app.pwrflow.ui.components.TipCard
 import app.pwrflow.domain.stats.HeatCell
 import app.pwrflow.domain.stats.Period
 import app.pwrflow.domain.stats.StatsSummary
@@ -175,6 +177,7 @@ fun StatsScreen(
                 Icon(Icons.Outlined.Share, contentDescription = stringResource(R.string.stats_share))
             }
         }
+        TipCard(Tip.STATS)
 
         PeriodSelector(state.period, onPeriod)
 

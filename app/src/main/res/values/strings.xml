@@ -498,7 +498,6 @@
     <string name="tasks_repeat_weekly">Her hafta</string>
     <string name="plan_title">Haftalık plan</string>
     <string name="plan_desc">Gün gün hangi derse ne kadar çalışacağını planla</string>
-    <string name="plan_intro">Her gün için derslere süre ver. Sayaç ekranında bugünün planını ve ne kadarını bitirdiğini görürsün.</string>
     <string name="plan_this_week">Bu hafta</string>
     <string name="plan_done_of">%1$s / %2$s</string>
     <string name="plan_day_total">%1$s: toplam %2$s</string>
@@ -547,4 +546,13 @@
         <item>Yanlış</item>
         <item>Net</item>
     </string-array>
+    <string name="tip_got_it">Anladım</string>
+    <string name="tip_timer">Başlamadan önce hazır süreyi, arka plan sesini ve dersi seçebilirsin. Aşağıda bugünün planı, günlük ve haftalık görevlerin var.</string>
+    <string name="tip_tasks">Bir göreve dokunarak düzenle: derse bağla, son tarih ver ya da her gün / her hafta tekrarlat.</string>
+    <string name="tip_stats">Seçtiğin dönemin özetini hikâye gibi izleyip sonunda paylaşım kartı oluşturabilirsin. Geçmiş ve rozetler sağ üstte.</string>
+    <string name="tip_exams">Deneme ekledikçe ders analizi oluşur: her dersin gidişatını ve en çok gelişme alanını gösterir. Grafikte tek bir dersi de seçebilirsin.</string>
+    <string name="tip_plan">Her gün için derslere süre ver. Sayaç ekranında ve ana ekran widget\'ında bugünün planını ve ne kadarını bitirdiğini görürsün.</string>
+    <string name="tips_reset">İpuçlarını yeniden göster</string>
+    <string name="tips_reset_desc">Ekranlardaki kısa açıklamalar tekrar görünür</string>
+    <string name="tips_reset_done">İpuçları yeniden gösterilecek</string>
 </resources>

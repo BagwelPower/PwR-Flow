@@ -24,6 +24,7 @@ import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.outlined.Alarm
+import androidx.compose.material.icons.outlined.Lightbulb
 import androidx.compose.material.icons.outlined.TableChart
 import app.pwrflow.data.export.CsvKind
 import androidx.compose.material.icons.outlined.CalendarMonth
@@ -276,6 +277,17 @@ fun SettingsRoute(onOpen: (String) -> Unit = {}) {
                 modifier = Modifier.clickableRow { onOpen(Routes.PLAN) },
             )
 
+            ListItem(
+                headlineContent = { Text(stringResource(R.string.tips_reset)) },
+                supportingContent = { Text(stringResource(R.string.tips_reset_desc)) },
+                leadingContent = { Icon(Icons.Outlined.Lightbulb, null) },
+                modifier = Modifier.clickableRow {
+                    scope.launch {
+                        container.settingsStore.resetTips()
+                        snackbar.showSnackbar(res.getString(R.string.tips_reset_done))
+                    }
+                },
+            )
             ListItem(
                 headlineContent = { Text(stringResource(R.string.settings_theme)) },
                 supportingContent = { Text(settings?.themeMode?.let { stringResource(themeLabel(it)) }.orEmpty()) },

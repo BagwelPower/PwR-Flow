@@ -495,7 +495,6 @@
     <string name="tasks_repeat_weekly">Every week</string>
     <string name="plan_title">Weekly plan</string>
     <string name="plan_desc">Plan how long to study each subject, day by day</string>
-    <string name="plan_intro">Give subjects time for each day. The timer screen shows today\'s plan and how much of it you have done.</string>
     <string name="plan_this_week">This week</string>
     <string name="plan_done_of">%1$s / %2$s</string>
     <string name="plan_day_total">%1$s: %2$s in total</string>
@@ -544,4 +543,13 @@
         <item>Wrong</item>
         <item>Net</item>
     </string-array>
+    <string name="tip_got_it">Got it</string>
+    <string name="tip_timer">Before you start, pick a preset, a background sound and a subject. Today\'s plan and your daily and weekly quests are further down.</string>
+    <string name="tip_tasks">Tap a task to edit it: link a subject, set a due date, or repeat it every day or week.</string>
+    <string name="tip_stats">Play a story-style recap of the selected period, ending in a share card. History and badges are at the top right.</string>
+    <string name="tip_exams">As you add exams, a subject analysis shows each section\'s trend and where you have the most room to improve. The chart can show a single section too.</string>
+    <string name="tip_plan">Give subjects time for each day. The timer screen and the home screen widget show today\'s plan and how much of it is done.</string>
+    <string name="tips_reset">Show tips again</string>
+    <string name="tips_reset_desc">The short hints on each screen come back</string>
+    <string name="tips_reset_done">Tips will be shown again</string>
 </resources>

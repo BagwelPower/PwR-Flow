@@ -53,6 +53,8 @@ import app.pwrflow.domain.goal.StudyPlanner
 import app.pwrflow.domain.stats.SessionRecord
 import app.pwrflow.ui.appContainer
 import app.pwrflow.ui.components.SubScreenScaffold
+import app.pwrflow.ui.components.Tip
+import app.pwrflow.ui.components.TipCard
 import app.pwrflow.ui.stats.currentLocale
 import kotlinx.coroutines.flow.SharingStarted
 import kotlinx.coroutines.flow.StateFlow
@@ -127,13 +129,7 @@ fun PlanScreen(
             contentPadding = PaddingValues(start = 16.dp, end = 16.dp, top = padding.calculateTopPadding() + 8.dp, bottom = 32.dp),
             verticalArrangement = Arrangement.spacedBy(12.dp),
         ) {
-            item {
-                Text(
-                    stringResource(R.string.plan_intro),
-                    style = MaterialTheme.typography.bodyMedium,
-                    color = MaterialTheme.colorScheme.onSurfaceVariant,
-                )
-            }
+            item { TipCard(Tip.PLAN) }
             if (state.week.isNotEmpty()) {
                 item(key = "week") {
                     Card(colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.surfaceContainer)) {

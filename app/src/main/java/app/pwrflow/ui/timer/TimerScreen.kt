@@ -20,6 +20,8 @@ import androidx.compose.foundation.layout.ExperimentalLayoutApi
 import androidx.compose.foundation.layout.FlowRow
 import app.pwrflow.domain.sound.FocusSound
 import app.pwrflow.ui.plan.TodayPlanCard
+import app.pwrflow.ui.components.Tip
+import app.pwrflow.ui.components.TipCard
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
@@ -398,6 +400,7 @@ private fun ColumnScope.TimerControls(
 ) {
     when (state.mode) {
         TimerMode.IDLE -> {
+            TipCard(Tip.TIMER, Modifier.padding(bottom = 12.dp))
             PresetRow(state.focusMinutes, state.breakMinutes, onPreset)
             DurationStepper(
                 label = stringResource(R.string.timer_focus_duration),

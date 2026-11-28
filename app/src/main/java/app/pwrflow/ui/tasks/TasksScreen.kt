@@ -50,6 +50,8 @@ import androidx.lifecycle.viewmodel.compose.viewModel
 import androidx.lifecycle.viewmodel.initializer
 import androidx.lifecycle.viewmodel.viewModelFactory
 import app.pwrflow.R
+import app.pwrflow.ui.components.Tip
+import app.pwrflow.ui.components.TipCard
 import app.pwrflow.domain.goal.TaskRepeat
 import app.pwrflow.data.db.TaskEntity
 import app.pwrflow.data.repo.TaskRepository
@@ -155,6 +157,7 @@ fun TasksScreen(
             style = MaterialTheme.typography.headlineSmall,
             modifier = Modifier.padding(start = 16.dp, end = 16.dp, top = 16.dp),
         )
+        TipCard(Tip.TASKS, Modifier.padding(start = 16.dp, end = 16.dp, top = 12.dp))
         Row(
             Modifier.fillMaxWidth().padding(16.dp),
             verticalAlignment = Alignment.CenterVertically,

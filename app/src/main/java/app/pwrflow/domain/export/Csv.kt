@@ -27,7 +27,7 @@ sealed interface Cell {
 
 object Csv {
     /** UTF-8 byte order mark, so Excel shows Turkish letters correctly. */
-    const val BOM = "﻿"
+    const val BOM = "\uFEFF"
 
     fun text(value: String?): Cell = Cell.Text(value.orEmpty())
     fun int(value: Long): Cell = Cell.Number(value.toString())

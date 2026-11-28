@@ -25,6 +25,10 @@ import androidx.compose.material3.NavigationBarItem
 import androidx.compose.material3.Scaffold
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.CompositionLocalProvider
+import app.pwrflow.ui.components.LocalTips
+import app.pwrflow.ui.components.Tip
+import app.pwrflow.ui.components.TipsState
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.getValue
@@ -142,6 +146,17 @@ private fun MainScaffold(showBatteryPrompt: Boolean) {
         }
     }
 
+    // One-time tips: nothing is shown until the stored state has loaded.
+    val tipsContainer = appContainer()
+    val tipScope = rememberCoroutineScope()
+    val seenTips by tipsContainer.settingsStore.seenTips.collectAsState(initial = null)
+    val tips = remember(seenTips) {
+        TipsState(
+            unseen = seenTips?.let { seen -> Tip.entries.filter { it.name !in seen }.toSet() }.orEmpty(),
+            dismiss = { tip -> tipScope.launch { tipsContainer.settingsStore.markTipSeen(tip.name) } },
+        )
+    }
+
     // Tablets and phones on their side get a side rail instead of a bottom bar.
     val wide = LocalConfiguration.current.screenWidthDp >= 600
     val navigateTop: (TopLevel) -> Unit = { item ->
@@ -153,6 +168,7 @@ private fun MainScaffold(showBatteryPrompt: Boolean) {
     }
     val isSelected: (TopLevel) -> Boolean = { item -> currentDestination?.hierarchy?.any { it.route == item.route } == true }
 
+    CompositionLocalProvider(LocalTips provides tips) {
     Scaffold(
         bottomBar = {
             if (showBottomBar && !wide) {
@@ -222,6 +238,7 @@ private fun MainScaffold(showBatteryPrompt: Boolean) {
                 }
             }
         }
+    }
     }
     if (showBatteryPrompt) BatteryOptimizationPrompt()
 }

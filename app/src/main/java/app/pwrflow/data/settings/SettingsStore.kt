@@ -9,6 +9,7 @@ import androidx.datastore.preferences.core.edit
 import androidx.datastore.preferences.core.intPreferencesKey
 import androidx.datastore.preferences.core.longPreferencesKey
 import androidx.datastore.preferences.core.stringPreferencesKey
+import androidx.datastore.preferences.core.stringSetPreferencesKey
 import androidx.datastore.preferences.preferencesDataStore
 import app.pwrflow.domain.goal.BackupFrequency
 import app.pwrflow.domain.sound.FocusSound
@@ -105,6 +106,13 @@ class SettingsStore(context: Context) {
 
     suspend fun setFocusSound(sound: FocusSound) = edit { it[FOCUS_SOUND] = sound.name }
 
+    /** Ids of one-time tips the user has dismissed; device-local, not part of backups. */
+    val seenTips: Flow<Set<String>> get() = dataStore.data.map { it[SEEN_TIPS].orEmpty() }
+
+    suspend fun markTipSeen(id: String) = edit { it[SEEN_TIPS] = it[SEEN_TIPS].orEmpty() + id }
+
+    suspend fun resetTips() = edit { it.remove(SEEN_TIPS) }
+
     suspend fun setThemeMode(mode: ThemeMode) = edit { it[THEME_MODE] = mode.name }
 
     suspend fun setStudyLevel(level: StudyLevel) = edit { it[STUDY_LEVEL] = level.name }
@@ -193,5 +201,6 @@ class SettingsStore(context: Context) {
         val AUTO_BACKUP_FAILED = booleanPreferencesKey("auto_backup_failed")
         val THEME_MODE = stringPreferencesKey("theme_mode")
         val FOCUS_SOUND = stringPreferencesKey("focus_sound")
+        val SEEN_TIPS = stringSetPreferencesKey("seen_tips")
     }
 }

@@ -41,6 +41,8 @@ import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import app.pwrflow.R
+import app.pwrflow.ui.components.Tip
+import app.pwrflow.ui.components.TipCard
 import app.pwrflow.data.repo.ExamResult
 import app.pwrflow.domain.exam.ExamType
 import app.pwrflow.ui.appContainer
@@ -69,6 +71,7 @@ fun ExamsScreen(exams: List<ExamResult>?, onEdit: (String?) -> Unit) {
             item {
                 Text(stringResource(R.string.exams_title), style = MaterialTheme.typography.headlineSmall)
             }
+            item { TipCard(Tip.EXAMS) }
             if (exams != null && exams.isEmpty()) {
                 item {
                     Text(

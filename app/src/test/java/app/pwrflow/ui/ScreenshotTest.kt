@@ -7,6 +7,8 @@ import androidx.compose.runtime.Composable
 import android.graphics.Canvas
 import androidx.activity.ComponentActivity
 import androidx.compose.ui.test.junit4.createAndroidComposeRule
+import androidx.compose.ui.test.onNodeWithText
+import androidx.compose.ui.test.performClick
 import androidx.test.ext.junit.runners.AndroidJUnit4
 import app.pwrflow.data.db.TaskEntity
 import app.pwrflow.domain.stats.Period
@@ -565,5 +567,25 @@ class ScreenshotTest {
             ),
             {}, {}, {}, {}, {}, {}, {}, {}, {},
         )
+    }
+
+    @Test
+    @Config(qualifiers = "tr-w400dp-h900dp-xhdpi")
+    fun tasksWithTipTurkish() {
+        var dismissed: app.pwrflow.ui.components.Tip? = null
+        snap("tip_tasks_tr") {
+            androidx.compose.runtime.CompositionLocalProvider(
+                app.pwrflow.ui.components.LocalTips provides app.pwrflow.ui.components.TipsState(
+                    setOf(app.pwrflow.ui.components.Tip.TASKS),
+                ) { dismissed = it },
+            ) {
+                TasksScreen(
+                    TasksUiState(loading = false, tasks = listOf(TaskEntity("1", "Demo görev", false, 0, 0))),
+                    onAdd = {}, onToggle = {}, onDelete = {},
+                )
+            }
+        }
+        compose.onNodeWithText("Anladım").performClick()
+        org.junit.Assert.assertEquals(app.pwrflow.ui.components.Tip.TASKS, dismissed)
     }
 }
