@@ -1,5 +1,6 @@
 package app.pwrflow.ui.tasks
 
+import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
@@ -37,6 +38,7 @@ import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.res.pluralStringResource
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.input.ImeAction
 import androidx.compose.ui.text.input.KeyboardCapitalization
@@ -51,13 +53,18 @@ import app.pwrflow.R
 import app.pwrflow.data.db.TaskEntity
 import app.pwrflow.data.repo.TaskRepository
 import app.pwrflow.ui.appContainer
+import app.pwrflow.domain.goal.DueStatus
+import app.pwrflow.domain.goal.dueStatus
+import app.pwrflow.ui.stats.currentLocale
+import java.time.LocalDate
+import java.time.format.DateTimeFormatter
 import kotlinx.coroutines.launch
 
 @Composable
 fun TasksRoute() {
     val container = appContainer()
     val vm: TasksViewModel = viewModel(
-        factory = viewModelFactory { initializer { TasksViewModel(container.taskRepository) } },
+        factory = viewModelFactory { initializer { TasksViewModel(container.taskRepository, container.subjectRepository) } },
     )
     val state by vm.uiState.collectAsStateWithLifecycle()
     val snackbar = remember { SnackbarHostState() }
@@ -65,9 +72,11 @@ fun TasksRoute() {
     val deletedMessage = stringResource(R.string.tasks_deleted)
     val undoLabel = stringResource(R.string.undo)
 
+    var editing by remember { mutableStateOf<TaskEntity?>(null) }
     Box(Modifier.fillMaxSize()) {
         TasksScreen(
             state = state,
+            onEdit = { editing = it },
             onAdd = vm::add,
             onToggle = vm::toggle,
             onDelete = { task ->
@@ -81,11 +90,50 @@ fun TasksRoute() {
         )
         SnackbarHost(snackbar, Modifier.align(Alignment.BottomCenter))
     }
+    editing?.let { task ->
+        TaskEditDialog(
+            task = task,
+            subjects = state.subjects,
+            onSave = { title, subject, due ->
+                vm.edit(task.id, title, subject, due)
+                editing = null
+            },
+            onDismiss = { editing = null },
+        )
+    }
+}
+
+/** "Matematik · Yarın" line under a task, or null when there is nothing to show. */
+private fun taskDetails(task: TaskEntity, names: Map<String, String>): (@Composable () -> Unit)? {
+    if (task.subjectId == null && task.dueDateEpochDay == null) return null
+    return {
+        val today = LocalDate.now()
+        val due = task.dueDateEpochDay?.let { dueStatus(LocalDate.ofEpochDay(it), today) }
+        val dueText = due?.let { dueLabel(it) }
+        val subject = task.subjectId?.let { names[it] }
+        Text(
+            listOfNotNull(subject, dueText).joinToString(" · "),
+            color = if (due is DueStatus.Overdue && !task.done) MaterialTheme.colorScheme.error else MaterialTheme.colorScheme.onSurfaceVariant,
+        )
+    }
+}
+
+@Composable
+fun dueLabel(status: DueStatus): String {
+    val locale = currentLocale()
+    return when (status) {
+        is DueStatus.Overdue -> pluralStringResource(R.plurals.tasks_overdue, status.days.toInt(), status.days.toInt())
+        DueStatus.Today -> stringResource(R.string.tasks_due_today)
+        DueStatus.Tomorrow -> stringResource(R.string.tasks_due_tomorrow)
+        is DueStatus.InDays -> pluralStringResource(R.plurals.tasks_due_in, status.days.toInt(), status.days.toInt())
+        is DueStatus.Later -> DateTimeFormatter.ofPattern("d MMM", locale).format(status.date)
+    }
 }
 
 @Composable
 fun TasksScreen(
     state: TasksUiState,
+    onEdit: (TaskEntity) -> Unit = {},
     onAdd: (String) -> Unit,
     onToggle: (TaskEntity) -> Unit,
     onDelete: (TaskEntity) -> Unit,
@@ -149,6 +197,8 @@ fun TasksScreen(
             LazyColumn(contentPadding = PaddingValues(bottom = 80.dp)) {
                 items(state.tasks, key = { it.id }) { task ->
                     ListItem(
+                        modifier = Modifier.animateItem().clickable { onEdit(task) },
+                        supportingContent = taskDetails(task, state.subjectNames),
                         headlineContent = {
                             Text(
                                 task.title,
@@ -168,7 +218,6 @@ fun TasksScreen(
                                 Icon(Icons.Outlined.Delete, contentDescription = stringResource(R.string.tasks_delete))
                             }
                         },
-                        modifier = Modifier.animateItem(),
                     )
                     HorizontalDivider()
                 }

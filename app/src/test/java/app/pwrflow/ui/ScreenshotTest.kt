@@ -339,6 +339,28 @@ class ScreenshotTest {
     }
 
     @Test
+    @Config(qualifiers = "tr-w400dp-h900dp-xhdpi")
+    fun tasksWithDetailsTurkish() = snap("tasks_details_tr") {
+        val today = LocalDate.now().toEpochDay()
+        val mat = app.pwrflow.data.db.DefaultSubjects.idFor("matematik")
+        val fiz = app.pwrflow.data.db.DefaultSubjects.idFor("fizik")
+        TasksScreen(
+            TasksUiState(
+                loading = false,
+                tasks = listOf(
+                    TaskEntity("1", "Demo görev: türev testi", false, 3, 3, subjectId = mat, dueDateEpochDay = today - 2),
+                    TaskEntity("2", "Demo görev: paragraf", false, 2, 2, dueDateEpochDay = today),
+                    TaskEntity("3", "Demo görev: elektrik", false, 1, 1, subjectId = fiz, dueDateEpochDay = today + 3),
+                    TaskEntity("4", "Demo görev: tekrar", false, 0, 0),
+                    TaskEntity("5", "Demo görev: bitti", true, 0, 0, subjectId = mat),
+                ),
+                subjectNames = app.pwrflow.data.db.DefaultSubjects.create(0).associate { it.id to it.name },
+            ),
+            onAdd = {}, onToggle = {}, onDelete = {},
+        )
+    }
+
+    @Test
     fun timerIdleHardMode() = snap("timer_idle_hard_mode") {
         TimerScreen(
             TimerUiState(remainingMs = 50 * 60_000L, totalMs = 50 * 60_000L, focusMinutes = 50, hardMode = true),
@@ -375,7 +397,7 @@ class ScreenshotTest {
                     TaskEntity("3", "Demo görev C", true, 0, 0),
                 ),
             ),
-            {}, {}, {},
+            onAdd = {}, onToggle = {}, onDelete = {},
         )
     }
 

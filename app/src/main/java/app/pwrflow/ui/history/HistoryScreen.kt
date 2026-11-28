@@ -1,6 +1,8 @@
 package app.pwrflow.ui.history
 
+import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
+import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.Row
@@ -11,7 +13,9 @@ import androidx.compose.foundation.lazy.items
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.outlined.Add
 import androidx.compose.material.icons.outlined.Delete
+import androidx.compose.material3.AlertDialog
 import androidx.compose.material3.ExtendedFloatingActionButton
+import androidx.compose.material3.TextButton
 import androidx.compose.material3.HorizontalDivider
 import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
@@ -39,6 +43,7 @@ import app.pwrflow.data.db.FocusSessionEntity
 import app.pwrflow.data.db.SubjectEntity
 import app.pwrflow.ui.appContainer
 import app.pwrflow.ui.components.SubScreenScaffold
+import app.pwrflow.ui.components.SubjectDropdown
 import app.pwrflow.ui.stats.currentLocale
 import app.pwrflow.ui.stats.dayName
 import app.pwrflow.ui.stats.formatDuration
@@ -56,6 +61,7 @@ fun HistoryRoute(onBack: () -> Unit) {
     val scope = rememberCoroutineScope()
     val snackbar = remember { SnackbarHostState() }
     var adding by rememberSaveable { mutableStateOf(false) }
+    var editing by remember { mutableStateOf<FocusSessionEntity?>(null) }
     val deletedMsg = stringResource(R.string.history_deleted)
     val undo = stringResource(R.string.undo)
     val addedMsg = stringResource(R.string.manual_added)
@@ -76,6 +82,7 @@ fun HistoryRoute(onBack: () -> Unit) {
             sessions = sessions,
             subjects = allSubjects,
             modifier = Modifier.padding(padding),
+            onEdit = { editing = it },
             onDelete = { session ->
                 scope.launch {
                     container.sessionRepository.delete(session.id)
@@ -86,6 +93,39 @@ fun HistoryRoute(onBack: () -> Unit) {
                 }
             },
         )
+    }
+
+    editing?.let { session ->
+        if (session.manual) {
+            ManualSessionDialog(
+                subjects = activeSubjects,
+                initial = session,
+                onSave = { date, start, minutes, subject ->
+                    editing = null
+                    scope.launch { container.sessionRepository.editManual(session.id, date, start, minutes, subject) }
+                },
+                onDismiss = { editing = null },
+            )
+        } else {
+            var subject by remember(session.id) { mutableStateOf(session.subjectId) }
+            AlertDialog(
+                onDismissRequest = { editing = null },
+                title = { Text(stringResource(R.string.history_edit)) },
+                text = {
+                    Column(verticalArrangement = Arrangement.spacedBy(12.dp)) {
+                        Text(stringResource(R.string.history_edit_timed_note), style = MaterialTheme.typography.bodyMedium)
+                        SubjectDropdown(activeSubjects, subject) { subject = it }
+                    }
+                },
+                confirmButton = {
+                    TextButton(onClick = {
+                        editing = null
+                        scope.launch { container.sessionRepository.setSubject(session.id, subject) }
+                    }) { Text(stringResource(R.string.save)) }
+                },
+                dismissButton = { TextButton(onClick = { editing = null }) { Text(stringResource(R.string.cancel)) } },
+            )
+        }
     }
 
     if (adding) {
@@ -107,6 +147,7 @@ fun HistoryList(
     sessions: List<FocusSessionEntity>?,
     subjects: List<SubjectEntity>,
     modifier: Modifier = Modifier,
+    onEdit: (FocusSessionEntity) -> Unit = {},
     onDelete: (FocusSessionEntity) -> Unit,
 ) {
     val zone = ZoneId.systemDefault()
@@ -137,6 +178,7 @@ fun HistoryList(
                 val start = Instant.ofEpochMilli(s.startTime).atZone(zone)
                 val end = Instant.ofEpochMilli(s.endTime).atZone(zone)
                 ListItem(
+                    modifier = Modifier.clickable { onEdit(s) },
                     headlineContent = {
                         Text("${time.format(start)}–${time.format(end)} · ${formatDuration(res, s.actualDurationSec)}")
                     },

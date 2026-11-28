@@ -443,4 +443,22 @@
     <string name="device_check_test_busy">Şu an bir seans çalışıyor</string>
     <string name="notif_test_done_title">Test başarılı ✅</string>
     <string name="notif_test_done_text">Seans zamanında bitti ve Rahatsız Etmeyin kapandı. PwR Flow bu telefonda düzgün çalışıyor.</string>
+
+    <!-- Task editing -->
+    <string name="tasks_edit">Görevi düzenle</string>
+    <string name="tasks_title_label">Görev</string>
+    <string name="tasks_add_due">Son tarih ekle</string>
+    <string name="tasks_due_on">Son tarih: %1$s</string>
+    <string name="tasks_due_today">Bugün</string>
+    <string name="tasks_due_tomorrow">Yarın</string>
+    <plurals name="tasks_due_in">
+        <item quantity="one">%1$d gün kaldı</item>
+        <item quantity="other">%1$d gün kaldı</item>
+    </plurals>
+    <plurals name="tasks_overdue">
+        <item quantity="one">%1$d gün gecikti</item>
+        <item quantity="other">%1$d gün gecikti</item>
+    </plurals>
+    <string name="history_edit">Seansı düzenle</string>
+    <string name="history_edit_timed_note">Sayaçla ölçülen seansların süresi değiştirilemez, sadece dersi değiştirilebilir.</string>
 </resources>

@@ -46,6 +46,7 @@ import app.pwrflow.data.db.SubjectEntity
 import app.pwrflow.data.repo.SessionRepository
 import app.pwrflow.ui.stats.currentLocale
 import app.pwrflow.ui.stats.formatDuration
+import app.pwrflow.ui.components.SubjectDropdown
 import java.time.LocalDate
 import java.time.LocalTime
 import java.time.ZoneId
@@ -60,15 +61,21 @@ private enum class Picker { NONE, DATE, TIME }
 @Composable
 fun ManualSessionDialog(
     subjects: List<SubjectEntity>,
+    /** When editing an existing manual entry, its current values. */
+    initial: app.pwrflow.data.db.FocusSessionEntity? = null,
     onSave: (date: LocalDate, startMinute: Int, durationMinutes: Int, subjectId: String?) -> Unit,
     onDismiss: () -> Unit,
 ) {
     val now = remember { LocalTimeNow() }
-    var dateEpochDay by rememberSaveable { mutableLongStateOf(now.date.toEpochDay()) }
-    var duration by rememberSaveable { mutableIntStateOf(60) }
+    val zone = ZoneId.systemDefault()
+    val initialStart = initial?.let { java.time.Instant.ofEpochMilli(it.startTime).atZone(zone) }
+    var dateEpochDay by rememberSaveable { mutableLongStateOf(initialStart?.toLocalDate()?.toEpochDay() ?: now.date.toEpochDay()) }
+    var duration by rememberSaveable { mutableIntStateOf(initial?.let { (it.actualDurationSec / 60).toInt() } ?: 60) }
     // Default start: so that a one-hour session ends roughly now.
-    var startMinute by rememberSaveable { mutableIntStateOf(((now.minuteOfDay - 60) / 5 * 5).coerceAtLeast(0)) }
-    var subjectId by rememberSaveable { mutableStateOf<String?>(null) }
+    var startMinute by rememberSaveable {
+        mutableIntStateOf(initialStart?.let { it.hour * 60 + it.minute } ?: ((now.minuteOfDay - 60) / 5 * 5).coerceAtLeast(0))
+    }
+    var subjectId by rememberSaveable { mutableStateOf(initial?.subjectId) }
     var picker by rememberSaveable { mutableStateOf(Picker.NONE) }
     val locale = currentLocale()
     val res = LocalContext.current.resources
@@ -117,7 +124,7 @@ fun ManualSessionDialog(
 
     AlertDialog(
         onDismissRequest = onDismiss,
-        title = { Text(stringResource(R.string.manual_title)) },
+        title = { Text(stringResource(if (initial == null) R.string.manual_title else R.string.history_edit)) },
         text = {
             Column(verticalArrangement = Arrangement.spacedBy(12.dp)) {
                 Text(stringResource(R.string.manual_desc), style = MaterialTheme.typography.bodyMedium)
@@ -152,30 +159,6 @@ fun ManualSessionDialog(
         },
         dismissButton = { TextButton(onClick = onDismiss) { Text(stringResource(R.string.cancel)) } },
     )
-}
-
-@OptIn(ExperimentalMaterial3Api::class)
-@Composable
-private fun SubjectDropdown(subjects: List<SubjectEntity>, selectedId: String?, onSelect: (String?) -> Unit) {
-    var expanded by remember { mutableStateOf(false) }
-    val none = stringResource(R.string.subject_none)
-    ExposedDropdownMenuBox(expanded = expanded, onExpandedChange = { expanded = it }) {
-        OutlinedTextField(
-            value = subjects.firstOrNull { it.id == selectedId }?.name ?: none,
-            onValueChange = {},
-            readOnly = true,
-            singleLine = true,
-            label = { Text(stringResource(R.string.subject_label)) },
-            trailingIcon = { ExposedDropdownMenuDefaults.TrailingIcon(expanded) },
-            modifier = Modifier.fillMaxWidth().menuAnchor(MenuAnchorType.PrimaryNotEditable),
-        )
-        ExposedDropdownMenu(expanded = expanded, onDismissRequest = { expanded = false }) {
-            DropdownMenuItem(text = { Text(none) }, onClick = { onSelect(null); expanded = false })
-            subjects.forEach { s ->
-                DropdownMenuItem(text = { Text(s.name) }, onClick = { onSelect(s.id); expanded = false })
-            }
-        }
-    }
 }
 
 private class LocalTimeNow {

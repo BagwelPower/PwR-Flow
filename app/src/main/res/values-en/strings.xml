@@ -440,4 +440,22 @@
     <string name="device_check_test_busy">A session is running right now</string>
     <string name="notif_test_done_title">Test passed ✅</string>
     <string name="notif_test_done_text">The session ended on time and Do Not Disturb turned off. PwR Flow works properly on this phone.</string>
+
+    <!-- Task editing -->
+    <string name="tasks_edit">Edit task</string>
+    <string name="tasks_title_label">Task</string>
+    <string name="tasks_add_due">Add due date</string>
+    <string name="tasks_due_on">Due: %1$s</string>
+    <string name="tasks_due_today">Today</string>
+    <string name="tasks_due_tomorrow">Tomorrow</string>
+    <plurals name="tasks_due_in">
+        <item quantity="one">in %1$d day</item>
+        <item quantity="other">in %1$d days</item>
+    </plurals>
+    <plurals name="tasks_overdue">
+        <item quantity="one">%1$d day overdue</item>
+        <item quantity="other">%1$d days overdue</item>
+    </plurals>
+    <string name="history_edit">Edit session</string>
+    <string name="history_edit_timed_note">Sessions measured by the timer keep their duration; only the subject can be changed.</string>
 </resources>

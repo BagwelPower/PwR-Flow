@@ -219,6 +219,10 @@ class TimerViewModel(
 
     fun selectTask(id: String?) {
         selectedTaskId.value = id
+        // A task that belongs to a subject selects that subject too.
+        uiState.value.tasks.firstOrNull { it.id == id }?.subjectId
+            ?.takeIf { sid -> uiState.value.subjects.any { it.id == sid } }
+            ?.let { selectedSubjectId.value = it }
     }
 
     fun changeFocusMinutes(delta: Int) = viewModelScope.launch {
