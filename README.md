@@ -24,7 +24,7 @@
 
 <p align="center">
   <a href="docs/promo/pwrflow-promo.mp4"><img src="docs/promo/pwrflow-promo-preview.gif" width="260" alt="PwR Flow tanıtım videosu" /></a><br/>
-  <a href="[docs/promo/pwrflow-promo.mp4](https://github.com/user-attachments/assets/52d625f3-c011-4d2b-ae10-50ef9f62d47c)"><b>▶ Tanıtım videosunu izle</b></a> (60 sn, müzikli) · <a href="[docs/promo/pwrflow-promo.mp4](https://github.com/user-attachments/assets/52d625f3-c011-4d2b-ae10-50ef9f62d47c)">Watch the promo video</a>
+  <a href="https://github.com/user-attachments/assets/52d625f3-c011-4d2b-ae10-50ef9f62d47c"><b>▶ Tanıtım videosunu izle</b></a> (60 sn, müzikli) · <a href="https://github.com/user-attachments/assets/52d625f3-c011-4d2b-ae10-50ef9f62d47c">Watch the promo video</a>
 </p>
 
 <p align="center"><sub>Tüm ekran görüntüleri uydurma demo verisiyle oluşturulmuştur. · All screenshots use made-up demo data.</sub></p>
