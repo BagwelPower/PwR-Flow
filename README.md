@@ -22,6 +22,11 @@
   <img src="docs/screenshots/share_card.png" width="200" alt="Paylaşım kartı" />
 </p>
 
+<p align="center">
+  <a href="docs/promo/pwrflow-promo.mp4"><img src="docs/promo/pwrflow-promo-preview.gif" width="260" alt="PwR Flow tanıtım videosu" /></a><br/>
+  <a href="docs/promo/pwrflow-promo.mp4"><b>▶ Tanıtım videosunu izle</b></a> (60 sn, müzikli) · <a href="docs/promo/pwrflow-promo.mp4">Watch the promo video</a>
+</p>
+
 <p align="center"><sub>Tüm ekran görüntüleri uydurma demo verisiyle oluşturulmuştur. · All screenshots use made-up demo data.</sub></p>
 
 <p align="center"><a href="#türkçe">Türkçe</a> · <a href="#english">English</a></p>
